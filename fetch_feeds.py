@@ -51,7 +51,7 @@ import feed_store
 # rien n'a été décodé sans qu'un seul message le dise. La RAISON est donc
 # conservée, et main() la crie au lieu de l'avaler (voir requirements.txt).
 try:
-    from googlenewsdecoder import gnewsdecoder
+    from googlenewsdecoder import GoogleDecoder
     HAS_DECODER = True
     DECODEUR_ABSENT = None
 except ImportError as e:
@@ -176,6 +176,12 @@ _DECODE_ECHECS = 0
 # c'est celui qu'on veut crier.
 _DECODE_TENTATIVES = 0
 _DECODE_ECHECS_LOCK = threading.Lock()
+# Les RAISONS des échecs, par catégorie (voir cause_echec_decodage). Mesuré le
+# 02/12/2026 sur 12 passages : 22 à 53 échecs pour 95 à 187 liens, mais le
+# décodeur répond « Failed to fetch data attributes » aussi bien pour un 429
+# que pour une page sans signature : sans la raison, impossible de savoir
+# s'il faut ralentir (429) ou s'il n'y a rien à faire (page sans signature).
+_DECODE_CAUSES = {}
 
 
 def reinitialise_echecs_decodage():
@@ -183,6 +189,37 @@ def reinitialise_echecs_decodage():
     with _DECODE_ECHECS_LOCK:
         _DECODE_ECHECS = 0
         _DECODE_TENTATIVES = 0
+        _DECODE_CAUSES.clear()
+
+
+def causes_decodage():
+    """Copie triée des raisons d'échec du passage : {catégorie -> nombre}."""
+    with _DECODE_ECHECS_LOCK:
+        return dict(sorted(_DECODE_CAUSES.items()))
+
+
+def cause_echec_decodage(resultat, statuts):
+    """Classe un échec de décodage dans une catégorie stable.
+
+    `resultat` est ce que renvoie le décodeur ({"success": False, "message"}) ou
+    None quand il a levé une exception ; `statuts` les codes HTTP vus pendant ce
+    décodage, dans l'ordre. Le code prime sur le message : googlenewsdecoder 0.2.2
+    rend le même message pour un 429, un 5xx et une page sans signature.
+    """
+    message = ((resultat or {}).get("message") or "").lower()
+    if 429 in statuts:
+        return "429"
+    if any(c >= 500 for c in statuts):
+        return "http_5xx"
+    if any(c >= 400 for c in statuts):
+        return "http_4xx"
+    if resultat is None or message.startswith("request error"):
+        return "reseau"
+    if "invalid google news url" in message:
+        return "lien_invalide"
+    if "failed to fetch data attributes" in message:
+        return "sans_signature"
+    return "autre"
 
 
 def echecs_decodage():
@@ -915,22 +952,33 @@ def decode_google_news_link(url):
     """Résout le vrai lien d'article derrière un lien news.google.com."""
     if not HAS_DECODER or "news.google.com" not in url:
         return url
+    statuts, resultat = [], None
     try:
         # Le plafond est global : plusieurs flux Google News peuvent être
         # traités en parallèle, mais jamais plus de DECODE_WORKERS
         # décodages en vol au même instant.
         with _DECODE_SEMA:
-            result = gnewsdecoder(url, interval=1)
+            # GoogleDecoder et non gnewsdecoder (qui n'en est qu'une enveloppe) :
+            # le crochet « response » note les codes HTTP vus, seul moyen de
+            # distinguer un 429 d'une page sans signature (02/12/2026).
+            with GoogleDecoder(timeout=10.0) as decodeur:
+                decodeur.client.event_hooks["response"].append(lambda r: statuts.append(r.status_code))
+                resultat = decodeur.decode_google_news_url(url, interval=1)
         # googlenewsdecoder 0.2.1 renvoie {"success": ..., "decoded_url"} ;
         # 0.1.7 renvoyait {"status": ...}. Les deux sont lues : ne tester
         # que la nouvelle clé rendrait un retour en arrière aussi muet que
         # la panne qu'on vient de corriger. Le décodage a continué d'échouer
         # à 100 % après la montée de version du 05/10/2026 pour cette seule
         # raison — la clé lue n'existait plus.
-        if (result.get("success") or result.get("status")) and result.get("decoded_url"):
-            return result["decoded_url"]
+        if (resultat.get("success") or resultat.get("status")) and resultat.get("decoded_url"):
+            return resultat["decoded_url"]
     except Exception as e:
+        resultat = None
         print(f"  [decode] échec pour {url[:60]}... : {e}")
+    # Échec : on note POURQUOI, sans changer ce qui est rendu (le lien d'origine).
+    cause = cause_echec_decodage(resultat, statuts)
+    with _DECODE_ECHECS_LOCK:
+        _DECODE_CAUSES[cause] = _DECODE_CAUSES.get(cause, 0) + 1
     return url
 
 
@@ -4573,6 +4621,9 @@ def main():
         # chiffre annonce que gnewsdecoder se dégrade, bien avant que ça se
         # voie dans les articles.
         "decode_failures": rates_decodage,
+        # Pourquoi ils ont échoué, par catégorie (429, sans_signature, reseau…) :
+        # {} quand tout a passé. Ne sert qu'à choisir le remède.
+        "decode_causes": causes_decodage(),
         "total_articles": len(all_items),
         "new_this_run": len(newly_added),
         # Nombre d'actualités couvertes par au moins HOT_SOURCE_THRESHOLD
@@ -4715,7 +4766,9 @@ def main():
         # Jamais silencieux : un décodage raté ne casse rien tout de suite,
         # mais c'est le signe avant-coureur d'une panne de gnewsdecoder qui
         # toucherait 20 sources sur 50.
-        print(f"⚠️  {rates_decodage} décodage(s) Google News en échec — "
+        causes = causes_decodage()
+        detail = " (" + ", ".join(f"{n} {c}" for c, n in causes.items()) + ")" if causes else ""
+        print(f"⚠️  {rates_decodage} décodage(s) Google News en échec{detail} — "
               f"liens laissés sur news.google.com")
 
     # Pas de notification au tout premier lancement : l'historique est vide,

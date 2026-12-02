@@ -8404,6 +8404,66 @@ def test_contraste_des_deux_themes():
         check(r >= SEUIL, "couleur fixe %s sur %s = %.2f:1" % (texte, fond, r))
 
 
+def test_les_echecs_de_decodage_disent_pourquoi():
+    """Le robot note la RAISON de chaque échec de décodage Google News (02/12/2026, demande d'Antoni).
+
+    Mesuré sur 12 passages : 22 à 53 échecs pour 95 à 187 liens, et le décodeur rend le même message (« Failed to fetch data attributes »)
+    pour un 429, un 5xx et une page sans signature. Sans la cause, impossible de choisir entre ralentir et ne rien faire. Le contrôle
+    n'ouvre aucune connexion : un faux décodeur rejoue chaque cas, avec ses codes HTTP, et on lit les compteurs et le lien rendu.
+    """
+    print("\n[décodage] la raison des échecs est notée")
+    import fetch_feeds
+    ECHEC = {"success": False, "message": "Failed to fetch data attributes from Google News."}
+    cas = (
+        ("429", ECHEC, [429], "429"),
+        ("5xx", ECHEC, [503], "http_5xx"),
+        ("4xx", ECHEC, [403], "http_4xx"),
+        ("page sans signature", ECHEC, [200], "sans_signature"),
+        ("réseau", {"success": False, "message": "Request error fetching params: timeout"}, [], "reseau"),
+        ("exception", None, [], "reseau"),
+        ("lien invalide", {"success": False, "message": "Invalid Google News URL format."}, [], "lien_invalide"),
+        ("inconnu", {"success": False, "message": "autre chose"}, [200], "autre"),
+    )
+    for nom, resultat, statuts, attendu in cas:
+        check(fetch_feeds.cause_echec_decodage(resultat, statuts) == attendu, "%s : classé « %s »" % (nom, attendu))
+
+    class FauxClient:
+        event_hooks = {"response": []}
+
+    class FauxDecodeur:
+        scenario = None
+        def __init__(self, **kw): self.client = FauxClient(); self.client.event_hooks = {"response": []}
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def decode_google_news_url(self, url, interval=None):
+            resultat, statuts = FauxDecodeur.scenario
+            for c in statuts:
+                class R: status_code = c
+                for h in self.client.event_hooks["response"]: h(R())
+            if resultat is None: raise RuntimeError("boum")
+            return resultat
+
+    vrai = fetch_feeds.GoogleDecoder
+    lien = "https://news.google.com/rss/articles/CBMiXXXX?oc=5"
+    fetch_feeds.GoogleDecoder = FauxDecodeur
+    try:
+        fetch_feeds.reinitialise_echecs_decodage()
+        rendus = []
+        for scenario in ((ECHEC, [429]), (ECHEC, [429]), (ECHEC, [200]), (None, []),
+                         ({"success": True, "decoded_url": "https://exemple.fr/a"}, [200])):
+            FauxDecodeur.scenario = scenario
+            rendus.append(fetch_feeds.decode_google_news_link(lien))
+        causes = fetch_feeds.causes_decodage()
+        check(causes == {"429": 2, "reseau": 1, "sans_signature": 1},
+              "quatre échecs comptés par raison, le succès n'en compte pas (%s)" % causes)
+        check(rendus[:4] == [lien] * 4 and rendus[4] == "https://exemple.fr/a",
+              "un échec rend toujours le lien d'origine, un succès le lien décodé")
+        fetch_feeds.reinitialise_echecs_decodage()
+        check(fetch_feeds.causes_decodage() == {}, "la remise à zéro du passage vide aussi les raisons")
+    finally:
+        fetch_feeds.GoogleDecoder = vrai
+
+
 def test_le_decodeur_google_news_est_vraiment_la():
     """L'import du décodeur doit RÉUSSIR, pas seulement être tenté.
 
@@ -11960,7 +12020,7 @@ def test_les_cles_publiees_ont_le_bon_type():
     nombre = (int, float)
     SCHEMA = {
         "generated_at": (str,), "attente_recap": (dict,), "jalons_envoyes": (list,), "rockstarmag_envoyes": (list,),
-        "bilan_envoye_le": (str, type(None)), "couverture_depuis": (str, type(None)), "duration_seconds": nombre, "decode_failures": (int,),
+        "bilan_envoye_le": (str, type(None)), "couverture_depuis": (str, type(None)), "duration_seconds": nombre, "decode_failures": (int,), "decode_causes": (dict,),
         "total_articles": (int,), "new_this_run": (int,), "hot_count": (int,), "hot_threshold": (int,), "sources_count": (int,),
         "sources": (list,), "sources_health": (list,), "sources_silence": (dict,), "decodage_etat": (dict,), "sources_entries_history": (dict,),
         "sources_declining": (dict,), "feed_http_state": (dict,), "sources_incidents": (list,), "sources_incidents_compte": (dict,), "items": (list,),
@@ -11985,12 +12045,15 @@ def test_les_cles_publiees_ont_le_bon_type():
           % (sorted(cles_ecrites - set(SCHEMA)) or "aucune", sorted(set(SCHEMA) - cles_ecrites) or "aucune"))
 
     # (2) Ce qui est publié.
+    # Clés que main() écrit déjà (contrôle (1)) mais que le robot n'a pas encore publiées : les fichiers feed*.json ne se modifient jamais à la main,
+    # la clé n'y entre qu'au premier passage suivant la fusion. Quand elle y est, RETIRER la clé d'ici (RESTE-A-FAIRE) : le contrôle redevient strict.
+    PAS_ENCORE_PUBLIEES = {"decode_causes"}
     for nom, supplement in (("feed.json", {}), ("feed-recent.json", SUPPLEMENT_ALLEGE)):
         d = json.load(open("docs/" + nom, encoding="utf-8"))
         attendu = {**SCHEMA, **supplement}
         mauvais = {k: type(d[k]).__name__ for k in d if k in attendu and not type_ok(d[k], attendu[k])}
         inconnues = sorted(k for k in d if k not in attendu)
-        manquantes = sorted(k for k in attendu if k not in d)
+        manquantes = sorted(k for k in attendu if k not in d and k not in PAS_ENCORE_PUBLIEES)
         check(not mauvais, "%s : chaque clé a le bon type%s" % (nom, "" if not mauvais else " — faux : %s" % mauvais))
         check(not inconnues and not manquantes,
               "%s : aucune clé inconnue ni manquante%s" % (nom, "" if not (inconnues or manquantes) else " — inconnues %s, manquantes %s" % (inconnues, manquantes)))
@@ -12146,6 +12209,7 @@ for fn in (test_parse_date_key, test_sort_and_cap, test_normalize_stored_dates,
            test_barre_du_bas_et_entete,
            test_contraste_des_deux_themes,
            test_le_decodeur_google_news_est_vraiment_la,
+           test_les_echecs_de_decodage_disent_pourquoi,
            test_readme_ne_cite_que_des_constantes_reelles,
            test_panne_serveur_nest_pas_une_source_cassee,
            test_les_workflows_epinglent_leurs_dependances,
