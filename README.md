@@ -7,7 +7,7 @@ web installable (PWA, un seul fichier HTML) l'affiche. Les nouveautés arrivent 
 
 **App en ligne :** https://antoniman31.github.io/gta6-backend/
 
-Quatre suites de contrôle gardent le tout. La principale compte **2437 vérifications** (nombre tenu à jour par un test, voir *Tests*).
+Quatre suites de contrôle gardent le tout. La principale compte **2448 vérifications** (nombre tenu à jour par un test, voir *Tests*).
 
 - Le contenu historique, daté lot par lot, est dans **`JOURNAL.md`**.
 - Ce qui reste à faire est dans **`RESTE-A-FAIRE.md`**.
@@ -161,7 +161,7 @@ L'heure de sortie est la constante `GTA6_RELEASE` de l'app ; un test vérifie qu
 - `generated_at`, `duration_seconds` : fraîcheur et durée du passage.
 - `sources_health`, `sources_incidents`, `sources_silence`, `sources_declining` : santé des sources.
 - `attente_recap`, `jalons_envoyes`, `rockstarmag_envoyes`, `bilan_envoye_le` : état des notifications (cumulatif, fusionné au lieu d'être écrasé).
-- `decodage_etat`, `decode_failures` : suivi du décodage Google News.
+- `decodage_etat`, `decode_failures`, `decode_causes` : suivi du décodage Google News (`decode_causes` : le nombre d'échecs par raison, 429, page sans signature, réseau…).
 
 `docs/agenda.json` est **écrit à la main**. Un statut `annonce` exige un lien sur un domaine officiel, sinon l'entrée est `presse` ; un test refuse le contraire. Chaque entrée porte une date de vérification ;
 au-delà de 14 jours, l'app affiche « à revérifier ».

@@ -13386,3 +13386,20 @@ dans « À propos » (choix d'Antoni). Le rayon du logo passe par l'échelle (`-
 ### Règles communes mises à jour — 25/11/2026
 
 Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 8e4cde6), par la propagation automatique.
+
+### Décodage Google News : le robot note la raison des échecs — 02/12/2026
+
+Antoni : « pourquoi j'ai toujours des décodages Google News qui plantent à chaque mise à jour ? » (l'app affiche « N décodages Google News en échec », lue dans `decode_failures`). Mesuré sur les 12 derniers
+passages (journaux du robot) : 95 à 187 liens à décoder par passage, 22 à 53 échecs, sauf un passage de 4 h à 1 échec sur 187 ; 2 à 13 lignes « 429 ». Aucun article perdu : un échec laisse le lien
+sur `news.google.com`, retenté au passage suivant ; il en reste 10 sur 12 000 dans le fil. Depuis le conteneur, 1 lien sur 20 échoue (page 200 sans signature, aucun 429) : l'écart avec le robot
+(un sur trois) pointe vers une limitation de l'adresse de GitHub, non démontrée. Les lignes « échec : not well-formed » du journal ne sont pas des décodages : ce sont des flux RSS au XML cassé.
+
+Angle mort trouvé : googlenewsdecoder 0.2.2 rend le même message (« Failed to fetch data attributes ») pour un 429, un 5xx et une page sans signature, et le robot ne gardait rien. Changement : `decode_google_news_link`
+passe par `GoogleDecoder` avec un crochet qui note les codes HTTP, et `cause_echec_decodage` classe chaque échec (`429`, `http_5xx`, `http_4xx`, `sans_signature`, `reseau`, `lien_invalide`, `autre`). Les nombres sont dans le journal
+du passage et dans la nouvelle clé `decode_causes` de `feed.json`. Le comportement ne change pas : même lien rendu, mêmes pauses. Les raisons comptent aussi les décodages isolés (hors pré-décodage), donc leur somme
+peut dépasser `decode_failures`.
+
+Contrôle : `test_les_echecs_de_decodage_disent_pourquoi` (11 vérifications, sans réseau : faux décodeur, 429, 5xx, sans signature, exception). Vu échouer sur l'ancien code (`cause_echec_decodage` absent). Le contrôle du schéma de
+`feed.json` tolère l'absence de `decode_causes` (« PAS_ENCORE_PUBLIEES ») : le robot écrit les fichiers `feed*.json`, la clé n'y entre qu'à son prochain passage ; à retirer ensuite (RESTE-A-FAIRE). Vérifié à la main sur 4 vrais liens :
+le crochet n'altère pas le décodage (4 sur 4 résolus, aucune cause notée).
+
