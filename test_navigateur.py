@@ -7915,6 +7915,38 @@ def test_defilement_survol_et_contrastes_forces(nav, url):
     ctx.close()
 
 
+def test_le_texte_suit_la_taille_de_base(nav, url):
+    """Le texte suit la taille de base du navigateur (03/12/2026, audit UI/UX d'Antoni).
+
+    On double la taille de la racine (`html{font-size:200%}`, ce que fait un réglage « grand texte » du navigateur) : chaque texte visible du fil et des quatre rubriques de Réglages doit
+    doubler lui aussi, au pixel près. Un texte écrit en px ne bouge pas : c'est ce qui rendait l'app sourde à ce réglage. Compare élément par élément, avant et après, dans le même document.
+    """
+    print("\n[typographie] le texte double quand la racine double")
+    INIT = "try{localStorage.setItem('gta6watch:settings-v1', JSON.stringify({splashActif:false}));}catch(e){}"
+    TAILLES = """() => [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); })
+        .map(e => [e.tagName + '.' + ((e.className && e.className.toString().split(' ')[0]) || e.id || ''), parseFloat(getComputedStyle(e).fontSize)])"""
+    for largeur, hauteur, tactile in ((390, 844, True), (1280, 720, False)):
+        ctx = nav.new_context(viewport={"width": largeur, "height": hauteur}, timezone_id="Europe/Paris", reduced_motion="reduce", has_touch=tactile, is_mobile=tactile)
+        ctx.add_init_script(INIT)
+        page = ctx.new_page(); page.goto(url, wait_until="load"); page.wait_for_selector("#feed", state="attached"); page.wait_for_timeout(400)
+        vues = [("fil", None)] + [("Réglages " + r, r) for r in ("aff", "flt", "src", "adv")]
+        page.evaluate("() => openSettings()"); page.wait_for_timeout(400)
+        for nom, rubrique in vues:
+            if nom == "fil":
+                page.evaluate("() => closeSettings && closeSettings()"); page.wait_for_timeout(300)
+            else:
+                page.evaluate("() => openSettings()"); page.evaluate("r => ongletParam(r)", rubrique); page.wait_for_timeout(250)
+            avant = page.evaluate(TAILLES)
+            balise = page.add_style_tag(content="html{font-size:200% !important}"); page.wait_for_timeout(250)
+            apres = page.evaluate(TAILLES)
+            page.evaluate("e => e.remove()", balise); page.wait_for_timeout(100)
+            pairs = list(zip(avant, apres))
+            rates = sorted({a[0] for a, b in pairs if abs(b[1] - 2 * a[1]) > 0.06})
+            check(len(avant) == len(apres) and len(avant) > 5 and not rates,
+                  "[%d × %d] %s : %d textes doublent avec la racine (ne doublent pas : %s)" % (largeur, hauteur, nom, len(avant), rates[:4]))
+        ctx.close()
+
+
 def test_cycle_de_couleurs(nav, url):
     """Cycle de couleurs (10/11/2026) : d'office le jour J, activable et coupable dans les Réglages.
 
@@ -11434,6 +11466,7 @@ CONTROLES = [
     test_cases_a_cocher_et_aide_zone_tactile,
     test_lien_d_evitement_et_noms_accessibles,
     test_defilement_survol_et_contrastes_forces,
+    test_le_texte_suit_la_taille_de_base,
     test_cycle_de_couleurs,
     test_cycle_synchronise,
     test_contraste_du_cycle,
