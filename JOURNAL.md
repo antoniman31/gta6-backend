@@ -13423,3 +13423,18 @@ mention « Fait par AntoniMan31/Claude Code » et version présentes, tests de c
 Deux écarts : (1) des heures affichées par l'app suivent le fuseau de l'appareil au lieu d'`Europe/Paris` (voir RESTE-A-FAIRE, 5 octies) ; choix d'Antoni : on laisse, son téléphone étant en France. (2) Les PR #338, #339, #351 et #352 ont été ouvertes
 « prêtes » au lieu de brouillon (fusionnées sur son « go », sans effet) : désormais brouillon à l'ouverture, « prête » juste avant la fusion. Non vérifié : couverture complète de « animations coupées » et de « focus visible ».
 
+### Audit UI/UX, lot A : zones tactiles des cases à cocher et du « ? » — 03/12/2026
+
+Audit demandé par Antoni (standards Material 3, Android et web.dev), lot A accepté. **Erreur de ma part dans l'audit** : j'avais écrit que `.sources-btn` et `.aide` avaient une zone d'environ 32 px, mesurée avec `elementFromPoint` ;
+la sonde s'arrêtait au premier voisin et sous-estimait. Remesuré avec la géométrie des pseudo-éléments (la méthode du dépôt) : `.sources-btn`, `.densite-btn` 34 × 46, `.aide` 34 × 46, bouton ↻ 46 × 46. Le vrai défaut, trouvé par de vrais appuis
+à 390 px : les cases à cocher de Réglages (13 px, libellé de 16 px de haut) ne basculaient pas pour un appui à 16 px au-dessus de la case.
+
+Corrigé : (1) la ligne d'une case est entièrement tactile (le libellé porte un `::after` sur toute la ligne) et fait 48 px de haut sur écran tactile (`pointer:coarse`), sans pseudo-élément qui déborderait sur la ligne voisine (8 px d'écart) ;
+(2) la zone du « ? » passe à 48 × 48 : le bloc de référence d'un pseudo-élément est l'intérieur de la bordure (22 px et non 24), l'ancien commentaire annonçait 48 pour 46 réels. Cache v159.
+
+**Non corrigé, dit à Antoni** : `.sources-btn` et `.densite-btn` (34 × 46), côte à côte à 8 px : porter leur largeur à 48 px ferait se chevaucher leurs zones ; il faudrait écarter les deux boutons (changement de mise en page, à proposer).
+`.icon-btn` fait 46 × 46 (le bloc de référence est aussi l'intérieur de la bordure, 32 px et non 34 : `inset:-7px` donne 46 et non 48).
+
+Contrôle ajouté : `test_cases_a_cocher_et_aide_zone_tactile` (36 vérifications, appuis tactiles réels à 390 × 844 et 915 × 412 : sur la case, 22 px au-dessus, sur le libellé 22 px en dessous ; ligne d'au moins 48 px ;
+zone du « ? » de 48 × 48). Vu échouer sur l'ancien code (26 échecs).
+

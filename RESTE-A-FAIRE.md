@@ -142,6 +142,12 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 - Plusieurs heures affichées par `docs/index.html` suivent le fuseau de l'appareil au lieu d'`Europe/Paris` : heures du journal, « dernière vérif (backend) », « généré le », date d'export, heures courtes des cartes et groupement par jour (Aujourd'hui / Hier). Sur un téléphone réglé en France le résultat est identique ; il divergerait si le fuseau de l'appareil changeait. Les statistiques utilisent déjà `heureParis` et `jourParis`. Non vérifié : l'existence d'un test de changement d'heure sur ces chemins.
 - Décision d'Antoni le 03/12/2026 : ne rien changer tant que le téléphone reste en France. À rouvrir si le fuseau change.
 
+## 5 nonies. Audit UI/UX (03/12/2026) : lots acceptés par Antoni
+
+- **A** zones tactiles : cases à cocher et « ? » faits. Reste : `.sources-btn`/`.densite-btn` (34 × 46, côte à côte) et `.icon-btn` (46 × 46) ; écarter les deux boutons du compteur ou accepter l'écart.
+- **À venir, dans l'ordre** : B accessibilité (champ de recherche sans nom, lien « Aller au contenu », titres de cartes en h2), D manifeste (`id`, `lang`, `categories`), F contrastes élevés / survol / `scroll-padding-top`, E texte en rem (deux PR), C `viewport-fit=cover` en brouillon pour ton test sur le S26.
+- **À vérifier sur le S26** : Réglages › Apparence et Filtres : un appui sur toute la ligne d'une case (pas seulement la case) la bascule ; les lignes de cases font 48 px de haut.
+
 ## 6. Mémos
 
 - Quatre suites vertes avant chaque commit (commandes dans `README.md`).
