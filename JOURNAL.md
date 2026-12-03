@@ -13499,6 +13499,10 @@ navigateur qui règle la taille de base (réglage de Firefox, Samsung Internet s
 
 Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 3b64bd5), par la propagation automatique.
 
+### Règles communes mises à jour — 03/12/2026
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 654227d), par la propagation automatique.
+
 ### Audit UI/UX, lot E (2/2) : à 200 % de texte, rien ne se perd — 03/12/2026
 
 Suite de la conversion en rem (#360). Mesuré à 390 px quand la taille de base double (`html{font-size:200%}`), captures relues : tuiles du compteur et libellés qui se touchent (« joursheures »), onglets de Stats qui se chevauchent, onglets de Réglages tronqués
