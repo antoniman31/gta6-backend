@@ -137,6 +137,11 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 - Mesuré le 02/12 sur trois passages : 100 % des échecs sont des 429. Remède codé le 03/12 : 2 décodages en parallèle au lieu de 4, et une seconde tentative après 5 s pour les seuls 429.
 - **À mesurer après quelques passages** : `decode_causes` dans `docs/feed.json` (33, 36 et 37 échecs avant le remède). Si les 429 restent aussi nombreux, la limite ne dépend pas du parallélisme : l'autre charge sur Google est la récupération des miniatures (« og:image ») des liens `news.google.com`.
 
+## 5 octies. Heure de Paris : écart connu dans l'app (03/12/2026, choix d'Antoni : on laisse)
+
+- Plusieurs heures affichées par `docs/index.html` suivent le fuseau de l'appareil au lieu d'`Europe/Paris` : heures du journal, « dernière vérif (backend) », « généré le », date d'export, heures courtes des cartes et groupement par jour (Aujourd'hui / Hier). Sur un téléphone réglé en France le résultat est identique ; il divergerait si le fuseau de l'appareil changeait. Les statistiques utilisent déjà `heureParis` et `jourParis`. Non vérifié : l'existence d'un test de changement d'heure sur ces chemins.
+- Décision d'Antoni le 03/12/2026 : ne rien changer tant que le téléphone reste en France. À rouvrir si le fuseau change.
+
 ## 6. Mémos
 
 - Quatre suites vertes avant chaque commit (commandes dans `README.md`).
