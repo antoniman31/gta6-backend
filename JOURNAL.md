@@ -13495,6 +13495,10 @@ rubriques de Réglages double, élément par élément, à 390 et 1280 px). Vus 
 **Limite dite à Antoni** : sur Chrome Android, le réglage de taille de police du système agrandit déjà le texte écrit en px ; le bénéfice sur son S26 est donc incertain, à vérifier avec la taille de police du téléphone au maximum. Le gain est sûr pour un
 navigateur qui règle la taille de base (réglage de Firefox, Samsung Internet selon la version). La seconde PR mesure ce qui se casse à 200 % (texte coupé, débordements).
 
+### Règles communes mises à jour — 03/12/2026
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 3b64bd5), par la propagation automatique.
+
 ### Audit UI/UX, lot E (2/2) : à 200 % de texte, rien ne se perd — 03/12/2026
 
 Suite de la conversion en rem (#360). Mesuré à 390 px quand la taille de base double (`html{font-size:200%}`), captures relues : tuiles du compteur et libellés qui se touchent (« joursheures »), onglets de Stats qui se chevauchent, onglets de Réglages tronqués
@@ -13515,4 +13519,3 @@ préréglages, barre du haut) plafonnés à une part de la largeur (vw), toujour
 Vu échouer sur l'ancien code : 12 vues sur 12, dont +95 px et +164 px de défilement horizontal dans Réglages. Deux dépassements tolérés, écrits avec leur mesure : la pastille de catégorie (2 px) et l'intitulé d'un réglage dont le bouton « ? » mord sur le remplissage de la carte (12 px au plus). Cache v163.
 
 **Non fait** : le rendu à d'autres largeurs (412 px à 200 % n'est pas testé), le mode paysage et PC à 200 %, la vue Stats avec de vraies données (le fil du proxy est bloqué ici). Et la limite déjà dite : sur Chrome Android, le réglage de police du système agrandit peut-être déjà le texte en px ; à vérifier sur le S26.
-
