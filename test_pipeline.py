@@ -11894,6 +11894,32 @@ def test_agenda_est_valide():
           "refusé : plus de 8 entrées")
 
 
+def test_manifeste_identite_et_metadonnees():
+    """L'identifiant du manifeste est celui que l'app installée a déjà (03/12/2026, audit UI/UX d'Antoni).
+
+    web.dev et MDN recommandent un `id`. Piège relevé dans la doc MDN : un `id` relatif se résout par rapport à l'ORIGINE de `start_url`, pas à son dossier. Le premier plan
+    (`"./index.html"`) aurait donné https://antoniman31.github.io/index.html au lieu de .../gta6-backend/index.html : un autre identifiant, donc une autre appli aux yeux du navigateur,
+    et l'app déjà installée sur le S26 aurait été traitée comme une inconnue. Sans `id`, l'identifiant est l'adresse de `start_url` : l'`id` écrit doit donc la redonner EXACTEMENT.
+    Le contrôle fait la résolution du navigateur sur l'adresse publique du site (celle du robot Discord), et montre aussi que la valeur piégée donnerait autre chose.
+    """
+    print("\n[manifeste] identifiant inchangé, langue et catégories")
+    from urllib.parse import urljoin, urlsplit
+    import discord_notify
+    m = json.load(open("docs/manifest.json", encoding="utf-8"))
+    site = discord_notify.SITE_URL
+    demarrage = urljoin(site + "manifest.json", m["start_url"])
+    origine = "{0.scheme}://{0.netloc}/".format(urlsplit(demarrage))
+    check(isinstance(m.get("id"), str) and m["id"].strip() != "", "le manifeste déclare un id")
+    identifiant = urljoin(origine, m.get("id", "")).split("#")[0]
+    check(identifiant == demarrage,
+          "l'id se résout sur l'adresse de start_url, l'identité de l'app installée ne change pas (%s contre %s)" % (identifiant, demarrage))
+    piege = urljoin(origine, "./index.html")
+    check(piege != demarrage, "la valeur « ./index.html » donnerait un autre identifiant (%s) : le contrôle sait dire non" % piege)
+    check(m.get("lang") == "fr", "le manifeste déclare la langue française (%s)" % m.get("lang"))
+    check(isinstance(m.get("categories"), list) and m["categories"] and all(isinstance(c, str) and c for c in m["categories"]),
+          "le manifeste déclare au moins une catégorie (%s)" % m.get("categories"))
+
+
 def test_ecran_de_chargement_et_manifeste():
     """Le manifeste et l'écran de chargement disent les mêmes couleurs et le même logo.
 
@@ -12302,6 +12328,7 @@ for fn in (test_parse_date_key, test_sort_and_cap, test_normalize_stored_dates,
            test_le_resume_est_nettoye_et_vide_sil_ne_dit_rien,
            test_lassistance_rockstar_est_une_source,
            test_agenda_est_valide,
+           test_manifeste_identite_et_metadonnees,
            test_ecran_de_chargement_et_manifeste,
            test_les_requetes_patchs_serveurs_streamers,
            test_vecteurs_du_resume,
