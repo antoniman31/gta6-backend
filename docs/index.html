@@ -3009,6 +3009,48 @@
     background-size:cover; background-position:center; background-repeat:no-repeat;
   }
 
+  /* GRAND TEXTE (audit UI/UX, lot E 2/2, 03/12/2026). Mesuré à 390 px quand la taille de base double (html{font-size:200%}) : tuiles du compteur et libellés qui se chevauchent, onglets de Stats et de
+     Réglages tronqués ou débordants, source de carte hors de l'écran, lignes « n affichés » et « prochain jalon » tronquées, boutons des Réglages qui débordent. Chaque règle ci-dessous ne change RIEN
+     à la taille normale : une rangée garde ses éléments à largeurs égales (flex:1 1 0) et ne passe à la ligne QUE si le texte ne tient plus (min-width:max-content) ; un libellé dense est plafonné à une
+     part de la largeur de l'écran (vw), au-dessus de sa taille normale. Placé après toutes les règles de base pour les surcharger. */
+  .compteur-tuiles{grid-auto-columns:minmax(34px, max(52px, min(2.6rem, 21vw)));}
+  .compteur-tuiles span{font-size:min(var(--fs-xs), 4.2vw);}
+  .frise-jalons{font-size:min(var(--fs-xs), 3.8vw);}   /* 3,8 vw = 12,2 px à 320 px : jamais sous la taille normale */
+  .frise-jalons .fj-reperes{height:calc(var(--fs-xs) * 1.25);}
+  /* Ces trois textes gardent leur comportement d'origine (une ligne, points de suspension : le test « chevron » l'exige pour « 500 affichés · 500 non lus · 142 masqués » de 320 à 430 px) et ne
+     passent à la ligne que si le texte est agrandi : la condition est en em DU CONTENEUR, dont la police fait 12 px à la taille normale (la boîte fait 24 à 27 em à 320-390 px) et 24 px à 200 % (12 à 13,7 em) : le seuil de 15 em sépare les deux. */
+  .comptage-ligne, .frise-jalons, .card-src-row{container-type:inline-size;}
+  @container (max-width:15em){
+    .comptage-ligne #countLine{white-space:normal; overflow:visible; text-overflow:clip;}
+    .frise-jalons .fj-texte{white-space:normal; overflow:visible; text-overflow:clip;}
+    .card-src{white-space:normal; overflow-wrap:anywhere;}
+  }
+  .stats-onglets{flex-wrap:wrap;}
+  .stats-onglets .tab{min-width:max-content; white-space:nowrap;}
+  .panneau-tabs{flex-wrap:wrap;}
+  .panneau-tabs .tab{min-width:max-content;}
+  .panneau-tabs .tab span{overflow:visible; text-overflow:clip;}
+  .prereglage{white-space:normal; line-height:1.2; padding-top:4px; padding-bottom:4px; font-size:min(var(--fs-xs), 4.2vw);}
+  .setting-label{overflow-wrap:anywhere;}
+  .tag-badge{overflow-wrap:anywhere;}
+  .setting-row label{overflow-wrap:anywhere;}
+  /* En-têtes (grand et réduit) : chiffres et libellés plafonnés à une part de la largeur (vw), toujours AU-DESSUS de la taille normale à 320 px (22 px = 6,9 vw, etc.). */
+  .cd-t b{font-size:min(var(--fs-4xl), 9vw);}
+  .cd-t i{font-size:min(var(--fs-xs), 4vw);}
+  .tuile-compteur .countdown[data-n="5"] .cd-t b{font-size:min(var(--fs-3xl), 7vw);}
+  .tuile-compteur .countdown[data-n="6"] .cd-t b{font-size:min(var(--fs-xl), 5.7vw);}
+  .bh-titre{font-size:min(var(--fs-l), 5.1vw);}
+  .bh-compteur{font-size:min(var(--fs-xl), 5.7vw);}
+  /* « Tout activer / Tout désactiver » : côte à côte tant qu'ils tiennent (comme avant, y compris à 320 px où le texte passe à la ligne dans le bouton), l'un sous l'autre quand le texte est
+     agrandi. La condition est en em DU CONTENEUR : 15 em = 240 px à la taille normale (la boîte fait 258 px à 320 px de large), 480 px à 200 %. */
+  .src-outils{container-type:inline-size;}
+  @container (max-width:15em){ .src-actions{flex-direction:column;} }
+  .personnaliser{flex-wrap:wrap; white-space:normal; padding-top:6px; padding-bottom:6px;}   /* « Personnaliser » et « n sur 9 allumés » : 485 px de large à 200 % (la page débordait de 95 px) */
+  .theme-toggle{flex-wrap:wrap;}
+  .theme-toggle button{min-width:max-content;}
+  .setting-buttons button{white-space:normal; overflow-wrap:anywhere;}
+  @media (min-width:380px){ .setting-buttons{flex-wrap:wrap;} .setting-buttons button{min-width:max-content;} }   /* sous 380 px la règle d'origine fait déjà passer à la ligne */
+  button.small{white-space:normal;}
   /* LA DISPOSITION PC (Antoni, 24/11/2026, idée 1 de la planche : « Deux colonnes, menu à gauche, fil au centre »).
      Au-dessus de 1100 px, la colonne unique de 640 px devient trois zones : le rail à gauche (la barre du bas
      tournée à la verticale), le fil au centre, l'en-tête à droite (compteur, frise, bilan du robot, dernières

@@ -13495,3 +13495,24 @@ rubriques de Réglages double, élément par élément, à 390 et 1280 px). Vus 
 **Limite dite à Antoni** : sur Chrome Android, le réglage de taille de police du système agrandit déjà le texte écrit en px ; le bénéfice sur son S26 est donc incertain, à vérifier avec la taille de police du téléphone au maximum. Le gain est sûr pour un
 navigateur qui règle la taille de base (réglage de Firefox, Samsung Internet selon la version). La seconde PR mesure ce qui se casse à 200 % (texte coupé, débordements).
 
+### Audit UI/UX, lot E (2/2) : à 200 % de texte, rien ne se perd — 03/12/2026
+
+Suite de la conversion en rem (#360). Mesuré à 390 px quand la taille de base double (`html{font-size:200%}`), captures relues : tuiles du compteur et libellés qui se touchent (« joursheures »), onglets de Stats qui se chevauchent, onglets de Réglages tronqués
+(« Appa… »), bouton « Sombre » coupé, « +14 j » de la barre du haut coupé, « n affichés · n non lus » et « Prochain jalon » tronqués, nom de source hors de l'écran, boutons « Enregistrer » et « Oublier » qui débordent, ligne « Personnaliser » qui élargissait la page à 485 px.
+À 150 % presque tout tenait ; à 100 % rien ne change.
+
+**Piège de mesure, deux fois** : (1) mon premier détecteur ne voyait presque rien, parce qu'à 200 % la page de Réglages › Apparence faisait 485 px de large et que `innerWidth` suivait (le navigateur mobile élargit sa fenêtre pour tout montrer) : « rien ne dépasse innerWidth » passait à tort ;
+la largeur de référence est maintenant celle du contexte. (2) Un détecteur de textes qui se chevauchent comptait le contenu qui défile sous la barre du bas fixe : exclu.
+
+**Corrigé** (bloc « GRAND TEXTE » de `docs/index.html`, placé après les règles de base) : rangées d'onglets de Stats et de Réglages qui passent à la ligne seulement quand le texte ne tient plus (`flex:1 1 0` gardé, donc largeurs égales à la taille normale, plus `min-width:max-content`) ; boutons du thème, des
+préréglages et de la liste des sources (conteneur `@container` en em : côte à côte à la taille normale, l'un sous l'autre quand le texte grandit) ; ligne « Personnaliser » et ligne « n affichés » qui reviennent à la ligne ; nom de source de carte qui revient à la ligne ; libellés denses (tuiles du compteur, frise des jalons,
+préréglages, barre du haut) plafonnés à une part de la largeur (vw), toujours AU-DESSUS de leur taille normale à 320 px (3,8 vw = 12,2 px, etc.).
+
+**Vérifié, rien ne change à la taille normale** : 470 boîtes comparées entre l'ancien et le nouveau code, fil, Stats et quatre rubriques de Réglages : 390 px identiques (une seule différence, la ligne de version qui dépend du réseau), 412 px identiques, 320 px : écarts de 1 px sur les onglets de Réglages
+(le libellé « Apparence » n'est plus raccourci). Deux premières versions de mes règles changeaient le rendu à 320 px (libellé de la frise réduit à 11,5 px par un plafond de 3,6 vw ; boutons de la liste des sources qui passaient sur deux rangées) : mesurées par cette comparaison, corrigées.
+
+**Contrôle ajouté** : `test_texte_agrandi_sans_perte` (12 vérifications : fil avec quatre articles fabriqués, Stats, quatre rubriques de Réglages, à 390 et 320 px ; comparé à la même page à 100 % : ni défilement horizontal, ni élément hors de l'écran, ni texte coupé, tronqué ou en recouvrant un autre, ni boutons qui se chevauchent, ni texte qui sort de sa boîte).
+Vu échouer sur l'ancien code : 12 vues sur 12, dont +95 px et +164 px de défilement horizontal dans Réglages. Deux dépassements tolérés, écrits avec leur mesure : la pastille de catégorie (2 px) et l'intitulé d'un réglage dont le bouton « ? » mord sur le remplissage de la carte (12 px au plus). Cache v163.
+
+**Non fait** : le rendu à d'autres largeurs (412 px à 200 % n'est pas testé), le mode paysage et PC à 200 %, la vue Stats avec de vraies données (le fil du proxy est bloqué ici). Et la limite déjà dite : sur Chrome Android, le réglage de police du système agrandit peut-être déjà le texte en px ; à vérifier sur le S26.
+
