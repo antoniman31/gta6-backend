@@ -71,6 +71,10 @@
     src:url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 
   :root{
+    /* TAILLES DE TEXTE EN rem (audit UI/UX, 03/12/2026). 1 rem = 16 px tant que la racine garde sa taille : rendu identique à avant (135 font-size en px, tous convertis ici).
+       Un jeton par taille : changer la taille d'un cran, c'est changer ici. Le texte suit désormais la taille de base du navigateur et le zoom du texte. */
+    --fs-3xs:0.5625rem; --fs-2xs:0.6875rem; --fs-xs:0.75rem; --fs-s:0.8125rem; --fs-m:0.875rem; --fs-ml:0.9375rem; --fs-l:1rem; --fs-xl:1.125rem; --fs-2xl:1.25rem; --fs-3xl:1.375rem; --fs-4xl:1.625rem; --fs-5xl:1.875rem; --fs-6xl:2.75rem;
+
     --bg: #0a0d0f;
     --bg-panel: #10151a;
     --bg-panel-plein: #10151a;   /* même teinte, jamais translucide, même sous la photo : les deux barres collées (18/11/2026) */
@@ -259,10 +263,10 @@
   /* margin-left:auto : une fois passé sur sa propre ligne (voir le
      flex-wrap de .header-haut), le bloc repartirait sinon coller à gauche —
      justify-content:space-between ne s'applique qu'aux lignes à deux items. */
-  .brand{font-family:'JetBrains Mono',monospace; font-weight:800; font-size:20px; letter-spacing:-0.02em;}
+  .brand{font-family:'JetBrains Mono',monospace; font-weight:800; font-size:var(--fs-2xl); letter-spacing:-0.02em;}
   .mode-indicator{
     display:inline-flex; align-items:center; gap:5px; font-family:'JetBrains Mono',monospace;
-    font-size:12px; font-weight:700; padding:2px 7px; border-radius:var(--r-sm);
+    font-size:var(--fs-xs); font-weight:700; padding:2px 7px; border-radius:var(--r-sm);
     letter-spacing:0.03em; text-transform:uppercase; width:fit-content;
   }
   .mode-indicator.backend{background:color-mix(in srgb, var(--ok) 15%, transparent); color:var(--ok); border:1px solid var(--ok);}
@@ -275,7 +279,7 @@
      la hauteur apparente : c'est l'exception déjà prévue par le défaut, et
      celle qu'appliquent .icon-btn, .card-mark et .aide. */
   .countdown{
-    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--c-texte);
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); color:var(--c-texte);
     margin-top:4px; font-weight:600; letter-spacing:0.02em;
     transition:color var(--t-moyen) var(--courbe);
     background:none; border:none; padding:0; min-height:0;
@@ -303,7 +307,7 @@
   }
   /* Palier dernières 24h : mode "urgence", rouge/orange vif + bordure clignotante */
   .countdown.final{
-    color:var(--compte-final); font-weight:800; font-size:13px; text-shadow:var(--compte-halo-final);
+    color:var(--compte-final); font-weight:800; font-size:var(--fs-s); text-shadow:var(--compte-halo-final);
     text-transform:uppercase; display:inline-block;
     padding:4px 8px; margin:-4px 0 0 -8px; border-radius:var(--r-sm);
     animation:countdown-pulse 1s ease-in-out infinite, countdown-border-pulse 1s ease-in-out infinite;
@@ -317,7 +321,7 @@
     50%{ box-shadow:0 0 0 2px var(--pulse-rouge); }
   }
   .brand span{color:var(--c-texte);}
-  .status-line{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-dim); margin-top:6px;}
+  .status-line{font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); color:var(--text-dim); margin-top:6px;}
 
   /* Écart 10px et non 6 : chaque bouton étend sa zone de clic de 5px de
      chaque côté (voir .icon-btn::after). À 10px d'écart les deux zones se
@@ -328,7 +332,7 @@
   .icon-btn{
     background:var(--bg-panel); border:1px solid var(--line); color:var(--text);
     width:34px; height:34px; border-radius:var(--r-sm); cursor:pointer;
-    display:flex; align-items:center; justify-content:center; font-size:15px;
+    display:flex; align-items:center; justify-content:center; font-size:var(--fs-ml);
     transition:border-color var(--t-court) var(--courbe);
     position:relative;
   }
@@ -348,7 +352,7 @@
     display:flex; align-items:center; justify-content:center;
     /* --bg, pas #ffffff : sur le jaune du thème sombre (#facc15) le blanc
        tombe à 1,17:1, soit strictement illisible. */
-    font-size:12px; font-weight:700; color:var(--bg); line-height:1;
+    font-size:var(--fs-xs); font-weight:700; color:var(--bg); line-height:1;
   }
   .logs-error-badge:empty{display:none;}
   @media (hover:hover){ .icon-btn:hover{border-color:var(--c-bord);} }
@@ -356,7 +360,7 @@
   .stale-banner{
     background:color-mix(in srgb, var(--warn) 15%, var(--bg-panel)); border:1px solid var(--warn);
     color:var(--warn); border-radius:var(--r-md); padding:12px 14px; margin-bottom:14px;
-    font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.5; font-weight:600;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); line-height:1.5; font-weight:600;
   }
 
   /* Même gabarit que .stale-banner, mais en accent et non en avertissement :
@@ -365,14 +369,14 @@
     background:color-mix(in srgb, var(--c-fond) 12%, var(--bg-panel));
     border:1px solid var(--c-bord); color:var(--c-texte);
     border-radius:var(--r-md); padding:10px 12px; margin-bottom:14px;
-    font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.4;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); line-height:1.4;
     font-weight:600;
     display:flex; align-items:center; justify-content:space-between; gap:10px;
   }
   .update-banner button{
     flex-shrink:0; background:var(--c-fond); color:var(--accent-contrast); border:none;
     border-radius:var(--r-sm); padding:6px 12px; font-family:'JetBrains Mono',monospace;
-    font-size:12px; font-weight:700; cursor:pointer; height:30px;
+    font-size:var(--fs-xs); font-weight:700; cursor:pointer; height:30px;
   }
 
   /* ---------- En-tête : rangée du haut, tuiles, ligne réduite (07/11/2026) ---------- */
@@ -396,7 +400,7 @@
   .tuile-compteur .countdown{
     position:static; margin:0; padding:0; display:grid; width:100%;
     grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:8px;
-    font-size:26px; font-weight:800; line-height:1.1; text-align:center; white-space:nowrap;
+    font-size:var(--fs-4xl); font-weight:800; line-height:1.1; text-align:center; white-space:nowrap;
     background:none; border:0; letter-spacing:0;
   }
   .tuile-compteur .countdown.final{
@@ -408,22 +412,22 @@
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--r-sm);
     padding:8px 4px; display:flex; flex-direction:column; align-items:center; min-width:0;
   }
-  .cd-t b{font-weight:800; font-size:26px; line-height:1.1; font-variant-numeric:tabular-nums;}
+  .cd-t b{font-weight:800; font-size:var(--fs-4xl); line-height:1.1; font-variant-numeric:tabular-nums;}
   .cd-t i{
-    font-style:normal; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600;
+    font-style:normal; font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:600;
     color:var(--text-dim); text-shadow:none; -webkit-text-stroke:0; text-transform:none;
   }
   /* Cinq tuiles (un mois et plus après la sortie) puis six (un an et plus) : écart et corps réduits,
      libellés abrégés par le balisage, pour tenir à 320 px. */
   .tuile-compteur .countdown[data-n="5"]{gap:6px;}
   .tuile-compteur .countdown[data-n="6"]{gap:4px;}
-  .tuile-compteur .countdown[data-n="5"] .cd-t b{font-size:22px;}
-  .tuile-compteur .countdown[data-n="6"] .cd-t b{font-size:18px;}
+  .tuile-compteur .countdown[data-n="5"] .cd-t b{font-size:var(--fs-3xl);}
+  .tuile-compteur .countdown[data-n="6"] .cd-t b{font-size:var(--fs-xl);}
   .tuile-compteur .countdown[data-n="5"] .cd-t, .tuile-compteur .countdown[data-n="6"] .cd-t{padding:8px 2px;}
   .cd-t.zero{background:transparent; border-style:dashed;}
   .cd-t.zero b{color:var(--text-dim); text-shadow:none; -webkit-text-stroke:0;}
   .compteur-sous{
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; color:var(--text-dim);
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:600; color:var(--text-dim);
     text-align:center; position:relative; z-index:1;
   }
   /* LA PASTILLE « BACKEND », à côté du ↻. Par défaut : un POINT seul. Avec le mot quand
@@ -480,7 +484,7 @@
      bouton, avec l'apparence exacte de l'ancien titre (police, graisse, couleur, ni cadre ni fond) et les 44 px de haut par défaut. Il
      reste hors du parcours de tabulation tant que la ligne est cachée (visibility:hidden). */
   .bh-titre{
-    font-family:'JetBrains Mono',monospace; font-weight:800; font-size:16px; white-space:nowrap; letter-spacing:inherit;
+    font-family:'JetBrains Mono',monospace; font-weight:800; font-size:var(--fs-l); white-space:nowrap; letter-spacing:inherit;
     display:inline-flex; align-items:center; color:inherit; background:none; border:0; padding:0; margin:0; border-radius:0;
     cursor:pointer; text-align:left; justify-self:start;   /* dans la grille de la barre (18/11/2026), sinon le bouton s'étire et centre son contenu */
   }
@@ -493,7 +497,7 @@
   .bh-logo{width:30px; margin-right:8px;}   /* le VI du grand en-tête, rose (ou la couleur du cycle) ; mesuré : la ligne tient à 320 px */
   .bh-compteur{
     margin-left:auto; background:none; border:0; padding:0; min-height:48px;
-    font-family:'JetBrains Mono',monospace; font-weight:800; font-size:18px; color:var(--c-texte);
+    font-family:'JetBrains Mono',monospace; font-weight:800; font-size:var(--fs-xl); color:var(--c-texte);
     white-space:nowrap; letter-spacing:0;
   }
   .bh-compteur.soon{color:var(--compte-soon); text-shadow:var(--compte-halo-soon);}
@@ -506,7 +510,7 @@
      plus collants : c'est cette ligne qui les remplace. */
   .bh-jour{
     grid-column:1 / -1; height:32px; display:flex; align-items:center; border-top:1px solid var(--c-bord);
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:700; letter-spacing:0.06em; text-transform:uppercase;
     color:var(--c-texte); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .bh-jour-nom{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;}
@@ -537,7 +541,7 @@
   .barre-bas button{
     flex:1 1 0; min-width:0; min-height:50px; padding:0; border:0; background:none;
     border-radius:var(--r-md);  /* 17/11/2026 : plus de pilule dans une carte à angles (Antoni) */ display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:2px; font-size:12px; letter-spacing:0; color:var(--text-dim); position:relative;
+    gap:2px; font-size:var(--fs-xs); letter-spacing:0; color:var(--text-dim); position:relative;
     transition:background var(--t-court) var(--courbe), color var(--t-court) var(--courbe);
   }
   .barre-bas button .ic{width:22px; height:22px;}
@@ -553,7 +557,7 @@
     display:flex; flex-direction:column; gap:10px;
   }
   .console-status{
-    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-dim);
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); color:var(--text-dim);
     display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px;
   }
   /* Les boutons se partagent la ligne. En flex plutôt qu'en grille : quand
@@ -561,7 +565,7 @@
      toute la largeur au lieu de laisser une demi-colonne vide.
      L'apparence, elle, est déclarée avec celle des onglets plus bas. */
   button{
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:600;
     background:var(--bg-panel); color:var(--text); border:1px solid var(--line);
     padding:10px 14px; border-radius:var(--r-sm); cursor:pointer; letter-spacing:0.02em;
     transition:border-color var(--t-court) var(--courbe);
@@ -587,7 +591,7 @@
   /* Un lien qui a l'apparence exacte d'un bouton (la ligne « Répétition du jour J » des Réglages) : mêmes jetons, 44 px de haut. */
   .lien-bouton{
     display:inline-flex; align-items:center; justify-content:center; min-height:48px; box-sizing:border-box;
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; text-decoration:none;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:600; text-decoration:none;
     background:var(--bg-panel); color:var(--text); border:1px solid var(--line);
     padding:10px 14px; border-radius:var(--r-sm); letter-spacing:0.02em;
     transition:border-color var(--t-court) var(--courbe);
@@ -608,7 +612,7 @@
      la plus étroite du panneau — un bouton ordinaire en a 15, un onglet de
      18 à 29. Le rembourrage vertical passe de 6 à 8 px : min-height:48px
      fixe déjà la hauteur, donc seule la largeur bouge. */
-  button.small{padding:8px 14px; font-size:12px; min-height:48px;}
+  button.small{padding:8px 14px; font-size:var(--fs-xs); min-height:48px;}
 
   .progress-bar{
     width:100%; height:4px; background:var(--bg-elevated); border-radius:var(--r-xs);
@@ -636,7 +640,7 @@
      hauteur : le champ ne grandit pas, c'est le texte qui grossit. */
   .search-row input{
     width:100%; background:var(--bg-panel); border:1px solid var(--line); color:var(--text);
-    font-family:'Inter',sans-serif; font-size:16px; padding:7px 32px 7px 38px; border-radius:var(--r-sm);
+    font-family:'Inter',sans-serif; font-size:var(--fs-l); padding:7px 32px 7px 38px; border-radius:var(--r-sm);
     min-height:48px;
   }
   /* LA LOUPE (idée 9, 11/11/2026) : le champ se lit tout de suite comme un champ de recherche. Posée
@@ -650,7 +654,7 @@
   .search-clear-btn{
     position:absolute; right:6px; top:50%; transform:translateY(-50%);
     width:22px; height:22px; padding:0; display:flex; align-items:center; justify-content:center;
-    background:none; border:none; color:var(--text-dim); font-size:14px; cursor:pointer; border-radius:50%;
+    background:none; border:none; color:var(--text-dim); font-size:var(--fs-m); cursor:pointer; border-radius:50%;
   }
   .search-clear-btn:active{background:var(--bg-elevated); color:var(--c-texte);}
 
@@ -666,7 +670,7 @@
      pas à la prochaine retouche. Le centrage passe par flex et non par
      text-align, qui reste sans effet sur un conteneur flex. */
   .tab{
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:600;
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--r-sm); color:var(--text-dim);
     padding:8px 14px; cursor:pointer; letter-spacing:0.02em;
     transition:background var(--t-court) var(--courbe), border-color var(--t-court) var(--courbe), color var(--t-court) var(--courbe);
@@ -681,7 +685,7 @@
      lequel on veut être conduit. */
   .tab.active{color:var(--accent-contrast); background:var(--c-fond); border-color:var(--c-bord);}
   .tab-badge{
-    font-size:12px; font-weight:700; background:var(--bg-elevated); color:var(--text-dim);
+    font-size:var(--fs-xs); font-weight:700; background:var(--bg-elevated); color:var(--text-dim);
     padding:1px 5px; border-radius:var(--r-full); margin-left:2px;
   }
   /* Le voile et le texte suivent --accent-contrast : sur l'aplat clair du
@@ -784,7 +788,7 @@
      fond de pastille disparaît — un emoji encadré d'une bulle grise se lit
      mal. */
   .tab-badge.badge-drapeau{
-    font-size:13px; background:transparent; padding:0 2px; line-height:1;
+    font-size:var(--fs-s); background:transparent; padding:0 2px; line-height:1;
   }
 
   .feed{display:flex; flex-direction:column; gap:2px;}
@@ -796,7 +800,7 @@
      texte transparent ; et z-index 5 le garde sous les panneaux (100) et
      la confirmation (200). */
   .day-label{
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:var(--c-texte);
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:700; color:var(--c-texte);
     text-transform:uppercase; letter-spacing:0.06em; margin-top:10px; margin-bottom:2px;
     position:relative;   /* plus collant (18/11/2026) : le jour en cours est dans la barre du haut */
     background:color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter:blur(8px);
@@ -828,7 +832,7 @@
   .card.new{border-color:var(--c-bord-2);}
   .card.new::before{
     content:'NOUVEAU'; position:absolute; top:0; right:0;
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:700;
     background:var(--c-fond-2); color:var(--c-on-2); padding:3px 8px; letter-spacing:0.05em;
     border-bottom-left-radius:6px;
   }
@@ -875,7 +879,7 @@
      dessous — donc par-dessus le titre, à qui il aurait volé des clics. */
   .card-etoile{
     margin-left:auto; background:none; border:none;
-    padding:0 2px; font-size:15px; cursor:pointer;
+    padding:0 2px; font-size:var(--fs-ml); cursor:pointer;
     color:var(--text-dim); flex:0 0 auto;
   }
   .card-etoile.cote{color:var(--c-texte-2);}
@@ -935,7 +939,7 @@
     background:linear-gradient(180deg, color-mix(in srgb, var(--c-rouge) 8%, var(--bg-panel)), var(--bg-panel));
   }
   .official-badge{
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:800;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:800;
     background:var(--badge-officiel); color:var(--sur-badge-officiel); border-radius:var(--r-sm);   /* orange du logo Rockstar, FIXE : ni cycle ni thème */
     letter-spacing:0.04em; white-space:nowrap;
   }
@@ -944,7 +948,7 @@
      lisible sur un écran de bureau et devenait un aplat de couleur au
      téléphone — or « SPÉCIALISTE GTA 6 » et « VIDÉO » portent du sens. */
   .tag-badge{
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:700;
     border-radius:var(--r-sm); letter-spacing:0.03em; white-space:nowrap;
   }
   /* UNE SEULE GÉOMÉTRIE POUR TOUS LES BADGES DE LA RANGÉE, et deux
@@ -1015,7 +1019,7 @@
      largeur, SANS filet (Antoni, sur la planche : « enlève le trait »). */
   .chrono{list-style:none; margin:0; padding:0;}
   .chrono-annee{
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:700;
     color:var(--text-dim); letter-spacing:0.08em; margin:10px 0 6px;
     display:flex; align-items:center; gap:10px;
   }
@@ -1028,7 +1032,7 @@
   .chrono-point.lu::before{background:var(--line);}
   .chrono-point.lu .chrono-titre{color:var(--text-dim);}
   .chrono-date{
-    display:block; font-family:'JetBrains Mono',monospace; font-size:12px;
+    display:block; font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs);
     color:var(--text-dim); text-transform:uppercase; letter-spacing:0.04em;
   }
   .chrono-lien{
@@ -1042,10 +1046,10 @@
   .chrono-texte{min-width:0;}
   .chrono-titre{
     display:block; color:var(--text);
-    font-size:14px; line-height:1.35;
+    font-size:var(--fs-m); line-height:1.35;
   }
   @media (hover:hover){ .chrono-lien:hover .chrono-titre{text-decoration:underline;} }
-  .chrono-source{display:block; font-size:12px; color:var(--text-dim); margin-top:2px;}
+  .chrono-source{display:block; font-size:var(--fs-xs); color:var(--text-dim); margin-top:2px;}
   .chrono-badges{display:flex; gap:4px; flex-wrap:wrap; margin-top:6px;}
   /* Les boutons sont COMPACTS ici, et pas étirés comme sur une carte. À la
      première version ils reprenaient .card-actions tel quel — quatre
@@ -1056,7 +1060,7 @@
     display:flex; gap:6px; margin-top:6px; margin-left:82px; justify-content:flex-start;
   }
   .chrono-actions .card-mark{
-    flex:0 0 auto; min-width:0; width:auto; padding:4px 10px; font-size:12px;
+    flex:0 0 auto; min-width:0; width:auto; padding:4px 10px; font-size:var(--fs-xs);
   }
   @media (max-width: 400px){
     .chrono-actions{margin-left:0;}
@@ -1071,9 +1075,9 @@
   }
   .recherche-puce button{
     border:none; background:transparent; padding:5px 4px 5px 10px;
-    font-size:12px; color:var(--text-dim); cursor:pointer; border-radius:0;
+    font-size:var(--fs-xs); color:var(--text-dim); cursor:pointer; border-radius:0;
   }
-  .recherche-puce .recherche-croix{padding:5px 9px 5px 4px; font-size:12px;}
+  .recherche-puce .recherche-croix{padding:5px 9px 5px 4px; font-size:var(--fs-xs);}
   @media (hover:hover){ .recherche-puce button:hover{color:var(--text);} }
   .badge-filtre{
     display:flex; align-items:center; gap:8px; flex-wrap:wrap;
@@ -1081,10 +1085,10 @@
     border:1px solid var(--line); background:var(--bg-panel);
   }
   .badge-filtre-nom{
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:700;
     letter-spacing:0.03em; color:var(--text);
   }
-  .badge-filtre-compte{font-size:12px; color:var(--text-dim); flex:1 1 auto;}
+  .badge-filtre-compte{font-size:var(--fs-xs); color:var(--text-dim); flex:1 1 auto;}
   /* Chaque paire a été mesurée AVANT d'être écrite, avec la même formule
      que le contrôle de contraste du site. Toutes dépassent le seuil WCAG
      AA de 4,5:1, et toutes les sept sont au-dessus de LEAK (4,70) :
@@ -1138,7 +1142,7 @@
   /* L'étiquette porte un fond opaque : écrite à même le flou, elle
      devenait illisible sur les cartes à vignette claire. */
   .spoiler-voile span{
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:700;
     color:var(--text); background:var(--bg-elevated);
     border:1px solid var(--line); border-radius:var(--r-full);
     padding:8px 14px; text-align:center; line-height:1.3;
@@ -1161,7 +1165,7 @@
   .tag-speedrun{color:var(--cat-speedrun); border-color:var(--cat-speedrun);}
   .tag-lang{background:transparent; color:var(--text-dim); border:1px solid var(--line);}
   .specialist-badge{
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:700;
     background:transparent; color:var(--c-texte); border:1px solid var(--c-bord); border-radius:var(--r-sm);
     letter-spacing:0.03em; white-space:nowrap;
   }
@@ -1173,12 +1177,12 @@
   html[data-theme="light"].cycle-couleur .card.card-rm{--cycle-b:#5258c4; --cycle-c:#c01f6e;}
   .card-src-row{display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; margin-bottom:6px;}
   .card-src{
-    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--c-texte);
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); color:var(--c-texte);
     text-transform:uppercase; letter-spacing:0.05em; white-space:nowrap;
   }
   /* 16 px gras (idée 10, 11/11/2026) : le titre est ce qu'on lit d'une carte, il passait derrière les
      pastilles et les boutons. Le mode compact garde ses 13 px. */
-  .card-title{font-size:16px; font-weight:700; line-height:1.2; margin-bottom:6px;}   /* 17/11/2026 : interlignes resserrés (titre 1,3 → 1,2 ; date et autres sources, « normal » → 1,25) */
+  .card-title{font-size:var(--fs-l); font-weight:700; line-height:1.2; margin-bottom:6px;}   /* 17/11/2026 : interlignes resserrés (titre 1,3 → 1,2 ; date et autres sources, « normal » → 1,25) */
   .card-title mark{background:var(--c-fond); color:var(--accent-contrast); border-radius:var(--r-xs); padding:0 1px;}
   /* Le lien devient un BLOC et non plus du texte en ligne : sa zone de clic
      couvre alors tout le titre, et min-height la porte à 44 px quand le titre
@@ -1194,8 +1198,8 @@
     display:block; min-height:48px;
   }
   @media (hover:hover){ .card-title a:hover{color:var(--c-texte);} }
-  .card-date{font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.25; color:var(--text-dim);}
-  .card-extra{font-size:12px; line-height:1.25; color:var(--text-dim); margin-top:4px; font-style:italic;}
+  .card-date{font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); line-height:1.25; color:var(--text-dim);}
+  .card-extra{font-size:var(--fs-xs); line-height:1.25; color:var(--text-dim); margin-top:4px; font-style:italic;}
   /* Cible tactile élargie sans grossir le texte : sur un lien de 10 px, le
      doigt rate sinon une fois sur deux.
      Le rembourrage seul plafonnait à 17 px de haut, sous les 24 px que WCAG
@@ -1228,7 +1232,7 @@
   .card-extra a::after{content:""; position:absolute; inset:-8px 0 0;}
   @media (hover:hover){ .card-extra a:hover{text-decoration:underline;} }
   .card-mark{
-    font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--text-dim);
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-s); color:var(--text-dim);
     background:none; border:1px solid var(--line); border-radius:var(--r-sm); padding:0 6px;
     cursor:pointer; white-space:nowrap;
     /* Part égale de la largeur disponible. Base 0 : la largeur ne dépend
@@ -1296,11 +1300,11 @@
     margin:0; border:1px solid var(--line); border-radius:var(--r-sm);
   }
   .feed.dense .card-body{min-width:0; flex:1;}
-  .feed.dense .card-title{font-size:13px; margin-bottom:2px; width:100%; -webkit-line-clamp:2; display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word;}
+  .feed.dense .card-title{font-size:var(--fs-s); margin-bottom:2px; width:100%; -webkit-line-clamp:2; display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word;}
   .feed.dense .card-src-row{margin-bottom:2px;}
   .feed.dense .card-extra{display:none;}
   .feed.dense .card-actions{gap:6px; margin-top:5px;}
-  .feed.dense .card-mark{min-width:24px; height:24px; padding:0 4px; font-size:12px;}
+  .feed.dense .card-mark{min-width:24px; height:24px; padding:0 4px; font-size:var(--fs-xs);}
   /* La coupure à deux lignes doit porter sur le LIEN, pas sur le titre qui
      l'enveloppe : depuis que le lien est un bloc (pour sa zone de clic), le
      -webkit-box du titre ne le coupe plus et la troisième ligne apparaissait
@@ -1326,7 +1330,7 @@
   .swipe-wrap{position:relative; overflow:hidden; border-radius:var(--r-md);}
   .swipe-hint{
     position:absolute; inset:0; display:flex; align-items:center;
-    padding:0 22px; font-size:20px; border-radius:var(--r-md);
+    padding:0 22px; font-size:var(--fs-2xl); border-radius:var(--r-md);
     background:color-mix(in srgb, var(--ok) 22%, var(--bg-panel));
     color:var(--ok); pointer-events:none; opacity:0;
   }
@@ -1355,7 +1359,7 @@
   .pull-zone{
     display:flex; align-items:center; justify-content:center;
     height:0; overflow:hidden; color:var(--text-dim);
-    font-family:'JetBrains Mono',monospace; font-size:12px;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs);
   }
   .pull-zone.rend{transition:height var(--t-court) var(--courbe-entree);}
   @media (prefers-reduced-motion: reduce){
@@ -1365,7 +1369,7 @@
   /* ---------- Repère de reprise de lecture ---------- */
   .resume-marker{
     display:flex; align-items:center; gap:8px; margin:2px 0 6px;
-    font-family:'JetBrains Mono',monospace; font-size:12px;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs);
     color:var(--c-texte); letter-spacing:0.06em; text-transform:uppercase;
   }
   .resume-marker::before, .resume-marker::after{
@@ -1376,7 +1380,7 @@
      neufs à ceux déjà vus. Distinct de « lu jusqu'ici », qui marque où la LECTURE s'est arrêtée. */
   .repere-nouveaux{
     display:flex; align-items:center; gap:10px; margin:10px 0;
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:700;
     color:var(--c-texte-2); letter-spacing:0.1em; text-transform:uppercase;
   }
   .repere-nouveaux::before{content:""; flex:1; height:2px; background:linear-gradient(90deg, transparent, var(--c-fond-2));}
@@ -1391,7 +1395,7 @@
   .resume-chip{
     position:fixed; left:50%; transform:translateX(-50%); bottom:calc(63px + env(safe-area-inset-bottom, 0px)); z-index:60;
     background:var(--c-fond); color:var(--accent-contrast); border:none; border-radius:var(--r-md) var(--r-md) 0 0;
-    height:36px; min-height:0; line-height:36px; padding:0 18px; font-family:'JetBrains Mono',monospace; font-size:12px;
+    height:36px; min-height:0; line-height:36px; padding:0 18px; font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs);
     font-weight:600; box-shadow:0 -6px 24px var(--ombre-flottant); cursor:pointer;
   }
   .resume-chip::after{content:""; position:absolute; left:0; right:0; top:-12px; bottom:0;}
@@ -1406,7 +1410,7 @@
 
   .empty{
     text-align:center; padding:60px 20px; color:var(--text-dim);
-    font-family:'JetBrains Mono',monospace; font-size:12px;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs);
   }
 
   @keyframes skeleton-pulse{
@@ -1463,7 +1467,7 @@
     color:var(--text); line-height:1.1;
   }
   .compteur-tuiles span{
-    display:block; font-size:12px; color:var(--text-dim); margin-top:3px;
+    display:block; font-size:var(--fs-xs); color:var(--text-dim); margin-top:3px;
   }
   /* (Les tuiles du haut de la fenêtre sont les JUMELLES de celles de l'en-tête : même balisage,
      même feuille de style — voir .tuile-compteur .countdown. Il ne reste ici que les
@@ -1486,22 +1490,22 @@
     border-radius:var(--r-sm); padding:10px 8px 10px 12px; text-align:left; min-width:0;
   }
   .compteur-tuiles.equiv span{
-    display:flex; align-items:center; gap:6px; margin:0; font-size:12px; color:var(--text-dim);
+    display:flex; align-items:center; gap:6px; margin:0; font-size:var(--fs-xs); color:var(--text-dim);
   }
   .compteur-tuiles.equiv span .ic{width:18px; height:18px; flex:none;}
   .compteur-tuiles.equiv b{
-    display:block; margin-top:4px; font-size:20px; font-variant-numeric:tabular-nums; white-space:nowrap;
+    display:block; margin-top:4px; font-size:var(--fs-2xl); font-variant-numeric:tabular-nums; white-space:nowrap;
   }
   /* Neuf signes ou plus (un total en secondes à plus de 31 millions) : un corps plus petit,
      sinon le nombre dépasse de sa carte à 320 px. */
-  .compteur-tuiles.equiv b.long{font-size:15px;}
+  .compteur-tuiles.equiv b.long{font-size:var(--fs-ml);}
 
   /* Le compte de dodos, SOUS LA BARRE : « c'est juste un truc en plus,
      pas un truc hyper important » (Antoni, 16/10). Il a eu sa vedette à
      40 px pendant une demi-journée ; elle lui donnait un poids qu'il n'a
      pas. */
   .compteur-dodos{
-    font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-s); font-weight:700;
     color:var(--text); text-align:center; margin:0 0 14px;
   }
 
@@ -1519,15 +1523,15 @@
      porte jamais l'information. */
   .compteur-agenda li{
     display:grid; grid-template-columns:3em 14px minmax(0,1fr); column-gap:8px;
-    padding:0; font-size:14px; color:var(--text); overflow-wrap:anywhere;
+    padding:0; font-size:var(--fs-m); color:var(--text); overflow-wrap:anywhere;
   }
   .compteur-agenda .ag-d{text-align:right; padding-top:1px; line-height:1;}
   .compteur-agenda .ag-d b{
-    display:block; font-family:'JetBrains Mono',monospace; font-weight:800; font-size:20px;
+    display:block; font-family:'JetBrains Mono',monospace; font-weight:800; font-size:var(--fs-2xl);
   }
   .compteur-agenda .ag-d small{
     display:block; margin-top:3px; font-family:'JetBrains Mono',monospace;
-    font-size:12px; font-weight:700; letter-spacing:.05em; color:var(--text-dim);
+    font-size:var(--fs-xs); font-weight:700; letter-spacing:.05em; color:var(--text-dim);
   }
   .compteur-agenda .ag-rail{position:relative;}
   .compteur-agenda .ag-rail::before{
@@ -1546,7 +1550,7 @@
   .compteur-agenda .ag-c{padding:0 0 14px;}
   .compteur-agenda li:last-child .ag-c{padding-bottom:0;}
   .compteur-agenda .ag-m{
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:700;
     color:var(--text-dim);
   }
   .compteur-agenda .ag-j{color:var(--text);}
@@ -1588,7 +1592,7 @@
     position:absolute; top:0; bottom:0; right:0; left:0;
     display:flex; align-items:center;
     justify-content:flex-end; padding-right:10px;
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-style:normal;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-style:normal;
     font-weight:700; color:var(--text);
   }
   /* L'exemplaire rogné. Sa largeur est celle de la BARRE, exprimée
@@ -1600,7 +1604,7 @@
     left:0; right:auto; color:var(--accent-contrast);
   }
   .compteur-note{
-    font-family:'JetBrains Mono',monospace; font-size:12px;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs);
     color:var(--text-dim); line-height:1.5; margin:0;
   }
 
@@ -1612,7 +1616,7 @@
   .info-btn{
     display:block; margin:24px auto 8px; padding:8px 16px;
     background:transparent; border:1px solid var(--line); border-radius:var(--r-sm);
-    color:var(--text-dim); font-size:16px; cursor:pointer; min-height:48px;
+    color:var(--text-dim); font-size:var(--fs-l); cursor:pointer; min-height:48px;
   }
   .info-btn:active{ background:var(--bg-panel); }
 
@@ -1658,8 +1662,8 @@
     background:var(--bg-panel); border:1px solid var(--line);
     border-radius:var(--r-md); padding:14px; margin-bottom:10px;
   }
-  .stats-bloc h3{font-size:13px; font-weight:600; margin:0 0 4px; color:var(--text);}
-  .stats-sous{font-size:12px; color:var(--text-dim); margin:0 0 10px;}
+  .stats-bloc h3{font-size:var(--fs-s); font-weight:600; margin:0 0 4px; color:var(--text);}
+  .stats-sous{font-size:var(--fs-xs); color:var(--text-dim); margin:0 0 10px;}
   /* GRILLE À DEUX COLONNES (planche du 10/11/2026) : en flex qui passe à la ligne, « Dans le fil »
      posait trois chiffres sur une rangée et le quatrième seul dessous. */
   .stats-chiffres{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 12px; margin:4px 0 2px;}
@@ -1671,12 +1675,12 @@
     min-width:0;
   }
   .stats-chiffre b{
-    display:block; font-family:'JetBrains Mono',monospace; font-size:30px; font-weight:800; line-height:1.1;
+    display:block; font-family:'JetBrains Mono',monospace; font-size:var(--fs-5xl); font-weight:800; line-height:1.1;
     letter-spacing:-0.02em; color:var(--c-texte); font-variant-numeric:tabular-nums;
   }
   .stats-chiffre:nth-child(n+3) b{color:var(--warn);}
-  .stats-chiffre span{display:block; margin-top:2px; font-size:12px; color:var(--text-dim);}
-  .stats-liste{list-style:none; margin:0; padding:0; font-size:13px;}
+  .stats-chiffre span{display:block; margin-top:2px; font-size:var(--fs-xs); color:var(--text-dim);}
+  .stats-liste{list-style:none; margin:0; padding:0; font-size:var(--fs-s);}
   .stats-liste li{display:flex; justify-content:space-between; gap:12px;
     padding:6px 0; border-top:1px solid var(--line);}
   .stats-liste li:first-child{border-top:0;}
@@ -1693,7 +1697,7 @@
      fin de la couleur des séparateurs — elle se lit sans se voir. */
   .stats-grille{position:absolute; left:0; right:0; border-top:1px solid var(--line);
     pointer-events:none;}
-  .stats-grille span{position:absolute; right:calc(100% + 6px); top:-7px; font-size:12px;
+  .stats-grille span{position:absolute; right:calc(100% + 6px); top:-7px; font-size:var(--fs-xs);
     color:var(--text-dim); font-variant-numeric:tabular-nums; white-space:nowrap;}
   .stats-col{flex:1 1 0; min-width:3px; height:100%; display:flex; align-items:flex-end;
     justify-content:center; position:relative; cursor:pointer;}
@@ -1710,31 +1714,31 @@
      chaque colonne ne se lit plus ; le toucher et le tableau portent les
      autres. */
   .stats-col em{position:absolute; left:50%; transform:translateX(-50%);
-    font-style:normal; font-size:12px; font-weight:600; color:var(--text); white-space:nowrap;}
+    font-style:normal; font-size:var(--fs-xs); font-weight:600; color:var(--text); white-space:nowrap;}
   .stats-mediane{position:absolute; left:0; right:0; border-top:1px solid var(--text-dim);
     pointer-events:none; z-index:1;}
-  .stats-mediane span{position:absolute; right:0; bottom:2px; font-size:12px;
+  .stats-mediane span{position:absolute; right:0; bottom:2px; font-size:var(--fs-xs);
     color:var(--text-dim); background:var(--bg-panel); padding:0 3px;}
-  .stats-axe{position:relative; height:16px; margin:4px 0 0 28px; font-size:12px;
+  .stats-axe{position:relative; height:16px; margin:4px 0 0 28px; font-size:var(--fs-xs);
     color:var(--text-dim);}
   .stats-axe span{position:absolute; transform:translateX(-50%); white-space:nowrap;}
   /* La valeur d'une colonne ou d'une case touchée : au doigt, une infobulle
      ne s'affiche pas. */
-  .stats-lecture{font-size:12px; color:var(--text-dim); min-height:20px; margin:0 0 6px;}
-  .stats-lecture b{color:var(--text); font-size:15px; font-weight:600; margin-right:4px;}
+  .stats-lecture{font-size:var(--fs-xs); color:var(--text-dim); min-height:20px; margin:0 0 6px;}
+  .stats-lecture b{color:var(--text); font-size:var(--fs-ml); font-weight:600; margin-right:4px;}
   /* Carte jour × heure : une teinte, du clair au foncé, cinq crans. */
   .stats-carte{display:grid; grid-template-columns:28px repeat(24, minmax(0, 1fr)); gap:2px;
     align-items:center;}
-  .stats-carte .j{font-size:12px; color:var(--text-dim);}
+  .stats-carte .j{font-size:var(--fs-xs); color:var(--text-dim);}
   /* Carrés nets : à 320 px une case fait 8 px, et le plus petit cran de
      l'échelle (4 px) en faisait un rond. */
   .stats-case{aspect-ratio:1; border-radius:0; background:var(--c-fond); cursor:pointer;}
   .stats-case.vide{background:var(--bg-elevated);}
   .stats-case.choisie{outline:2px solid var(--text); outline-offset:1px;}
   .stats-heures{display:grid; grid-template-columns:28px repeat(24, minmax(0, 1fr));
-    font-size:12px; color:var(--text-dim); margin-top:4px;}
+    font-size:var(--fs-xs); color:var(--text-dim); margin-top:4px;}
   .stats-heures span{white-space:nowrap;}
-  .stats-gradient{display:flex; align-items:center; gap:4px; font-size:12px;
+  .stats-gradient{display:flex; align-items:center; gap:4px; font-size:var(--fs-xs);
     color:var(--text-dim); margin-top:8px;}
   .stats-gradient i{width:12px; height:12px; border-radius:var(--r-xs); background:var(--c-fond);}
   /* Classements : le nom, un trait proportionnel dessous, la valeur à
@@ -1742,11 +1746,11 @@
   .stats-barres{list-style:none; margin:0; padding:0;}
   .stats-barres li{display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:10px;
     align-items:center; padding:4px 0;}
-  .stats-barres .nom{font-size:12px; color:var(--text); min-width:0;}
+  .stats-barres .nom{font-size:var(--fs-xs); color:var(--text); min-width:0;}
   .stats-barres .nom span{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .stats-barres .trait{display:block; height:6px; margin-top:4px; background:var(--c-fond);
     border-radius:0 var(--r-xs) var(--r-xs) 0; min-width:2px;}
-  .stats-barres .n{font-size:12px; color:var(--text-dim); text-align:right;
+  .stats-barres .n{font-size:var(--fs-xs); color:var(--text-dim); text-align:right;
     font-variant-numeric:tabular-nums;}
   /* Part du français et de l'anglais : deux teintes passées au validateur
      de palette (daltonismes compris), séparées par 2 px de fond. */
@@ -1755,10 +1759,10 @@
   .stats-pile i:first-child{border-radius:var(--r-xs) 0 0 var(--r-xs);}
   .stats-pile i:last-child{border-radius:0 var(--r-xs) var(--r-xs) 0;}
   .stats-pile i:only-child{border-radius:var(--r-xs);}
-  .stats-cles{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; color:var(--text);}
+  .stats-cles{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:var(--fs-xs); color:var(--text);}
   .stats-cles span{display:flex; align-items:center; gap:6px;}
   .stats-cles i{width:10px; height:10px; border-radius:var(--r-xs); display:inline-block;}
-  .stats-cles small{color:var(--text-dim); font-size:12px;}
+  .stats-cles small{color:var(--text-dim); font-size:var(--fs-xs);}
   /* LES TROIS PALIERS DU COMPTE À REBOURS. Ils étaient écrits en hex
      dans leurs règles, et ont donc échappé au travail sur le thème clair
      qui avait assombri --warn et --danger pour exactement cette raison.
@@ -1909,9 +1913,9 @@
   }
   .signature{display:grid; justify-items:center; gap:2px; margin:0 0 10px; text-align:center;}
   .signature p{margin:0; color:var(--text-dim);}
-  .signature__texte{font-size:12px;}
+  .signature__texte{font-size:var(--fs-xs);}
   .signature__texte b{color:var(--accent); font-weight:700;}
-  .signature__version{font-size:12px; letter-spacing:.04em; font-variant-numeric:tabular-nums;}
+  .signature__version{font-size:var(--fs-xs); letter-spacing:.04em; font-variant-numeric:tabular-nums;}
   .am31{--am31-contour:color-mix(in srgb, var(--accent) 58%, black); --am31-remplissage:color-mix(in srgb, var(--accent) 72%, white);
     min-width:48px; min-height:48px; padding:7px 12px; border:0; border-radius:var(--r-md); background:none; cursor:pointer; display:grid; place-items:center;
     -webkit-tap-highlight-color:transparent; user-select:none;}
@@ -1923,9 +1927,9 @@
   .am31__r{background:var(--am31-remplissage); -webkit-mask-image:var(--am31-masque-remplissage); mask-image:var(--am31-masque-remplissage);}
   .am31__l{background:color-mix(in srgb, var(--am31-remplissage) 30%, white); -webkit-mask-image:var(--am31-masque-reflets); mask-image:var(--am31-masque-reflets);}
   .apropos-marque .logo-vi{width:64px;}
-  .apropos-marque b{display:block; font:800 16px 'JetBrains Mono',monospace;}
+  .apropos-marque b{display:block; font:800 var(--fs-l) 'JetBrains Mono',monospace;}
   .apropos-marque b span{color:var(--accent);}
-  .apropos-marque small{display:block; margin-top:2px; font-size:12px; color:var(--text-dim);}
+  .apropos-marque small{display:block; margin-top:2px; font-size:var(--fs-xs); color:var(--text-dim);}
   /* LA BORDURE DES OFFICIELLES TOURNE AUX COULEURS DU LOGO ROCKSTAR (Antoni, 17/11/2026, après avoir envoyé le logo : « le rose était une
      mauvaise idée pour le cycle orange / blanc » ; avant : blanc, jaune, orange du 11/11/2026) : orange #FFAB00 (mesuré sur le logo),
      puis noir, puis blanc. En sombre, le noir ferait disparaître la bordure sur le fond : un orange foncé #B36B00 le remplace. Le BADGE
@@ -2131,7 +2135,7 @@
      le cycle ; le prochain jalon est en texte plein, les autres en gris. Une ligne de texte dit le prochain jalon. */
   /* 12 px, pas 11 (21/11/2026) : la règle du dépôt est « aucun texte sous 12 px » ; depuis la sortie, la frise est visible et le contrôle « texte 12 px » l'a relevée (20 éléments à 11 px,
      à 320 comme à 390 px). La ligne des repères passe de 14 à 15 px pour garder la même marge sous le texte plus haut. */
-  .frise-jalons{margin:10px 2px 2px; font-size:12px; line-height:1.2;}
+  .frise-jalons{margin:10px 2px 2px; font-size:var(--fs-xs); line-height:1.2;}
   .frise-jalons[hidden]{display:none;}
   .frise-jalons .fj-barre{position:relative; height:6px; border-radius:var(--r-full); background:color-mix(in srgb, var(--text-dim) 28%, transparent);}
   .frise-jalons .fj-plein{position:absolute; left:0; top:0; bottom:0; border-radius:var(--r-full); background:var(--c-fond);}
@@ -2249,37 +2253,37 @@
   .prereglages{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin:4px 0 8px;}
   .prereglage{
     min-height:48px; min-width:0; width:100%; padding:0 6px; border:2px solid var(--line); border-radius:var(--r-sm);
-    background:var(--bg); color:var(--text); font:600 12px 'JetBrains Mono',monospace; cursor:pointer; white-space:nowrap;
+    background:var(--bg); color:var(--text); font:600 var(--fs-xs) 'JetBrains Mono',monospace; cursor:pointer; white-space:nowrap;
   }
   .prereglage[data-p="jourj"]{grid-column:1 / -1;}
   .prereglage[aria-pressed="true"]{background:var(--c-fond); border-color:var(--c-bord); color:var(--accent-contrast);}
   .personnaliser{
     display:flex; align-items:center; justify-content:space-between; gap:3px; width:100%; min-height:48px;
     padding:0 14px; border:0; border-top:1px solid var(--line); background:none; color:var(--text-dim);
-    font:600 12px 'JetBrains Mono',monospace; cursor:pointer; text-align:left; white-space:nowrap;
+    font:600 var(--fs-xs) 'JetBrains Mono',monospace; cursor:pointer; text-align:left; white-space:nowrap;
   }
   .personnaliser span:first-child{flex:1; color:var(--text);}
   .personnaliser .ic{width:16px; height:16px; fill:currentColor; transition:transform var(--t-court) var(--courbe);}
   .personnaliser[aria-expanded="true"] .ic{transform:rotate(180deg);}
   .effets-detail.ferme{display:none;}
   /* LES CATÉGORIES (10/11/2026) : des titres de section, et sous chaque famille un « Où ? » replié avec ses quatre zones. */
-  .coul-titre{display:block; margin:14px 0 4px; font-size:11px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim);}
+  .coul-titre{display:block; margin:14px 0 4px; font-size:var(--fs-2xs); font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim);}
   /* LES PASTILLES (Antoni, 10/11/2026, disposition 3 : « une zone, quatre familles ») : une ligne par zone de l'écran, quatre pastilles (une par
      famille) à toucher ; une ligne « Toute la famille » en tête. Ce sont de VRAIES cases à cocher (même id, même événement « change »),
      cachées sous leur pastille (opacité nulle, pleine taille) : le clavier et les lecteurs d'écran les voient comme des cases. */
   .grille-couleurs{display:grid; gap:0; margin-bottom:6px;}
   .gc-ligne{border-top:1px solid var(--line); padding:7px 0 8px;}
   .gc-ligne:first-child{border-top:0;}
-  .gc-nom{display:block; margin-bottom:6px; font-size:13px; color:var(--text);}
-  .gc-tout .gc-nom{font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-dim);}
+  .gc-nom{display:block; margin-bottom:6px; font-size:var(--fs-s); color:var(--text);}
+  .gc-tout .gc-nom{font-size:var(--fs-2xs); font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-dim);}
   .chips{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px;}
   .chip{position:relative; display:block;}
   .chip input{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; z-index:1;}
   .chip-corps{
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-height:48px; min-width:0; padding:4px 2px;
-    border:2px solid var(--line); border-radius:var(--r-sm); font:800 14px 'JetBrains Mono',monospace; color:var(--text-dim);
+    border:2px solid var(--line); border-radius:var(--r-sm); font:800 var(--fs-m) 'JetBrains Mono',monospace; color:var(--text-dim);
   }
-  .chip-corps small{font:600 9px 'JetBrains Mono',monospace; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .chip-corps small{font:600 var(--fs-3xs) 'JetBrains Mono',monospace; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .chip input:checked + .chip-corps{background:var(--c-fond); border-color:var(--c-fond); color:var(--accent-contrast);}
   .chip input:indeterminate + .chip-corps{border-color:var(--c-fond); border-style:dashed; color:var(--c-texte);}
   .chip input:focus-visible + .chip-corps{outline:2px solid var(--text); outline-offset:2px;}
@@ -2305,7 +2309,7 @@
   /* Haltères : la semaine d'avant en gris, cette semaine en accent. */
   .stats-halteres{list-style:none; margin:0; padding:0;}
   .stats-halteres li{display:grid; grid-template-columns:minmax(0, 78px) minmax(0, 1fr) auto;
-    gap:10px; align-items:center; padding:5px 0; font-size:12px; color:var(--text);}
+    gap:10px; align-items:center; padding:5px 0; font-size:var(--fs-xs); color:var(--text);}
   .stats-halteres li > span:first-child{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .stats-piste{position:relative; height:12px; margin:0 6px;}
   .stats-piste b{position:absolute; top:5px; height:2px; background:var(--text-dim);}
@@ -2330,18 +2334,18 @@
   .stats-cles-haut{margin-bottom:16px;}
   .stats-sparks{list-style:none; margin:0; padding:0;}
   .stats-sparks li{display:grid; grid-template-columns:minmax(0, 1fr) 92px 34px; gap:10px;
-    align-items:center; padding:5px 0; font-size:12px; color:var(--text);}
+    align-items:center; padding:5px 0; font-size:var(--fs-xs); color:var(--text);}
   .stats-sparks li > span:first-child{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .stats-sparks .n{text-align:right; color:var(--text-dim); font-variant-numeric:tabular-nums;}
   .stats-spark{display:block; width:92px; height:22px; overflow:visible;}
-  .stats-sparks .plates{padding-top:10px; font-size:12px; color:var(--text-dim); display:block;}
+  .stats-sparks .plates{padding-top:10px; font-size:var(--fs-xs); color:var(--text-dim); display:block;}
   .stats-jauge-ligne{margin:8px 0 12px;}
-  .stats-jauge-ligne .haut{display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--text);}
+  .stats-jauge-ligne .haut{display:flex; justify-content:space-between; gap:8px; font-size:var(--fs-xs); color:var(--text);}
   /* 12 px EXPLICITES : un <small> sans taille vaut 83 % de son parent, soit 10 px dans un parent à 12 px
      (relevé par la CI du 10/11/2026, où le réseau ouvert charge le vrai fil et fait apparaître la jauge). */
-  .stats-jauge-ligne .haut small{color:var(--text-dim); font-variant-numeric:tabular-nums; font-size:12px;}
+  .stats-jauge-ligne .haut small{color:var(--text-dim); font-variant-numeric:tabular-nums; font-size:var(--fs-xs);}
   .stats-jauge-ligne .stats-jauge{margin:4px 0 0; height:8px;}
-  .stats-note{font-size:12px; color:var(--text-dim); margin:8px 0 0;}
+  .stats-note{font-size:var(--fs-xs); color:var(--text-dim); margin:8px 0 0;}
   .stats-jauge{height:10px; border-radius:var(--r-full); margin:12px 0 2px; overflow:hidden;
     background:color-mix(in srgb, var(--c-fond) 22%, var(--bg-panel));}
   .stats-jauge i{display:block; height:100%; background:var(--c-fond); border-radius:var(--r-full);}
@@ -2350,13 +2354,13 @@
   .stats-jauge-ligne.src-rockstar .stats-jauge i{background:var(--jauge-rockstar);}
   .stats-jauge-ligne.src-rockstarmag .stats-jauge i{background:var(--violet-rm);}
   .stats-jauge-ligne.src-autres .stats-jauge i{background:var(--jauge-autres);}
-  .stats-tableau{margin-top:8px; font-size:12px;}
+  .stats-tableau{margin-top:8px; font-size:var(--fs-xs);}
   .stats-tableau summary{cursor:pointer; color:var(--text-dim); min-height:32px;
     display:flex; align-items:center;}
   .stats-tableau table{width:100%; border-collapse:collapse; margin-top:6px;}
   .stats-tableau td{padding:3px 0; border-top:1px solid var(--line);}
   .stats-tableau td:last-child{text-align:right; font-variant-numeric:tabular-nums;}
-  .stats-attente{font-size:13px; color:var(--text-dim); padding:16px 2px;}
+  .stats-attente{font-size:var(--fs-s); color:var(--text-dim); padding:16px 2px;}
 
   /* Toast « Annuler » : en bas, sous le pouce, au-dessus de la zone sûre du
      téléphone. Il ne bloque rien — la page reste défilable derrière, à la
@@ -2369,7 +2373,7 @@
     background:var(--bg-elevated); color:var(--text);
     border:1px solid var(--line); border-radius:var(--r-md);
     padding:12px 14px; box-shadow:0 6px 24px var(--ombre-bulle);
-    max-width:min(440px, calc(100vw - 32px)); font-size:13px;
+    max-width:min(440px, calc(100vw - 32px)); font-size:var(--fs-s);
   }
   .toast[hidden]{display:none;}
   /* 44 px de haut : la cible tactile minimale, la même que partout ailleurs
@@ -2379,7 +2383,7 @@
     flex:0 0 auto; min-height:48px; padding:0 14px;
     background:transparent; border:1px solid var(--c-bord);
     color:var(--c-texte); border-radius:var(--r-sm);
-    font-weight:600; font-size:13px; cursor:pointer;
+    font-weight:600; font-size:var(--fs-s); cursor:pointer;
   }
   /* Pas de jeton « accent doux » dans ce projet : on teinte l'accent lui-même
      plutôt que d'inventer une variable que le thème clair ne saurait pas
@@ -2390,9 +2394,9 @@
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--r-md);
     max-width:400px; width:100%; padding:20px;
   }
-  .confirm-panel h3{font-size:15px; margin-bottom:8px;}
+  .confirm-panel h3{font-size:var(--fs-ml); margin-bottom:8px;}
   .confirm-panel p{
-    font-size:13px; color:var(--text-dim); line-height:1.5; margin-bottom:18px;
+    font-size:var(--fs-s); color:var(--text-dim); line-height:1.5; margin-bottom:18px;
   }
   .confirm-actions{display:flex; gap:8px; justify-content:flex-end;}
   /* Le bouton destructif est cerné, pas rempli : sur fond sombre un aplat
@@ -2430,7 +2434,7 @@
   .sheet-section{margin-bottom:18px;}
   .sheet-section:last-child{margin-bottom:0;}
   .sheet-label{
-    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-dim);
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); color:var(--text-dim);
     text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px; display:block;
   }
   .sheet-btn-group{display:flex; gap:8px; flex-wrap:wrap;}
@@ -2447,7 +2451,7 @@
   .sheet-btn-group button.active{color:var(--accent-contrast); background:var(--c-fond); border-color:var(--c-bord);}
 
   .settings-title{
-    font-family:'JetBrains Mono',monospace; font-weight:800; font-size:15px;
+    font-family:'JetBrains Mono',monospace; font-weight:800; font-size:var(--fs-ml);
     display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;
   }
   /* Le titre du panneau est un h2 pour qu'un lecteur d'écran l'annonce comme
@@ -2458,10 +2462,10 @@
   .settings-title h2{font:inherit; letter-spacing:inherit; color:inherit;}
   /* 8 px de marge latérale, c'était le dernier bouton du panneau à laisser
      son texte coller aux bords. Aligné sur les 15 px des autres. */
-  .settings-title button{padding:8px 14px; font-size:12px;}
+  .settings-title button{padding:8px 14px; font-size:var(--fs-xs);}
   .setting-group{margin-bottom:20px;}
   .setting-label{
-    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-dim);
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); color:var(--text-dim);
     text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px; display:block;
   }
   .setting-row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;}
@@ -2470,18 +2474,18 @@
      réuni. Le panneau redisait à la main ce que le CSS savait déjà faire,
      et chaque retouche devait être répétée à cinq endroits. */
   .champ-mono{
-    font-family:'JetBrains Mono',monospace; font-size:12px; padding:8px;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); padding:8px;
     background:var(--bg-elevated); border:1px solid var(--line);
     color:var(--text); border-radius:var(--r-sm); width:100%;
   }
   textarea.champ-mono{resize:vertical;}
-  textarea.champ-mono.petit{font-size:12px;}
-  .valeur-mono{font-family:'JetBrains Mono',monospace; font-size:12px;}
+  textarea.champ-mono.petit{font-size:var(--fs-xs);}
+  .valeur-mono{font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs);}
   .bloc-replie{display:none; margin-top:8px;}
   .pleine-largeur{width:100%;}
   /* Lien d'évitement : hors écran tant qu'il n'a pas le focus (visible au clavier, jamais display:none qui le retirerait de la tabulation). Aucune transition. */
   .lien-evitement{position:absolute; left:8px; top:-80px; z-index:1000; padding:12px 16px; min-height:48px; box-sizing:border-box; display:inline-flex; align-items:center;
-    background:var(--bg-panel-plein); color:var(--text); border:2px solid var(--accent); border-radius:var(--r-md); text-decoration:none; font-size:14px;}
+    background:var(--bg-panel-plein); color:var(--text); border:2px solid var(--accent); border-radius:var(--r-md); text-decoration:none; font-size:var(--fs-m);}
   .lien-evitement:focus{top:8px;}
   main:focus{outline:none;}   /* cible d'un focus programmé (lien d'évitement) : pas un contrôle, rien à entourer */
   /* DÉFILEMENT SOUS LES BARRES COLLÉES (audit UI/UX, 03/12/2026). Au clavier, un élément qui prend le focus pouvait finir SOUS la barre du haut (53 px, fixe) ou sous la carte des onglets
@@ -2495,7 +2499,7 @@
     [aria-pressed="true"], button.active, .tab.active{forced-color-adjust:none; background:Highlight; color:HighlightText; border-color:Highlight;}
     [aria-pressed="true"] .ic, button.active .ic, .tab.active .ic{fill:currentColor; color:HighlightText;}
   }
-  .setting-row label{font-size:13px;}
+  .setting-row label{font-size:var(--fs-s);}
   /* CASES À COCHER : toute la ligne est la zone tactile (03/12/2026, audit UI/UX d'Antoni). Mesuré par de vrais appuis à 390 px, sur les quatre cases de
      Réglages › Apparence et Filtres : la case fait 13 px, son libellé 16 px de haut ; un appui à 24 px à côté ou à 16 px au-dessus ne bascule rien (WCAG 2.5.8
      demande 24 px, la règle commune 48). Le libellé porte un ::after qui couvre la ligne entière (un clic sur un libellé bascule sa case) ; sur écran tactile la ligne
@@ -2503,7 +2507,7 @@
   .setting-row:has(> input[type="checkbox"]){position:relative;}
   .setting-row:has(> input[type="checkbox"]) > label::after{content:""; position:absolute; inset:0;}
   @media (pointer:coarse){ .setting-row:has(> input[type="checkbox"]){min-height:48px;} }
-  .setting-desc{font-size:12px; color:var(--text-dim); margin-top:2px;}
+  .setting-desc{font-size:var(--fs-xs); color:var(--text-dim); margin-top:2px;}
   /* Les compteurs et la note du plafond sont vides tant qu'ils n'ont rien à
      dire : sans ceci, ils réserveraient une ligne pour rien. */
   .setting-desc:empty{display:none;}
@@ -2586,7 +2590,7 @@
   .sources-btn #sourcesLibelle:empty{display:none;}
   .sources-btn{
     flex:none; margin-left:auto; position:relative; display:inline-flex; align-items:center; gap:2px;
-    background:none; border:0; padding:0; font:inherit; font-size:12px; color:var(--c-texte); cursor:pointer;
+    background:none; border:0; padding:0; font:inherit; font-size:var(--fs-xs); color:var(--c-texte); cursor:pointer;
     min-height:0; min-width:0;
   }
   .sources-btn::after{content:""; position:absolute; inset:-14px -8px;}
@@ -2624,7 +2628,7 @@
      du passage, les nouveaux et l'état des sources, autant de chiffres
      qu'on vient lire. Sans lui : 5,53:1. */
   .run-line{
-    font-family:'JetBrains Mono',monospace; font-size:12px;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs);
     color:var(--text-dim); line-height:1.7;
   }
   /* La ligne du haut tient sur une ligne, toujours : elle a une forme fixe
@@ -2638,7 +2642,7 @@
      ligne, qui n'existe que quand il y a quelque chose à dire, et qui a le
      droit de revenir à la ligne. */
   .run-soucis{
-    font-family:'JetBrains Mono',monospace; font-size:12px;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs);
     line-height:1.7; margin-top:2px;
   }
   .run-line .alerte, .run-soucis .alerte{color:var(--warn); font-weight:700;}
@@ -2662,14 +2666,14 @@
      sous le minimum de 24 px de WCAG 2.5.8. Ici le rembourrage suffit — la
      ligne n'en grandit que de 8 px, et ce bouton ne sert qu'une fois. */
   /* 44 px de haut : rien ne le contraint ici, la ligne a la place. */
-  .history-line button{padding:7px 10px; font-size:12px; min-height:48px;}
+  .history-line button{padding:7px 10px; font-size:var(--fs-xs); min-height:48px;}
   /* 10 px : cette ligne se lisait collée au bas des boutons, et comme elle
      suit souvent un bouton rouge, elle semblait en faire partie. Le groupe
      de boutons a 6 px au-dessus de lui ; son bilan en a maintenant 10 en
      dessous, pour que l'ensemble se lise comme un bloc et non comme un
      seul pâté. */
   .token-status{
-    font-family:'JetBrains Mono',monospace; font-size:12px; margin-top:10px;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); margin-top:10px;
   }
   .token-status.ok{color:var(--ok);}
   .token-status.warn{color:var(--warn);}
@@ -2677,7 +2681,7 @@
   .runs-list{display:flex; flex-direction:column; gap:6px; margin-top:8px;}
   .run-row{
     display:flex; align-items:center; gap:8px;
-    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-dim);
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); color:var(--text-dim);
   }
   .run-dot{width:7px; height:7px; border-radius:50%; flex-shrink:0;}
   .run-dot.success{background:var(--ok);}
@@ -2708,7 +2712,7 @@
   input[type="range"]::-moz-range-thumb{width:20px; height:20px;}
   input[type="number"], input[type="text"].setting-input{
     background:var(--bg-elevated); border:1px solid var(--line); color:var(--text);
-    font-family:'JetBrains Mono',monospace; font-size:12px; padding:6px 8px; border-radius:var(--r-sm);
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); padding:6px 8px; border-radius:var(--r-sm);
     width:90px; min-height:48px;
   }
   input[type="text"].setting-input.wide{width:100%;}
@@ -2742,7 +2746,7 @@
   .source-list{display:flex; flex-direction:column; gap:6px;}
   .src-famille-titre{
     width:100%; display:flex; align-items:center; justify-content:space-between;
-    gap:8px; font-size:12px; text-align:left;
+    gap:8px; font-size:var(--fs-xs); text-align:left;
   }
   .src-famille-titre .src-compte{color:var(--text-dim); font-weight:400;}
   .src-famille-corps{display:grid; gap:6px; margin-top:6px;}
@@ -2765,10 +2769,10 @@
   /* Le focus clavier se pose sur la case, invisible : c'est la ligne qui
      doit le montrer. */
   .source-row:has(input:focus-visible){border-color:var(--c-bord);}
-  .source-row span{font-size:12px; line-height:1.3; overflow-wrap:break-word;}
+  .source-row span{font-size:var(--fs-xs); line-height:1.3; overflow-wrap:break-word;}
   /* 10 px : un message d'erreur est exactement le texte qu'il ne faut pas
      rendre difficile à lire. */
-  .source-error{font-size:12px; color:var(--warn); margin-top:2px; font-family:'JetBrains Mono',monospace;}
+  .source-error{font-size:var(--fs-xs); color:var(--warn); margin-top:2px; font-family:'JetBrains Mono',monospace;}
 
   /* Le titre, les onglets et la barre d'action restaient dans le flux d'un
      panneau haut de plusieurs écrans : sur l'onglet Contenu, « Fermer » était
@@ -2824,7 +2828,7 @@
   .panneau-tabs .tab{
     flex:1 1 0; min-width:0; padding:6px 0; min-height:48px;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-    font-size:12px; letter-spacing:0;
+    font-size:var(--fs-xs); letter-spacing:0;
   }
   .panneau-tabs .tab .ic{width:22px; height:22px;}
   .panneau-tabs .tab span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;}
@@ -2846,7 +2850,7 @@
   .src-repli > summary{
     cursor:pointer; list-style:none; padding:10px 14px; border-radius:var(--r-sm);
     border:1px solid var(--line); background:var(--bg-panel);
-    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600;
+    font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:600;
     color:var(--text); letter-spacing:0.02em; user-select:none;
     transition:border-color var(--t-court) var(--courbe);
   }
@@ -2877,7 +2881,7 @@
   .aide{
     background:none; border:1px solid var(--line); color:var(--text-dim);
     border-radius:50%; width:24px; height:24px; padding:0; margin-left:6px;
-    font-size:12px; line-height:1; cursor:pointer; vertical-align:middle;
+    font-size:var(--fs-xs); line-height:1; cursor:pointer; vertical-align:middle;
     position:relative; flex-shrink:0;
   }
   /* Le cercle seul atteignait tout juste le minimum de WCAG 2.5.8 (24 px) ;
@@ -2959,14 +2963,14 @@
   html[data-splash="off"] .splash{display:none;}
   .splash-marque{display:flex; flex-direction:column; align-items:center; gap:12px;}
   .splash-logo{width:min(44vw, 160px);}
-  .splash-nom{font:800 22px 'JetBrains Mono',monospace; letter-spacing:.02em;}
+  .splash-nom{font:800 var(--fs-3xl) 'JetBrains Mono',monospace; letter-spacing:.02em;}
   .splash-nom span{color:var(--accent);}
   .splash-j{
-    font-family:'JetBrains Mono',monospace; font-weight:800; font-size:44px;
+    font-family:'JetBrains Mono',monospace; font-weight:800; font-size:var(--fs-6xl);
     letter-spacing:.02em; min-height:1.2em; color:var(--accent);
   }
   .splash-l{
-    font-family:'JetBrains Mono',monospace; font-weight:600; font-size:13px;
+    font-family:'JetBrains Mono',monospace; font-weight:600; font-size:var(--fs-s);
     letter-spacing:.08em; color:var(--text-dim); min-height:1.2em;
   }
   @media (prefers-reduced-motion: reduce){ .splash{transition:none;} }
@@ -3057,15 +3061,15 @@
     .toast{bottom:16px;}
     /* Le bloc ajouté dans l'en-tête : les dernières actus majeures. */
     .panneau-majeurs{display:block; margin-top:12px;}
-    .panneau-majeurs h2{margin:0 0 6px; font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--text-dim);}
+    .panneau-majeurs h2{margin:0 0 6px; font-size:var(--fs-xs); font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--text-dim);}
     .panneau-majeurs ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px;}
     .panneau-majeurs a{
       display:block; min-height:48px; padding:8px 10px; border:1px solid var(--line); border-left:4px solid var(--rouge-majeur);
-      border-radius:var(--r-md); background:var(--bg-elevated); color:var(--text); text-decoration:none; font-size:13px; line-height:1.3;
+      border-radius:var(--r-md); background:var(--bg-elevated); color:var(--text); text-decoration:none; font-size:var(--fs-s); line-height:1.3;
     }
     @media (hover:hover){ .panneau-majeurs a:hover{background:var(--bg-panel-plein);} }
-    .panneau-majeurs small{display:block; color:var(--text-dim); font-size:11px;}
-    .panneau-majeurs .vide{color:var(--text-dim); font-size:12px;}
+    .panneau-majeurs small{display:block; color:var(--text-dim); font-size:var(--fs-2xs);}
+    .panneau-majeurs .vide{color:var(--text-dim); font-size:var(--fs-xs);}
     /* Le survol et les raccourcis : la carte visée par le pointeur est celle sur laquelle o, f et l agissent. */
     @media (hover:hover){ #feed :is(.card, .chrono-point):hover{outline:2px solid var(--accent); outline-offset:-2px;} }
   }
@@ -3336,7 +3340,7 @@
       <button class="small" onclick="clearLogs()">Vider les logs</button>
       <button class="small" onclick="copyLogs()">Copier tout</button>
     </div>
-    <div id="logsList" style="display:flex; flex-direction:column-reverse; gap:4px; font-family:'JetBrains Mono',monospace; font-size:12px;"></div>
+    <div id="logsList" style="display:flex; flex-direction:column-reverse; gap:4px; font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs);"></div>
   </div>
   </main>
 
@@ -3436,8 +3440,8 @@
     </div>
     <div class="status-line" id="lastCheck" style="margin-bottom:4px;">jamais vérifié</div>
     <div class="status-line" id="proxyLine" style="margin-bottom:12px;"></div>
-    <p id="infoBody" style="font-size:13px; line-height:1.6; color:var(--text-dim);"></p>
-    <p id="infoSourcesLine" style="font-size:12px; line-height:1.6; color:var(--text-dim); margin-top:12px;"></p>
+    <p id="infoBody" style="font-size:var(--fs-s); line-height:1.6; color:var(--text-dim);"></p>
+    <p id="infoSourcesLine" style="font-size:var(--fs-xs); line-height:1.6; color:var(--text-dim); margin-top:12px;"></p>
 
     <div class="setting-label" style="margin-top:18px;">Derniers passages du robot</div>
     <div class="runs-list" id="runsList"></div>
@@ -3870,8 +3874,8 @@
       <button onclick="closePreview()">Fermer</button>
     </div>
     <div id="previewImage"></div>
-    <h3 id="previewTitle" style="font-size:16px; font-weight:700; line-height:1.4; margin-bottom:10px; color:var(--text-base);"></h3>
-    <p id="previewBody" style="font-size:13px; line-height:1.6; color:var(--text-dim); margin-bottom:16px;"></p>
+    <h3 id="previewTitle" style="font-size:var(--fs-l); font-weight:700; line-height:1.4; margin-bottom:10px; color:var(--text-base);"></h3>
+    <p id="previewBody" style="font-size:var(--fs-s); line-height:1.6; color:var(--text-dim); margin-bottom:16px;"></p>
     <div class="preview-actions">
       <a id="previewLink" href="#" target="_blank" rel="noopener">
         <button class="primary" onclick="markReadFromPreview()">Lire l'article</button>
@@ -3909,7 +3913,7 @@
 // diagnostiquer sans accès à la console développeur (ex: Chrome mobile).
 window.addEventListener("error", function(e){
   const div = document.createElement("div");
-  div.style.cssText = "position:fixed; top:0; left:0; right:0; background:#b91c1c; color:white; padding:12px; font-family:monospace; font-size:12px; z-index:99999; white-space:pre-wrap;";
+  div.style.cssText = "position:fixed; top:0; left:0; right:0; background:#b91c1c; color:white; padding:12px; font-family:monospace; font-size:var(--fs-xs); z-index:99999; white-space:pre-wrap;";
   div.textContent = "ERREUR JS : " + e.message + "\n" + (e.filename || "") + ":" + (e.lineno || "?") + ":" + (e.colno || "?");
   document.body.appendChild(div);
 });

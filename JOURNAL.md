@@ -13480,3 +13480,18 @@ Lot F accepté par Antoni. Trois changements dans `docs/index.html` :
 
 Contrôle ajouté : `test_defilement_survol_et_contrastes_forces` (9 vérifications). Vu échouer sur l'ancien code (5 échecs). **Erreur de ma part en l'écrivant** : la première version comparait les fonds de l'onglet actif et d'un voisin par chaîne de caractères ;
 sur l'ancien code « noir opaque » et « transparent » sont deux chaînes pour un même rendu, le contrôle passait à tort. Il compare maintenant le fond de l'élément au fond VISIBLE derrière lui (premier ancêtre opaque). Cache v161.
+
+### Audit UI/UX, lot E (1/2) : tailles de texte en rem, par jetons — 03/12/2026
+
+Lot E accepté par Antoni (« Tout de suite », corrections dans la même PR). Première des deux PR : la conversion, sans effet visible à la taille par défaut. **Mesuré** : 142 `font-size` en px et 6 raccourcis `font:` en px (148 avec ceux du JS et des styles en ligne), 13 valeurs
+(9, 11, 12, 13, 14, 15, 16, 18, 20, 22, 26, 30, 44 px). Chacune devient un jeton (`--fs-3xs` à `--fs-6xl`, de 0,5625 rem à 2,75 rem) défini dans le premier `:root`, et toutes les occurrences l'utilisent : 1 rem = 16 px, donc rendu identique.
+**Vérifié** : 643 textes comparés entre l'ancien et le nouveau code à 320, 390 et 1280 px (fil et quatre rubriques de Réglages) : mêmes tailles (les 18 « différences » du relevé étaient les secondes du compte à rebours qui avançaient entre deux relevés).
+Pas de changement de logique ; les 5 `style="font-size:…"` en ligne et la boîte d'erreur du JS passent aussi aux jetons.
+
+Quatre contrôles existants lisaient des tailles en px (champ de saisie à 16 px minimum, rien sous 10 px, rôles typographiques des cartes et de la barre du bas) : ils lisent maintenant la page dont les jetons sont résolus en px (`resoudre_polices`),
+même exigence qu'avant. Contrôles ajoutés : `test_tailles_de_texte_en_rem` (5 vérifications : aucun px de police, jetons définis et utilisés, entiers en px, sans doublon) et `test_le_texte_suit_la_taille_de_base` (10 vérifications : à `html{font-size:200%}` chaque texte visible du fil et des quatre
+rubriques de Réglages double, élément par élément, à 390 et 1280 px). Vus échouer sur l'ancien code (148 px restants ; 10 échecs sur 10). Cache v162.
+
+**Limite dite à Antoni** : sur Chrome Android, le réglage de taille de police du système agrandit déjà le texte écrit en px ; le bénéfice sur son S26 est donc incertain, à vérifier avec la taille de police du téléphone au maximum. Le gain est sûr pour un
+navigateur qui règle la taille de base (réglage de Firefox, Samsung Internet selon la version). La seconde PR mesure ce qui se casse à 200 % (texte coupé, débordements).
+

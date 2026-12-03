@@ -29,6 +29,17 @@ FAILURES = []
 CHECKS = 0
 
 
+
+def resoudre_polices(html):
+    """Remplace chaque `var(--fs-xxx)` de la page par sa taille en px (jeton en rem × 16), pour les contrôles qui lisent des tailles de texte.
+
+    Depuis le 03/12/2026 les tailles de texte sont des jetons en rem (--fs-xs: .75rem…) et non plus des « 12px » écrits partout. Les contrôles d'avant (champ de saisie à 16 px
+    minimum, rien sous 10 px, rôles typographiques des cartes) gardent exactement leur exigence : ils lisent la page DONT LES JETONS SONT RÉSOLUS, comme le navigateur le fait à 1 rem = 16 px.
+    """
+    import re as _re
+    taille = {m.group(1): float(m.group(2)) * 16 for m in _re.finditer(r"--fs-([a-z0-9]+):\s*([\d.]+)rem", html)}
+    return _re.sub(r"var\(--fs-([a-z0-9]+)\)", lambda m: ("%g" % taille[m.group(1)]) + "px" if m.group(1) in taille else m.group(0), html)
+
 def check(condition, label):
     global CHECKS
     CHECKS += 1
@@ -5770,7 +5781,7 @@ def _contraste(a, b):
 def test_ergonomie_tactile():
     print("\n[app] les cibles tactiles et la saisie tiennent les règles mobiles")
     import re
-    html = open("docs/index.html", encoding="utf-8").read()
+    html = resoudre_polices(open("docs/index.html", encoding="utf-8").read())
 
     # 16 px minimum sur un champ de saisie. En dessous, Safari sur iOS zoome
     # la page tout seul à l'entrée du doigt dans le champ, et l'utilisateur
@@ -6095,7 +6106,7 @@ def test_structure_et_annonces():
 def test_derniers_reports_tactiles_et_courbes():
     print("\n[app] les trois points laissés de côté sont réglés")
     import re
-    html = open("docs/index.html", encoding="utf-8").read()
+    html = resoudre_polices(open("docs/index.html", encoding="utf-8").read())
 
     # 1. Le lien de titre d'article. Il était en TEXTE EN LIGNE — 36 px sur
     # deux lignes, ~18 sur une — et c'était le cas excepté par WCAG 2.5.5
@@ -8175,7 +8186,7 @@ def test_barre_du_bas_et_entete():
     """Barre du bas (choix C) et entête à tuile de compteur (choix H2), 07/11/2026."""
     print("\n[app] barre du bas, tuile du compteur, Journal dans Statistiques")
     import re
-    html = open("docs/index.html", encoding="utf-8").read()
+    html = resoudre_polices(open("docs/index.html", encoding="utf-8").read())
     code = re.sub(r"<!--.*?-->", "", html, flags=re.S)
 
     barre = re.search(r'<nav class="barre-bas"[^>]*>(.*?)</nav>', code, re.S)
@@ -8526,6 +8537,26 @@ def test_un_429_est_retente_une_fois_et_le_debit_est_reduit():
     finally:
         fetch_feeds.GoogleDecoder, fetch_feeds.DECODE_PAUSE_429, fetch_feeds.time.sleep = vrai, pause_vraie, dormir_vrai
         fetch_feeds.reinitialise_echecs_decodage()
+
+
+def test_tailles_de_texte_en_rem():
+    """Plus aucune taille de texte écrite en px dans la page : des jetons en rem (03/12/2026, audit UI/UX d'Antoni).
+
+    Avant : 135 `font-size` en px (12 valeurs distinctes) et 6 raccourcis `font:` en px. Rien ne suivait la taille de base du navigateur ni le zoom du texte. Maintenant un jeton par taille
+    (`--fs-xs: .75rem`…), 1 rem = 16 px donc un rendu identique à la taille par défaut (643 textes comparés avant/après à 320, 390 et 1280 px : mêmes tailles). Le contrôle lit la page : aucun px
+    de police ne reste, chaque jeton utilisé existe, et chaque jeton vaut un nombre entier de px (sinon le rendu par défaut aurait bougé).
+    """
+    print("\n[typographie] tailles de texte en rem, par jetons")
+    import re
+    html = open("docs/index.html", encoding="utf-8").read()
+    restes = re.findall(r"font-size:\s*\d+(?:\.\d+)?px", html) + re.findall(r"font:\s*\d{3}\s+\d+(?:\.\d+)?px", html)
+    check(not restes, "aucune taille de police en px (%d restantes : %s)" % (len(restes), restes[:3]))
+    definis = {m.group(1): float(m.group(2)) for m in re.finditer(r"--fs-([a-z0-9]+):\s*([\d.]+)rem", html)}
+    check(len(definis) >= 10, "les jetons de taille sont définis (%d)" % len(definis))
+    utilises = set(re.findall(r"var\(--fs-([a-z0-9]+)\)", html))
+    check(utilises and utilises <= set(definis), "chaque jeton utilisé existe (manquants : %s)" % sorted(utilises - set(definis)))
+    check(all(abs(v * 16 - round(v * 16)) < 1e-9 for v in definis.values()), "chaque jeton vaut un nombre entier de px à 1 rem = 16 px")
+    check(len({round(v * 16) for v in definis.values()}) == len(definis), "deux jetons ne valent jamais la même taille")
 
 
 def test_le_decodeur_google_news_est_vraiment_la():
@@ -12329,6 +12360,7 @@ for fn in (test_parse_date_key, test_sort_and_cap, test_normalize_stored_dates,
            test_lassistance_rockstar_est_une_source,
            test_agenda_est_valide,
            test_manifeste_identite_et_metadonnees,
+           test_tailles_de_texte_en_rem,
            test_ecran_de_chargement_et_manifeste,
            test_les_requetes_patchs_serveurs_streamers,
            test_vecteurs_du_resume,
