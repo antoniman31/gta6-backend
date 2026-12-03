@@ -13523,3 +13523,15 @@ préréglages, barre du haut) plafonnés à une part de la largeur (vw), toujour
 Vu échouer sur l'ancien code : 12 vues sur 12, dont +95 px et +164 px de défilement horizontal dans Réglages. Deux dépassements tolérés, écrits avec leur mesure : la pastille de catégorie (2 px) et l'intitulé d'un réglage dont le bouton « ? » mord sur le remplissage de la carte (12 px au plus). Cache v163.
 
 **Non fait** : le rendu à d'autres largeurs (412 px à 200 % n'est pas testé), le mode paysage et PC à 200 %, la vue Stats avec de vraies données (le fil du proxy est bloqué ici). Et la limite déjà dite : sur Chrome Android, le réglage de police du système agrandit peut-être déjà le texte en px ; à vérifier sur le S26.
+
+### Audit UI/UX, lot C : zones sûres en paysage (`viewport-fit=cover`) — 03/12/2026
+
+Lot C accepté par Antoni, **en brouillon pour son test sur le S26** (pas de fusion avant son « go »). Constat de l'audit, remesuré : `env(safe-area-inset-*)` est lu à 11 endroits mais vaut toujours 0 sans `viewport-fit=cover` ; `safe-area-inset-right` n'était lu nulle part.
+Changement : `viewport-fit=cover` dans la balise viewport, et dans le bloc PC/paysage `body{padding-right:calc(16px + env(safe-area-inset-right))}`.
+
+**Erreur de ma part, rattrapée en mesurant** : ma première version écrivait `padding-right:env(safe-area-inset-right)`, qui REMPLAÇAIT la marge normale de 16 px (mesuré : 0 px sans encoche, le contenu collé au bord droit). Corrigée en `16px + inset` : avec une encoche de 48 px à droite, le contenu s'arrête à 851 px sur 915 (zone interdite dès 867) ;
+à gauche, le rail la gérait déjà (premier élément à 56 px pour 48 d'encoche) ; sans encoche rien ne bouge (899 px, comme avant).
+
+Contrôle ajouté : `test_zones_sures_en_paysage` (7 vérifications) avec l'émulation des zones sûres de Chromium (`Emulation.setSafeAreaInsetsOverride`, 915 × 412 : encoche à droite, à gauche, aucune). Vu échouer sur l'ancien code (4 échecs). **Limite** : c'est une émulation, pas le S26 ; Chrome Android peut aussi ne pas
+donner d'inset du tout à une appli installée selon l'appareil. Les barres fixes du téléphone en portrait ne sont pas touchées (les zones sûres gauche et droite y valent 0). Vérifié aussi, pour la règle commune du 03/12 : le logo AM.31 de l'« À propos » est un bouton de 130 × 48 px. Cache v164.
+
