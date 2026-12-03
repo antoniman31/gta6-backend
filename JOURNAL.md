@@ -13465,6 +13465,10 @@ Les `screenshots` et les `shortcuts` ne sont pas ajoutés (captures à fournir p
 Contrôle ajouté : `test_manifeste_identite_et_metadonnees` (5 vérifications) : résolution façon navigateur de `start_url` et de `id` sur l'adresse publique du site (la constante du robot Discord), l'identifiant doit être identique à `start_url`, et la valeur piégée
 `"./index.html"` doit donner autre chose (le contrôle sait dire non). Vu échouer sur l'ancien code (manifeste sans `id`). Pas de suite navigateur : rien de visuel. `sw.js` ne met pas le manifeste en cache, pas de bump.
 
+### Règles communes mises à jour — 03/12/2026
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 563dd74), par la propagation automatique.
+
 ### Audit UI/UX, lot F : survol, défilement sous les barres, contrastes forcés — 03/12/2026
 
 Lot F accepté par Antoni. Trois changements dans `docs/index.html` :
@@ -13476,4 +13480,3 @@ Lot F accepté par Antoni. Trois changements dans `docs/index.html` :
 
 Contrôle ajouté : `test_defilement_survol_et_contrastes_forces` (9 vérifications). Vu échouer sur l'ancien code (5 échecs). **Erreur de ma part en l'écrivant** : la première version comparait les fonds de l'onglet actif et d'un voisin par chaîne de caractères ;
 sur l'ancien code « noir opaque » et « transparent » sont deux chaînes pour un même rendu, le contrôle passait à tort. Il compare maintenant le fond de l'élément au fond VISIBLE derrière lui (premier ancêtre opaque). Cache v161.
-
