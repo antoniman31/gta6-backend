@@ -13423,3 +13423,6 @@ mention « Fait par AntoniMan31/Claude Code » et version présentes, tests de c
 Deux écarts : (1) des heures affichées par l'app suivent le fuseau de l'appareil au lieu d'`Europe/Paris` (voir RESTE-A-FAIRE, 5 octies) ; choix d'Antoni : on laisse, son téléphone étant en France. (2) Les PR #338, #339, #351 et #352 ont été ouvertes
 « prêtes » au lieu de brouillon (fusionnées sur son « go », sans effet) : désormais brouillon à l'ouverture, « prête » juste avant la fusion. Non vérifié : couverture complète de « animations coupées » et de « focus visible ».
 
+### Règles communes mises à jour — 03/12/2026
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 456a10f), par la propagation automatique.
