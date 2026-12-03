@@ -13495,3 +13495,6 @@ rubriques de Réglages double, élément par élément, à 390 et 1280 px). Vus 
 **Limite dite à Antoni** : sur Chrome Android, le réglage de taille de police du système agrandit déjà le texte écrit en px ; le bénéfice sur son S26 est donc incertain, à vérifier avec la taille de police du téléphone au maximum. Le gain est sûr pour un
 navigateur qui règle la taille de base (réglage de Firefox, Samsung Internet selon la version). La seconde PR mesure ce qui se casse à 200 % (texte coupé, débordements).
 
+### Règles communes mises à jour — 03/12/2026
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 3b64bd5), par la propagation automatique.
