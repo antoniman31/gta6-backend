@@ -13416,3 +13416,10 @@ Effet à mesurer sur les passages suivants, contre 33 à 37 échecs (RESTE-A-FAI
 Contrôles : `test_un_429_est_retente_une_fois_et_le_debit_est_reduit` (8 vérifications, faux décodeur sans réseau : 429 puis succès, deux 429, page sans signature, 5xx, lien invalide, succès direct ; deux fils ;
 pause prévue). Le contrôle du schéma de `feed.json` redevient strict : la tolérance temporaire de `decode_causes` est retirée, la clé étant publiée depuis 15 h le 02/12.
 
+### Vérification des règles communes : écart noté sur l'heure de Paris — 03/12/2026
+
+Antoni a demandé de vérifier le respect des règles communes (bloc mis à jour le 25/11). Conformes : `CLAUDE.md` identique à `main`, identité de commit, aucun secret ni `.env` suivi, aucune ressource tierce, pas d'emoji comme icône,
+mention « Fait par AntoniMan31/Claude Code » et version présentes, tests de contraste, de zones tactiles, de couleurs en dur, d'icônes et de messages d'erreur présents, format des titres du JOURNAL respecté depuis le 16/11.
+Deux écarts : (1) des heures affichées par l'app suivent le fuseau de l'appareil au lieu d'`Europe/Paris` (voir RESTE-A-FAIRE, 5 octies) ; choix d'Antoni : on laisse, son téléphone étant en France. (2) Les PR #338, #339, #351 et #352 ont été ouvertes
+« prêtes » au lieu de brouillon (fusionnées sur son « go », sans effet) : désormais brouillon à l'ouverture, « prête » juste avant la fusion. Non vérifié : couverture complète de « animations coupées » et de « focus visible ».
+
