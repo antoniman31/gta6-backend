@@ -7859,6 +7859,62 @@ def test_lien_d_evitement_et_noms_accessibles(nav, url):
         ctx.close()
 
 
+def test_defilement_survol_et_contrastes_forces(nav, url):
+    """Défilement sous les barres collées, survol collé et contrastes forcés (03/12/2026, audit UI/UX d'Antoni).
+
+    (1) Au clavier, un élément qui prend le focus restait SOUS la carte des onglets de Réglages : le contrôle met une case à 100 px du haut (sous la carte, qui finit à 120 px), lui donne le focus, et
+    elle doit remonter au-dessous. Sur PC aucune barre n'est collée en haut : 16 px. (2) Aucune règle :hover hors de `@media (hover:hover)` (lu dans les feuilles de style du navigateur) : au toucher,
+    le survol resterait collé après un appui. (3) En contrastes forcés (forced_colors=active), l'onglet actif et un bouton à aria-pressed=true ne doivent pas avoir le même fond que leurs voisins :
+    les couleurs système en forced-colors faisaient disparaître l'état choisi.
+    """
+    print("\n[système] défilement sous les barres, survol, contrastes forcés")
+    INIT = "try{localStorage.setItem('gta6watch:settings-v1', JSON.stringify({splashActif:false}));}catch(e){}"
+    # (1) mobile puis PC
+    ctx = nav.new_context(viewport={"width": 390, "height": 844}, timezone_id="Europe/Paris", reduced_motion="reduce", has_touch=True, is_mobile=True)
+    ctx.add_init_script(INIT)
+    page = ctx.new_page(); page.goto(url, wait_until="load"); page.wait_for_selector("#feed", state="attached"); page.wait_for_timeout(300)
+    page.evaluate("() => openSettings()"); page.wait_for_timeout(500)
+    r = page.evaluate("""() => { const e = document.getElementById('photoFondCase');
+        document.querySelector('.panneau-onglet:not([hidden])').style.minHeight = '2500px';
+        const y = e.getBoundingClientRect().top + scrollY; window.scrollTo(0, y - 100); const avant = e.getBoundingClientRect().top; e.focus();
+        return {avant, apres: e.getBoundingClientRect().top, bas: document.querySelector('.panneau-tabs').getBoundingClientRect().bottom}; }""")
+    check(abs(r["avant"] - 100) < 2 and r["avant"] < r["bas"], "[390] la case est d'abord cachée sous la carte des onglets (à %.0f px, la carte finit à %.0f)" % (r["avant"], r["bas"]))
+    check(r["apres"] >= r["bas"], "[390] au focus, la case remonte sous la carte des onglets (à %.0f px, la carte finit à %.0f)" % (r["apres"], r["bas"]))
+    # (2) structure des feuilles de style, mobile tactile
+    def hors_garde():
+        return page.evaluate("""() => { const mauvais = [];
+            const marche = (regles, gardees) => { for(const r of regles){
+                if(r.type === CSSRule.STYLE_RULE){ if(r.selectorText.includes(':hover') && !gardees) mauvais.push(r.selectorText.slice(0, 60)); if(r.cssRules && r.cssRules.length) marche(r.cssRules, gardees); }
+                else if(r.cssRules){ marche(r.cssRules, gardees || (r.conditionText || (r.media && r.media.mediaText) || '').replace(/\\s/g, '').includes('(hover:hover)')); } } };
+            for(const f of document.styleSheets){ try { marche(f.cssRules, false); } catch(e) {} } return mauvais; }""")
+    hg = hors_garde()
+    check(not hg, "aucune règle :hover hors de @media (hover:hover) (%d : %s)" % (len(hg), hg[:3]))
+    check(page.evaluate("() => matchMedia('(hover:hover)').matches") is False, "[390] un écran tactile n'annonce pas de survol : les règles :hover n'y collent plus")
+    ctx.close()
+    ctx = nav.new_context(viewport={"width": 1280, "height": 720}, timezone_id="Europe/Paris", reduced_motion="reduce")
+    ctx.add_init_script(INIT)
+    page = ctx.new_page(); page.goto(url, wait_until="load"); page.wait_for_selector("#feed", state="attached"); page.wait_for_timeout(300)
+    check(page.evaluate("() => getComputedStyle(document.documentElement).scrollPaddingTop") == "16px", "[1280] sur PC, 16 px de marge de défilement (aucune barre collée en haut)")
+    check(page.evaluate("() => matchMedia('(hover:hover)').matches") is True, "[1280] une souris annonce un survol : les règles :hover y restent actives")
+    ctx.close()
+    # (3) contrastes forcés
+    ctx = nav.new_context(viewport={"width": 390, "height": 844}, timezone_id="Europe/Paris", reduced_motion="reduce", has_touch=True, is_mobile=True, forced_colors="active", color_scheme="dark")
+    ctx.add_init_script(INIT)
+    page = ctx.new_page(); page.goto(url, wait_until="load"); page.wait_for_selector("#feed", state="attached"); page.wait_for_timeout(300)
+    page.evaluate("() => openSettings()"); page.wait_for_timeout(500)
+    f = page.evaluate("""() => { const fond = e => getComputedStyle(e).backgroundColor;
+        // Le fond VISIBLE derrière un élément : le premier ancêtre au fond opaque (un fond transparent ne se compare pas, « noir opaque » et « transparent sur noir » donnent le même rendu).
+        const derriere = e => { for(let a = e.parentElement; a; a = a.parentElement){ const c = fond(a); if(!/rgba\\(.*, 0\\)$/.test(c) && c !== 'transparent') return c; } return 'rgb(0, 0, 0)'; };
+        const tabs = [...document.querySelectorAll('.panneau-tabs .tab')]; const actif = tabs.find(t => t.classList.contains('active'));
+        const presse = [...document.querySelectorAll('#settingsOverlay [aria-pressed]')].filter(e => e.getBoundingClientRect().width);
+        const v = presse.find(e => e.getAttribute('aria-pressed') === 'true');
+        return {coul: matchMedia('(forced-colors: active)').matches, actif: fond(actif), derriereActif: derriere(actif), v: v && fond(v), derriereV: v && derriere(v)}; }""")
+    check(f["coul"] is True, "[forced-colors] le mode contrastes forcés est bien actif dans le navigateur de test")
+    check(f["actif"] != f["derriereActif"], "[forced-colors] l'onglet actif se distingue du fond derrière lui (%s sur %s)" % (f["actif"], f["derriereActif"]))
+    check(f["v"] is not None and f["v"] != f["derriereV"], "[forced-colors] un bouton à aria-pressed=true se distingue du fond derrière lui (%s sur %s)" % (f["v"], f["derriereV"]))
+    ctx.close()
+
+
 def test_cycle_de_couleurs(nav, url):
     """Cycle de couleurs (10/11/2026) : d'office le jour J, activable et coupable dans les Réglages.
 
@@ -11377,6 +11433,7 @@ CONTROLES = [
     test_reglages_menu_et_apercu_pc,
     test_cases_a_cocher_et_aide_zone_tactile,
     test_lien_d_evitement_et_noms_accessibles,
+    test_defilement_survol_et_contrastes_forces,
     test_cycle_de_couleurs,
     test_cycle_synchronise,
     test_contraste_du_cycle,

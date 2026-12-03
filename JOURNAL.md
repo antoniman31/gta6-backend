@@ -13465,3 +13465,15 @@ Les `screenshots` et les `shortcuts` ne sont pas ajoutés (captures à fournir p
 Contrôle ajouté : `test_manifeste_identite_et_metadonnees` (5 vérifications) : résolution façon navigateur de `start_url` et de `id` sur l'adresse publique du site (la constante du robot Discord), l'identifiant doit être identique à `start_url`, et la valeur piégée
 `"./index.html"` doit donner autre chose (le contrôle sait dire non). Vu échouer sur l'ancien code (manifeste sans `id`). Pas de suite navigateur : rien de visuel. `sw.js` ne met pas le manifeste en cache, pas de bump.
 
+### Audit UI/UX, lot F : survol, défilement sous les barres, contrastes forcés — 03/12/2026
+
+Lot F accepté par Antoni. Trois changements dans `docs/index.html` :
+1. **Survol** : les 17 règles `:hover` de la feuille (mesuré : 17, pas 18 : l'une portait deux sélecteurs) sont sous `@media (hover:hover)`. Sur un écran tactile le navigateur n'annonce pas de survol, il ne reste donc plus collé après un appui ; sur PC (souris) rien ne change.
+2. **Défilement sous les barres collées** : `scroll-padding-top` de 60 px (barre du haut fixe de 53 px mesurée), de 128 px dans Réglages (barre 52 px + carte des onglets de 68 px mesurée, soit 120 px), de 16 px sur PC où rien n'est collé en haut du contenu.
+   Vérifié par un vrai `focus()` : une case à 100 px du haut, sous la carte des onglets qui finit à 120 px, reste cachée sur l'ancien code et remonte au-dessus de 120 px avec le correctif.
+3. **Contrastes forcés** (`forced-colors: active`) : mesuré avec l'émulation de Playwright, l'onglet actif de Réglages était noir sur noir, identique aux autres : on ne voyait plus ce qui est sélectionné. Les éléments à `aria-pressed="true"`,
+   `button.active` et `.tab.active` prennent maintenant `Highlight` / `HighlightText` (couleurs système). Capture avant/après relue : onglet « Apparence », « Système » et barre du bas visibles.
+
+Contrôle ajouté : `test_defilement_survol_et_contrastes_forces` (9 vérifications). Vu échouer sur l'ancien code (5 échecs). **Erreur de ma part en l'écrivant** : la première version comparait les fonds de l'onglet actif et d'un voisin par chaîne de caractères ;
+sur l'ancien code « noir opaque » et « transparent » sont deux chaînes pour un même rendu, le contrôle passait à tort. Il compare maintenant le fond de l'élément au fond VISIBLE derrière lui (premier ancêtre opaque). Cache v161.
+
