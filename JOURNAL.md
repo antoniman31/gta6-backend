@@ -13423,6 +13423,10 @@ mention « Fait par AntoniMan31/Claude Code » et version présentes, tests de c
 Deux écarts : (1) des heures affichées par l'app suivent le fuseau de l'appareil au lieu d'`Europe/Paris` (voir RESTE-A-FAIRE, 5 octies) ; choix d'Antoni : on laisse, son téléphone étant en France. (2) Les PR #338, #339, #351 et #352 ont été ouvertes
 « prêtes » au lieu de brouillon (fusionnées sur son « go », sans effet) : désormais brouillon à l'ouverture, « prête » juste avant la fusion. Non vérifié : couverture complète de « animations coupées » et de « focus visible ».
 
+### Règles communes mises à jour — 03/12/2026
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 456a10f), par la propagation automatique.
+
 ### Audit UI/UX, lot A : zones tactiles des cases à cocher et du « ? » — 03/12/2026
 
 Audit demandé par Antoni (standards Material 3, Android et web.dev), lot A accepté. **Erreur de ma part dans l'audit** : j'avais écrit que `.sources-btn` et `.aide` avaient une zone d'environ 32 px, mesurée avec `elementFromPoint` ;
@@ -13437,4 +13441,3 @@ Corrigé : (1) la ligne d'une case est entièrement tactile (le libellé porte u
 
 Contrôle ajouté : `test_cases_a_cocher_et_aide_zone_tactile` (36 vérifications, appuis tactiles réels à 390 × 844 et 915 × 412 : sur la case, 22 px au-dessus, sur le libellé 22 px en dessous ; ligne d'au moins 48 px ;
 zone du « ? » de 48 × 48). Vu échouer sur l'ancien code (26 échecs).
-
