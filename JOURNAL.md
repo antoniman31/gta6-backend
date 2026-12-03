@@ -13455,3 +13455,13 @@ Contrôle repris : `test_structure_et_annonces` cherchait la chaîne exacte `<ma
 vrai Tab puis Entrée à 390 × 844 et 1280 × 720, lien hors écran puis visible et de 48 px, nom du champ, aucun contrôle sans nom accessible sur le fil et les quatre rubriques de Réglages). Vu échouer sur l'ancien code (12 échecs). Première version de la sonde de noms
 fausse sur les boutons repliés (`innerText` vide) : elle lit aussi `textContent`.
 
+### Audit UI/UX, lot D : identifiant, langue et catégories du manifeste — 03/12/2026
+
+Lot D accepté par Antoni. **Troisième erreur de mon audit, rattrapée avant de coder** : j'avais proposé `"id": "./index.html"` en disant qu'il « garde l'identité actuelle, car c'est l'identifiant par défaut ». Lu dans la doc MDN (Web app manifest › id) : un `id` relatif est
+résolu par rapport à l'ORIGINE de `start_url`, pas à son dossier. `"./index.html"` aurait donné https://antoniman31.github.io/index.html au lieu de https://antoniman31.github.io/gta6-backend/index.html : un autre identifiant, donc une autre appli aux yeux du navigateur,
+et l'app déjà installée sur le S26 aurait été traitée comme une inconnue. Écrit : `"id": "/gta6-backend/index.html"`, qui redonne exactement l'adresse de `start_url` (l'identifiant par défaut), plus `"lang": "fr"` et `"categories": ["news", "games"]`.
+Les `screenshots` et les `shortcuts` ne sont pas ajoutés (captures à fournir par Antoni ; raccourcis non demandés).
+
+Contrôle ajouté : `test_manifeste_identite_et_metadonnees` (5 vérifications) : résolution façon navigateur de `start_url` et de `id` sur l'adresse publique du site (la constante du robot Discord), l'identifiant doit être identique à `start_url`, et la valeur piégée
+`"./index.html"` doit donner autre chose (le contrôle sait dire non). Vu échouer sur l'ancien code (manifeste sans `id`). Pas de suite navigateur : rien de visuel. `sw.js` ne met pas le manifeste en cache, pas de bump.
+
