@@ -148,7 +148,18 @@ REPRISE_PAUSE = 3.0     # respiration avant la seconde tentative
 # Décodages Google News simultanés, tous flux confondus. Le plafond est
 # global (et non par flux) : sans lui, 3 flux Google News traités en même
 # temps auraient multiplié d'autant la charge envoyée à Google.
-DECODE_WORKERS = 4
+#
+# 4 jusqu'au 03/12/2026, 2 depuis. Mesuré sur les trois passages de 15 h, 16 h et 17 h (Paris)
+# du 02/12 : 33, 36 et 37 échecs, TOUS des HTTP 429 (Google limite le débit du robot ; aucune
+# page sans signature, aucune erreur réseau). Avec 4 fils et une pause d'une seconde par lien,
+# le robot envoyait environ 4 requêtes par seconde. Les passages durent 57 à 87 s sur un
+# plafond de 45 min : diviser le débit par deux ne coûte rien d'important.
+DECODE_WORKERS = 2
+# Après un 429, une seule seconde tentative, après cette pause (secondes). Prise sous le
+# plafond global (_DECODE_SEMA) : pendant l'attente, aucun autre fil n'envoie de requête,
+# ce qui est voulu, c'est le but de la pause. Les autres causes ne sont pas retentées : une
+# page sans signature ou un lien invalide ne changeront pas en cinq secondes.
+DECODE_PAUSE_429 = 5.0
 
 # Miniatures récupérées de front (lot 3 : 5 -> 8). Ces requêtes visent
 # chacune un site différent, il n'y a pas de politesse par domaine à tenir.
@@ -948,22 +959,16 @@ def matches_keywords(text, keywords):
     return any(k in text_low for k in keywords)
 
 
-def decode_google_news_link(url):
-    """Résout le vrai lien d'article derrière un lien news.google.com."""
-    if not HAS_DECODER or "news.google.com" not in url:
-        return url
+def _decode_une_tentative(url):
+    """Une tentative de décodage : (lien décodé ou None, résultat du décodeur, codes HTTP vus)."""
     statuts, resultat = [], None
     try:
-        # Le plafond est global : plusieurs flux Google News peuvent être
-        # traités en parallèle, mais jamais plus de DECODE_WORKERS
-        # décodages en vol au même instant.
-        with _DECODE_SEMA:
-            # GoogleDecoder et non gnewsdecoder (qui n'en est qu'une enveloppe) :
-            # le crochet « response » note les codes HTTP vus, seul moyen de
-            # distinguer un 429 d'une page sans signature (02/12/2026).
-            with GoogleDecoder(timeout=10.0) as decodeur:
-                decodeur.client.event_hooks["response"].append(lambda r: statuts.append(r.status_code))
-                resultat = decodeur.decode_google_news_url(url, interval=1)
+        # GoogleDecoder et non gnewsdecoder (qui n'en est qu'une enveloppe) :
+        # le crochet « response » note les codes HTTP vus, seul moyen de
+        # distinguer un 429 d'une page sans signature (02/12/2026).
+        with GoogleDecoder(timeout=10.0) as decodeur:
+            decodeur.client.event_hooks["response"].append(lambda r: statuts.append(r.status_code))
+            resultat = decodeur.decode_google_news_url(url, interval=1)
         # googlenewsdecoder 0.2.1 renvoie {"success": ..., "decoded_url"} ;
         # 0.1.7 renvoyait {"status": ...}. Les deux sont lues : ne tester
         # que la nouvelle clé rendrait un retour en arrière aussi muet que
@@ -971,11 +976,29 @@ def decode_google_news_link(url):
         # à 100 % après la montée de version du 05/10/2026 pour cette seule
         # raison — la clé lue n'existait plus.
         if (resultat.get("success") or resultat.get("status")) and resultat.get("decoded_url"):
-            return resultat["decoded_url"]
+            return resultat["decoded_url"], resultat, statuts
     except Exception as e:
         resultat = None
         print(f"  [decode] échec pour {url[:60]}... : {e}")
-    # Échec : on note POURQUOI, sans changer ce qui est rendu (le lien d'origine).
+    return None, resultat, statuts
+
+
+def decode_google_news_link(url):
+    """Résout le vrai lien d'article derrière un lien news.google.com."""
+    if not HAS_DECODER or "news.google.com" not in url:
+        return url
+    # Le plafond est global : plusieurs flux Google News peuvent être
+    # traités en parallèle, mais jamais plus de DECODE_WORKERS
+    # décodages en vol au même instant.
+    with _DECODE_SEMA:
+        vrai, resultat, statuts = _decode_une_tentative(url)
+        if vrai is None and cause_echec_decodage(resultat, statuts) == "429":
+            time.sleep(DECODE_PAUSE_429)
+            vrai, resultat, statuts = _decode_une_tentative(url)
+    if vrai is not None:
+        return vrai
+    # Échec : on note POURQUOI (celui de la dernière tentative), sans changer
+    # ce qui est rendu (le lien d'origine).
     cause = cause_echec_decodage(resultat, statuts)
     with _DECODE_ECHECS_LOCK:
         _DECODE_CAUSES[cause] = _DECODE_CAUSES.get(cause, 0) + 1

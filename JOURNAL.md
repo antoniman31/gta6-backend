@@ -13403,3 +13403,16 @@ Contrôle : `test_les_echecs_de_decodage_disent_pourquoi` (11 vérifications, sa
 `feed.json` tolère l'absence de `decode_causes` (« PAS_ENCORE_PUBLIEES ») : le robot écrit les fichiers `feed*.json`, la clé n'y entre qu'à son prochain passage ; à retirer ensuite (RESTE-A-FAIRE). Vérifié à la main sur 4 vrais liens :
 le crochet n'altère pas le décodage (4 sur 4 résolus, aucune cause notée).
 
+### Décodage Google News : deux fils au lieu de quatre, un 429 retenté une fois — 03/12/2026
+
+Suite du lot du 02/12 : la raison des échecs est maintenant publiée (`decode_causes`). Sur les trois passages de 15 h, 16 h et 17 h (Paris) : 33, 36 et 37 échecs, **tous des 429** (aucune page sans
+signature, aucune erreur réseau). Choix d'Antoni (« Go pour tout jusqu'à fusion ») : `DECODE_WORKERS` de 4 à 2, et une seule seconde tentative après une pause de 5 s pour les seuls 429, prise sous
+le plafond global pour qu'aucun autre fil n'envoie de requête pendant l'attente. Les autres causes ne sont pas retentées. Coût : les passages durent 57 à 87 s (mesuré sur les trois derniers) pour un
+plafond de 45 min ; deux fils au lieu de quatre rallongent la phase de décodage, la pause ajoute au plus quelques minutes si tous les liens étaient en 429, ce qui n'est pas le cas.
+
+Limite dite à Antoni : rien ne garantit que deux fils suffisent, et le robot interroge aussi les pages des liens Google pour leurs miniatures (« og:image », déjà vues en 429), charge non touchée ici.
+Effet à mesurer sur les passages suivants, contre 33 à 37 échecs (RESTE-A-FAIRE, 5 septies).
+
+Contrôles : `test_un_429_est_retente_une_fois_et_le_debit_est_reduit` (8 vérifications, faux décodeur sans réseau : 429 puis succès, deux 429, page sans signature, 5xx, lien invalide, succès direct ; deux fils ;
+pause prévue). Le contrôle du schéma de `feed.json` redevient strict : la tolérance temporaire de `decode_causes` est retirée, la clé étant publiée depuis 15 h le 02/12.
+

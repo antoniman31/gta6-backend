@@ -132,10 +132,10 @@ Réglages › Données › À propos : le logo AM.31 (à l'accent du moment), «
 le dernier commit de la page lu sur GitHub à l'ouverture de l'onglet. Double appui sur le logo : bleu d'origine, puis retour. Hors
 ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version inconnue ».
 
-## 5 septies. Décodage Google News : la raison des échecs (02/12/2026)
+## 5 septies. Décodage Google News : 429 (03/12/2026)
 
-- Après quelques passages du robot, lire `decode_causes` dans `docs/feed.json` (ou la ligne « décodage(s) Google News en échec (… ) » du journal) : si la plupart sont des `429`, passer `DECODE_WORKERS` de 4 à 2 et ajouter une seconde tentative après pause, puis comparer avec les 25 à 33 % mesurés le 02/12 ; si ce sont des `sans_signature`, il n'y a rien à ralentir.
-- Quand `decode_causes` est publié dans `feed.json`, retirer « PAS_ENCORE_PUBLIEES » de `test_pipeline.py` (le contrôle des clés redevient strict).
+- Mesuré le 02/12 sur trois passages : 100 % des échecs sont des 429. Remède codé le 03/12 : 2 décodages en parallèle au lieu de 4, et une seconde tentative après 5 s pour les seuls 429.
+- **À mesurer après quelques passages** : `decode_causes` dans `docs/feed.json` (33, 36 et 37 échecs avant le remède). Si les 429 restent aussi nombreux, la limite ne dépend pas du parallélisme : l'autre charge sur Google est la récupération des miniatures (« og:image ») des liens `news.google.com`.
 
 ## 6. Mémos
 

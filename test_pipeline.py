@@ -8444,8 +8444,10 @@ def test_les_echecs_de_decodage_disent_pourquoi():
             return resultat
 
     vrai = fetch_feeds.GoogleDecoder
+    pause = fetch_feeds.DECODE_PAUSE_429
     lien = "https://news.google.com/rss/articles/CBMiXXXX?oc=5"
     fetch_feeds.GoogleDecoder = FauxDecodeur
+    fetch_feeds.DECODE_PAUSE_429 = 0   # un 429 est retenté après une pause : pas de vraie attente dans la suite
     try:
         fetch_feeds.reinitialise_echecs_decodage()
         rendus = []
@@ -8462,6 +8464,66 @@ def test_les_echecs_de_decodage_disent_pourquoi():
         check(fetch_feeds.causes_decodage() == {}, "la remise à zéro du passage vide aussi les raisons")
     finally:
         fetch_feeds.GoogleDecoder = vrai
+        fetch_feeds.DECODE_PAUSE_429 = pause
+
+
+def test_un_429_est_retente_une_fois_et_le_debit_est_reduit():
+    """Un 429 est retenté UNE fois après une pause, le reste non ; le débit vers Google est divisé par deux (03/12/2026).
+
+    Mesuré sur les passages de 15 h, 16 h et 17 h du 02/12 : 33, 36 et 37 échecs, tous des 429, avec 4 décodages en parallèle. Le remède
+    voulu par Antoni : 2 fils au lieu de 4, et une seconde tentative après pause pour les seuls 429. Sans réseau : un faux décodeur
+    rejoue une suite de réponses, on compte les tentatives, les pauses demandées et les raisons notées.
+    """
+    print("\n[décodage] un 429 est retenté une fois, pas les autres causes")
+    import fetch_feeds
+    check(fetch_feeds.DECODE_WORKERS == 2, "deux décodages en parallèle au plus (il y en avait quatre : %d)" % fetch_feeds.DECODE_WORKERS)
+    check(fetch_feeds.DECODE_PAUSE_429 > 0, "une pause est prévue avant la seconde tentative (%s s)" % fetch_feeds.DECODE_PAUSE_429)
+    ECHEC = {"success": False, "message": "Failed to fetch data attributes from Google News."}
+    OK = {"success": True, "decoded_url": "https://exemple.fr/a"}
+
+    class FauxClient:
+        pass
+
+    class FauxDecodeur:
+        suite = []
+        appels = 0
+        def __init__(self, **kw): self.client = FauxClient(); self.client.event_hooks = {"response": []}
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def decode_google_news_url(self, url, interval=None):
+            resultat, statuts = FauxDecodeur.suite[FauxDecodeur.appels]
+            FauxDecodeur.appels += 1
+            for c in statuts:
+                class R: status_code = c
+                for h in self.client.event_hooks["response"]: h(R())
+            return resultat
+
+    vrai, pause_vraie, dormir_vrai = fetch_feeds.GoogleDecoder, fetch_feeds.DECODE_PAUSE_429, fetch_feeds.time.sleep
+    pauses = []
+    fetch_feeds.GoogleDecoder = FauxDecodeur
+    fetch_feeds.DECODE_PAUSE_429 = 7.0
+    fetch_feeds.time.sleep = lambda secondes: pauses.append(secondes)
+    lien = "https://news.google.com/rss/articles/CBMiXXXX?oc=5"
+    try:
+        def joue(suite):
+            FauxDecodeur.suite, FauxDecodeur.appels = suite, 0
+            pauses.clear(); fetch_feeds.reinitialise_echecs_decodage()
+            rendu = fetch_feeds.decode_google_news_link(lien)
+            return rendu, FauxDecodeur.appels, list(pauses), fetch_feeds.causes_decodage()
+        rendu, appels, p, causes = joue([(ECHEC, [429]), (OK, [200])])
+        check(rendu == "https://exemple.fr/a" and appels == 2 and p == [7.0] and causes == {},
+              "un 429 puis un succès : lien décodé, deux tentatives, une pause de 7 s, aucun échec noté (%s, %d, %s, %s)" % (rendu, appels, p, causes))
+        rendu, appels, p, causes = joue([(ECHEC, [429]), (ECHEC, [429])])
+        check(rendu == lien and appels == 2 and p == [7.0] and causes == {"429": 1},
+              "deux 429 de suite : lien d'origine, deux tentatives seulement, UN échec noté (%s, %d, %s)" % (appels, appels, causes))
+        for nom, reponse in (("page sans signature", (ECHEC, [200])), ("5xx", (ECHEC, [503])), ("lien invalide", ({"success": False, "message": "Invalid Google News URL format."}, []))):
+            rendu, appels, p, causes = joue([reponse, (OK, [200])])
+            check(rendu == lien and appels == 1 and p == [], "%s : pas de seconde tentative ni de pause (%d tentative(s), pauses %s)" % (nom, appels, p))
+        rendu, appels, p, causes = joue([(OK, [200])])
+        check(rendu == "https://exemple.fr/a" and appels == 1 and p == [], "un succès du premier coup : une tentative, aucune pause")
+    finally:
+        fetch_feeds.GoogleDecoder, fetch_feeds.DECODE_PAUSE_429, fetch_feeds.time.sleep = vrai, pause_vraie, dormir_vrai
+        fetch_feeds.reinitialise_echecs_decodage()
 
 
 def test_le_decodeur_google_news_est_vraiment_la():
@@ -12045,15 +12107,12 @@ def test_les_cles_publiees_ont_le_bon_type():
           % (sorted(cles_ecrites - set(SCHEMA)) or "aucune", sorted(set(SCHEMA) - cles_ecrites) or "aucune"))
 
     # (2) Ce qui est publié.
-    # Clés que main() écrit déjà (contrôle (1)) mais que le robot n'a pas encore publiées : les fichiers feed*.json ne se modifient jamais à la main,
-    # la clé n'y entre qu'au premier passage suivant la fusion. Quand elle y est, RETIRER la clé d'ici (RESTE-A-FAIRE) : le contrôle redevient strict.
-    PAS_ENCORE_PUBLIEES = {"decode_causes"}
     for nom, supplement in (("feed.json", {}), ("feed-recent.json", SUPPLEMENT_ALLEGE)):
         d = json.load(open("docs/" + nom, encoding="utf-8"))
         attendu = {**SCHEMA, **supplement}
         mauvais = {k: type(d[k]).__name__ for k in d if k in attendu and not type_ok(d[k], attendu[k])}
         inconnues = sorted(k for k in d if k not in attendu)
-        manquantes = sorted(k for k in attendu if k not in d and k not in PAS_ENCORE_PUBLIEES)
+        manquantes = sorted(k for k in attendu if k not in d)
         check(not mauvais, "%s : chaque clé a le bon type%s" % (nom, "" if not mauvais else " — faux : %s" % mauvais))
         check(not inconnues and not manquantes,
               "%s : aucune clé inconnue ni manquante%s" % (nom, "" if not (inconnues or manquantes) else " — inconnues %s, manquantes %s" % (inconnues, manquantes)))
@@ -12210,6 +12269,7 @@ for fn in (test_parse_date_key, test_sort_and_cap, test_normalize_stored_dates,
            test_contraste_des_deux_themes,
            test_le_decodeur_google_news_est_vraiment_la,
            test_les_echecs_de_decodage_disent_pourquoi,
+           test_un_429_est_retente_une_fois_et_le_debit_est_reduit,
            test_readme_ne_cite_que_des_constantes_reelles,
            test_panne_serveur_nest_pas_une_source_cassee,
            test_les_workflows_epinglent_leurs_dependances,
