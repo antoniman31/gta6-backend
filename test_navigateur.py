@@ -7924,7 +7924,7 @@ def test_le_texte_suit_la_taille_de_base(nav, url):
     print("\n[typographie] le texte double quand la racine double")
     INIT = "try{localStorage.setItem('gta6watch:settings-v1', JSON.stringify({splashActif:false}));}catch(e){}"
     TAILLES = """() => [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); })
-        .map(e => [e.tagName + '.' + ((e.className && e.className.toString().split(' ')[0]) || e.id || ''), parseFloat(getComputedStyle(e).fontSize)])"""
+        .map(e => [e.tagName + '.' + ((e.className && e.className.toString().split(' ')[0]) || e.id || ''), parseFloat(getComputedStyle(e).fontSize), !!e.closest('.cd-t, .bh-titre, .bh-compteur, .prereglage, .compteur-tuiles, .frise-jalons')])"""
     for largeur, hauteur, tactile in ((390, 844, True), (1280, 720, False)):
         ctx = nav.new_context(viewport={"width": largeur, "height": hauteur}, timezone_id="Europe/Paris", reduced_motion="reduce", has_touch=tactile, is_mobile=tactile)
         ctx.add_init_script(INIT)
@@ -7941,9 +7941,80 @@ def test_le_texte_suit_la_taille_de_base(nav, url):
             apres = page.evaluate(TAILLES)
             page.evaluate("e => e.remove()", balise); page.wait_for_timeout(100)
             pairs = list(zip(avant, apres))
-            rates = sorted({a[0] for a, b in pairs if abs(b[1] - 2 * a[1]) > 0.06})
+            # Les libellés denses plafonnés à une part de la largeur de l'écran (bloc « GRAND TEXTE » : tuiles et libellés du compteur, frise, préréglages, barre du haut) grandissent d'au moins 1,2 fois
+            # sans doubler : sinon ils se chevaucheraient (mesuré à 200 %). Tous les autres doublent au pixel près.
+            rates = sorted({a[0] for a, b in pairs if abs(b[1] - 2 * a[1]) > 0.06 and not (a[2] and b[1] >= 1.2 * a[1])})
             check(len(avant) == len(apres) and len(avant) > 5 and not rates,
                   "[%d × %d] %s : %d textes doublent avec la racine (ne doublent pas : %s)" % (largeur, hauteur, nom, len(avant), rates[:4]))
+        ctx.close()
+
+
+def test_texte_agrandi_sans_perte(nav, url):
+    """À 200 % de taille de texte, rien ne se perd (03/12/2026, audit UI/UX d'Antoni, lot E 2/2 ; critère « texte agrandi sans perte » des règles communes).
+
+    On double la racine (`html{font-size:200%}`) à 390 et 320 px de large, sur le fil (avec quatre articles fabriqués, dont un officiel à titre long), Stats et les quatre rubriques de Réglages,
+    et on compare AVEC la même page à 100 % : ne doivent PAS apparaître en plus un défilement horizontal, un élément hors de l'écran, un texte coupé par son cadre, un texte tronqué par des points
+    de suspension, deux textes l'un sur l'autre, deux boutons qui se chevauchent, ni un texte qui sort de sa boîte. Deux dépassements restent tolérés, écrits ici avec leur mesure : la pastille de
+    catégorie (2 px) et l'intitulé d'un réglage dont le bouton « ? » mord sur le remplissage de la carte (12 px au plus).
+
+    PIÈGE DE MESURE (rattrapé en écrivant ce test) : à 200 % l'ancienne page de Réglages › Apparence faisait 485 px de large, et `innerWidth` suivait (le navigateur mobile élargit sa fenêtre pour
+    tout montrer) ; un contrôle « rien ne dépasse innerWidth » passait donc à tort. La largeur de référence est celle du contexte, passée en argument.
+    """
+    print("\n[texte agrandi] 200 % sans perte")
+    INIT = "try{localStorage.setItem('gta6watch:settings-v1', JSON.stringify({splashActif:false}));}catch(e){}"
+    ARTICLES = """() => { lastItems = [
+        {title: "Rockstar dévoile un aperçu de GTA 6 avec un titre assez long pour passer à la ligne sur un petit écran", link: "https://ex.test/1", description: "La présentation était très attendue par toute la communauté", date: new Date().toISOString(), source: "Rockstar Games (officiel EN)", official: true},
+        {title: "Précommandes ouvertes", link: "https://ex.test/2", description: "", date: new Date(Date.now() - 3600e3).toISOString(), source: "IGN"},
+        {title: "A plain English headline about the trailer breakdown", link: "https://ex.test/3", description: "nothing accented here", date: new Date(Date.now() - 7200e3).toISOString(), source: "Dexerto"},
+        {title: "Un autre article de la veille", link: "https://ex.test/4", description: "", date: new Date(Date.now() - 86400e3).toISOString(), source: "Numerama"}];
+        lastNewLinks = new Set(); historyPartial = false; rattrapageLance = true; visibleCount = 30; applyFilters(); }"""
+    MESURE = """largeur => { const res = {debord: document.documentElement.scrollWidth - largeur, dehors: [], coupes: [], cibles: [], tronques: [], textes: [], deborde: []};
+        const nom = e => e.tagName.toLowerCase() + '.' + ((e.className && e.className.toString().split(' ')[0]) || e.id || '');
+        const visibles = [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+            return r.width > 1 && r.height > 1 && cs.visibility !== 'hidden' && cs.display !== 'none' && !e.closest('.maq-cadre, [hidden], svg, .lien-evitement'); });
+        const aTexte = e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        for(const e of visibles){ const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+            if(cs.position !== 'fixed' && (r.right > largeur + 1 || r.left < -1) && e.offsetParent) res.dehors.push(nom(e));
+            if(aTexte(e) && /hidden|clip/.test(cs.overflowX + cs.overflowY) && cs.textOverflow !== 'ellipsis' && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)) res.coupes.push(nom(e));
+            if(cs.textOverflow === 'ellipsis' && aTexte(e) && e.scrollWidth > e.clientWidth + 1) res.tronques.push(nom(e) + ':' + e.textContent.trim().slice(0, 14));
+            if(aTexte(e) && !/auto|scroll/.test(cs.overflowX) && cs.display !== 'inline' && cs.textOverflow !== 'ellipsis' && e.scrollWidth > e.clientWidth + 1){
+                const exces = e.scrollWidth - e.clientWidth;
+                const toleres = (e.matches('.tag-badge') && exces <= 3) || (e.matches('.setting-label') && exces <= 12);
+                if(!toleres) res.deborde.push(nom(e) + ':' + e.textContent.trim().slice(0, 12) + ' +' + exces); } }
+        const cibles = visibles.filter(e => e.matches('button, a[href], input, select, summary') && getComputedStyle(e).position !== 'fixed' && !e.closest('.barre-bas, .barre-haut'));
+        for(let i = 0; i < cibles.length; i++) for(let j = i + 1; j < cibles.length; j++){ const a = cibles[i], b = cibles[j]; if(a.contains(b) || b.contains(a)) continue;
+            const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+            if(w > 3 && h > 3) res.cibles.push(nom(a) + ' x ' + nom(b)); }
+        const avecTexte = visibles.filter(e => !e.closest('.barre-bas') && aTexte(e));
+        for(let i = 0; i < avecTexte.length; i++) for(let j = i + 1; j < avecTexte.length; j++){ const a = avecTexte[i], b = avecTexte[j]; if(a.contains(b) || b.contains(a)) continue;
+            const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+            if(w > 4 && h > 4 && w * h > 0.25 * Math.min(ra.width * ra.height, rb.width * rb.height)) res.textes.push(nom(a) + '(' + a.textContent.trim().slice(0, 8) + ') x ' + nom(b)); }
+        for(const k of ['dehors', 'coupes', 'cibles', 'tronques', 'textes', 'deborde']) res[k] = [...new Set(res[k])];
+        return res; }"""
+    for largeur, hauteur in ((390, 844), (320, 640)):
+        ctx = nav.new_context(viewport={"width": largeur, "height": hauteur}, timezone_id="Europe/Paris", reduced_motion="reduce", has_touch=True, is_mobile=True)
+        ctx.add_init_script(INIT)
+        page = ctx.new_page()
+        page.route("**/feed*.json*", lambda r: r.abort()); page.route("**/archives/*.json*", lambda r: r.abort())
+        page.goto(url, wait_until="load"); page.wait_for_selector("#feed", state="attached"); page.wait_for_timeout(400)
+        page.evaluate(ARTICLES); page.wait_for_timeout(400)
+        for nom, rubrique in (("fil", None), ("Stats", "stats"), ("Réglages aff", "aff"), ("Réglages flt", "flt"), ("Réglages src", "src"), ("Réglages adv", "adv")):
+            if rubrique is None:
+                page.evaluate("() => closeSettings()")
+            elif rubrique == "stats":
+                page.evaluate("() => closeSettings()")
+                page.evaluate("() => { const b = [...document.querySelectorAll('.barre-bas button')].find(x => /stats/i.test(x.textContent)); b && b.click(); }")
+            else:
+                page.evaluate("() => openSettings()"); page.evaluate("r => ongletParam(r)", rubrique)
+            page.wait_for_timeout(350)
+            base = page.evaluate(MESURE, largeur)
+            balise = page.add_style_tag(content="html{font-size:200% !important}"); page.wait_for_timeout(350)
+            zoom = page.evaluate(MESURE, largeur)
+            page.evaluate("e => e.remove()", balise); page.wait_for_timeout(100)
+            nouveaux = {k: [x for x in zoom[k] if x not in base[k]] for k in ("dehors", "coupes", "cibles", "tronques", "textes", "deborde")}
+            pertes = {k: v for k, v in nouveaux.items() if v}
+            check(zoom["debord"] <= 0 and not pertes,
+                  "[%d px] %s à 200 %% : pas de défilement horizontal (%+d px), aucune perte (%s)" % (largeur, nom, zoom["debord"], {k: v[:2] for k, v in pertes.items()} or "aucune"))
         ctx.close()
 
 
@@ -11467,6 +11538,7 @@ CONTROLES = [
     test_lien_d_evitement_et_noms_accessibles,
     test_defilement_survol_et_contrastes_forces,
     test_le_texte_suit_la_taille_de_base,
+    test_texte_agrandi_sans_perte,
     test_cycle_de_couleurs,
     test_cycle_synchronise,
     test_contraste_du_cycle,

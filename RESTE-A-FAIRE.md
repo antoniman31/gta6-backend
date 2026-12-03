@@ -148,11 +148,11 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 - **B** accessibilité : fait (nom du champ de recherche, lien « Aller au contenu »). Les titres de cartes étaient déjà corrects (h1, h2 par jour, h3 par article) : ce point de l'audit était faux.
 - **D** manifeste : fait (`id` qui redonne l'identifiant actuel, `lang`, `categories`). Non fait : `screenshots` (à fournir) et `shortcuts`.
 - **F** contrastes forcés, survol, `scroll-padding-top` : fait.
-- **E** texte en rem : conversion faite (1/2). Reste : 2/2, ce qui se casse à 200 % (texte coupé, débordements) à mesurer et corriger.
+- **E** texte en rem : fait (conversion + 200 % sans perte à 390 et 320 px). Non testé : 200 % en paysage et sur PC, et à 412 px.
 - **À venir** : C `viewport-fit=cover` en brouillon pour ton test sur le S26.
 - **À vérifier sur PC** : Tab depuis le haut de la page : « Aller au contenu » apparaît, Entrée amène sur le fil.
 - **À vérifier sur le S26** : plus de survol « collé » après un appui (une carte ou un bouton ne reste pas en surbrillance). **Sur le PC** : survol à la souris inchangé ; en mode contrastes élevés de Windows, l'onglet ou le réglage choisi est bien en surbrillance.
-- **À vérifier sur le S26** : taille de police du téléphone au maximum (Réglages Android › Affichage › Taille de la police) : le texte de l'app grossit-il ? Rien n'est cassé à la taille normale (rendu identique mesuré).
+- **À vérifier sur le S26** : taille de police du téléphone au maximum : plus de texte coupé ni de chevauchement (onglets en deux rangées, compteur lisible, « Sombre » entier) ;   (Réglages Android › Affichage › Taille de la police) : le texte de l'app grossit-il ? Rien n'est cassé à la taille normale (rendu identique mesuré).
 - **À vérifier sur le S26** : l'app installée n'est pas réinstallée ni dédoublée après la mise à jour du manifeste (même identifiant).
 - **À vérifier sur le S26** : Réglages › Apparence et Filtres : un appui sur toute la ligne d'une case (pas seulement la case) la bascule ; les lignes de cases font 48 px de haut.
 
