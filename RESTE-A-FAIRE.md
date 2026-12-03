@@ -149,10 +149,11 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 - **D** manifeste : fait (`id` qui redonne l'identifiant actuel, `lang`, `categories`). Non fait : `screenshots` (à fournir) et `shortcuts`.
 - **F** contrastes forcés, survol, `scroll-padding-top` : fait.
 - **E** texte en rem : fait (conversion + 200 % sans perte à 390 et 320 px). Non testé : 200 % en paysage et sur PC, et à 412 px.
-- **À venir** : C `viewport-fit=cover` en brouillon pour ton test sur le S26.
+- **C** zones sûres : codé, PR EN BROUILLON jusqu'à ton test sur le S26 (couché des deux côtés).
 - **À vérifier sur PC** : Tab depuis le haut de la page : « Aller au contenu » apparaît, Entrée amène sur le fil.
 - **À vérifier sur le S26** : plus de survol « collé » après un appui (une carte ou un bouton ne reste pas en surbrillance). **Sur le PC** : survol à la souris inchangé ; en mode contrastes élevés de Windows, l'onglet ou le réglage choisi est bien en surbrillance.
 - **À vérifier sur le S26** : taille de police du téléphone au maximum : plus de texte coupé ni de chevauchement (onglets en deux rangées, compteur lisible, « Sombre » entier) ;   (Réglages Android › Affichage › Taille de la police) : le texte de l'app grossit-il ? Rien n'est cassé à la taille normale (rendu identique mesuré).
+- **À vérifier sur le S26 (PR de brouillon, lot C)** : téléphone couché, encoche à gauche PUIS à droite : le compteur et le panneau de droite ne passent pas sous l'encoche, la marge à droite est la même qu'avant, la barre d'état et le rail ne bougent pas. Si l'app ne change pas du tout, c'est que le S26 ne donne pas d'inset à une appli installée : on laisse tel quel.
 - **À vérifier sur le S26** : l'app installée n'est pas réinstallée ni dédoublée après la mise à jour du manifeste (même identifiant).
 - **À vérifier sur le S26** : Réglages › Apparence et Filtres : un appui sur toute la ligne d'une case (pas seulement la case) la bascule ; les lignes de cases font 48 px de haut.
 

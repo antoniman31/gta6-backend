@@ -8018,6 +8018,37 @@ def test_texte_agrandi_sans_perte(nav, url):
         ctx.close()
 
 
+def test_zones_sures_en_paysage(nav, url):
+    """Zones sûres : l'encoche d'un téléphone couché ne recouvre rien (03/12/2026, audit UI/UX d'Antoni, lot C).
+
+    Sans `viewport-fit=cover` les `env(safe-area-inset-*)` valent 0 ; avec, ils prennent la valeur de l'encoche. Seul le côté gauche (le rail) était géré, rien à droite : le panneau du compteur
+    pouvait passer sous l'encoche. Le contrôle utilise l'émulation des zones sûres de Chromium (CDP Emulation.setSafeAreaInsetsOverride) à 915 × 412 : encoche de 48 px à droite, puis à gauche, puis aucune.
+    Aucun élément (hors cible du lien d'évitement, caché) ne doit entrer dans la zone ; sans encoche, la marge de 16 px à droite reste (la première version l'avait remplacée par 0 : rattrapé en mesurant).
+    LIMITE : une émulation, pas le S26. À vérifier sur l'appareil couché des deux côtés.
+    """
+    print("\n[zones sûres] paysage avec encoche")
+    INIT = "try{localStorage.setItem('gta6watch:settings-v1', JSON.stringify({splashActif:false}));}catch(e){}"
+    BORDS = """() => { let droite = 0, gauche = 9999;
+        for(const e of document.querySelectorAll('body *')){ if(e.closest('.maq-cadre, svg, .lien-evitement')) continue; const cs = getComputedStyle(e); if(cs.position === 'fixed') continue;
+            const r = e.getBoundingClientRect(); if(r.width > 1 && r.height > 1){ droite = Math.max(droite, r.right); gauche = Math.min(gauche, r.left); } }
+        return {droite: droite, gauche: gauche, vw: innerWidth, meta: document.querySelector('meta[name=viewport]').content}; }"""
+    for nom, insets in (("encoche à droite (48 px)", {"top": 0, "left": 0, "bottom": 0, "right": 48}), ("encoche à gauche (48 px)", {"top": 0, "left": 48, "bottom": 0, "right": 0}), ("aucune encoche", {"top": 0, "left": 0, "bottom": 0, "right": 0})):
+        ctx = nav.new_context(viewport={"width": 915, "height": 412}, timezone_id="Europe/Paris", reduced_motion="reduce", has_touch=True, is_mobile=True)
+        ctx.add_init_script(INIT)
+        page = ctx.new_page(); cdp = ctx.new_cdp_session(page)
+        cdp.send("Emulation.setSafeAreaInsetsOverride", {"insets": insets})
+        page.goto(url, wait_until="load"); page.wait_for_selector("#feed", state="attached"); page.wait_for_timeout(600)
+        m = page.evaluate(BORDS)
+        if insets["right"]:
+            check(m["droite"] <= m["vw"] - insets["right"] + 1, "[%s] rien ne dépasse à droite dans la zone de l'encoche (bord le plus à droite : %.0f px sur %d, zone interdite dès %d)" % (nom, m["droite"], m["vw"], m["vw"] - insets["right"]))
+        if insets["left"]:
+            check(m["gauche"] >= insets["left"] - 1, "[%s] rien ne commence dans la zone de l'encoche à gauche (bord le plus à gauche : %.0f px, zone interdite jusqu'à %d)" % (nom, m["gauche"], insets["left"]))
+        if not insets["right"]:
+            check(m["droite"] <= m["vw"] - 16 + 1, "[%s] la marge de 16 px à droite est gardée (bord le plus à droite : %.0f px sur %d)" % (nom, m["droite"], m["vw"]))
+        check("viewport-fit=cover" in m["meta"], "[%s] la balise viewport déclare viewport-fit=cover (%s)" % (nom, m["meta"]))
+        ctx.close()
+
+
 def test_cycle_de_couleurs(nav, url):
     """Cycle de couleurs (10/11/2026) : d'office le jour J, activable et coupable dans les Réglages.
 
@@ -11539,6 +11570,7 @@ CONTROLES = [
     test_defilement_survol_et_contrastes_forces,
     test_le_texte_suit_la_taille_de_base,
     test_texte_agrandi_sans_perte,
+    test_zones_sures_en_paysage,
     test_cycle_de_couleurs,
     test_cycle_synchronise,
     test_contraste_du_cycle,
