@@ -6053,10 +6053,12 @@ def test_structure_et_annonces():
               "%s : %d ouvertures pour %d fermetures" % (niveau, ouvre, ferme))
 
     # Le repère de contenu principal, cible du « sauter au contenu ».
-    check(html.count("<main>") == 1 and html.count("</main>") == 1,
+    # « <main id="contenu" tabindex="-1"> » depuis le 03/12/2026 (cible du lien d'évitement) : on cherche l'ouverture avec ou sans attributs.
+    ouvertures_main = list(re.finditer(r"<main[ >]", html))
+    check(len(ouvertures_main) == 1 and html.count("</main>") == 1,
           "un repère <main> encadre le contenu")
     # Il doit contenir le fil, sinon il ne sert à rien.
-    corps = html[html.index("<main>"):html.index("</main>")]
+    corps = html[ouvertures_main[0].start():html.index("</main>")]
     check('<div class="feed" id="feed">' in corps,
           "et le fil d'articles est bien dedans")
     check('<div class="search-row">' in corps,
