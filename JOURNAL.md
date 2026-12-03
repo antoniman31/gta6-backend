@@ -13465,3 +13465,6 @@ Les `screenshots` et les `shortcuts` ne sont pas ajoutés (captures à fournir p
 Contrôle ajouté : `test_manifeste_identite_et_metadonnees` (5 vérifications) : résolution façon navigateur de `start_url` et de `id` sur l'adresse publique du site (la constante du robot Discord), l'identifiant doit être identique à `start_url`, et la valeur piégée
 `"./index.html"` doit donner autre chose (le contrôle sait dire non). Vu échouer sur l'ancien code (manifeste sans `id`). Pas de suite navigateur : rien de visuel. `sw.js` ne met pas le manifeste en cache, pas de bump.
 
+### Règles communes mises à jour — 03/12/2026
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 563dd74), par la propagation automatique.
