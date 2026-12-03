@@ -2479,6 +2479,11 @@
   .valeur-mono{font-family:'JetBrains Mono',monospace; font-size:12px;}
   .bloc-replie{display:none; margin-top:8px;}
   .pleine-largeur{width:100%;}
+  /* Lien d'évitement : hors écran tant qu'il n'a pas le focus (visible au clavier, jamais display:none qui le retirerait de la tabulation). Aucune transition. */
+  .lien-evitement{position:absolute; left:8px; top:-80px; z-index:1000; padding:12px 16px; min-height:48px; box-sizing:border-box; display:inline-flex; align-items:center;
+    background:var(--bg-panel-plein); color:var(--text); border:2px solid var(--accent); border-radius:var(--r-md); text-decoration:none; font-size:14px;}
+  .lien-evitement:focus{top:8px;}
+  main:focus{outline:none;}   /* cible d'un focus programmé (lien d'évitement) : pas un contrôle, rien à entourer */
   .setting-row label{font-size:13px;}
   /* CASES À COCHER : toute la ligne est la zone tactile (03/12/2026, audit UI/UX d'Antoni). Mesuré par de vrais appuis à 390 px, sur les quatre cases de
      Réglages › Apparence et Filtres : la case fait 13 px, son libellé 16 px de haut ; un appui à 24 px à côté ou à 16 px au-dessus ne bascule rien (WCAG 2.5.8
@@ -3092,6 +3097,9 @@
 </style>
 </head>
 <body>
+<!-- LIEN D'ÉVITEMENT (03/12/2026, audit UI/UX) : premier arrêt du Tab, visible seulement au focus ; saute l'en-tête et la barre de navigation pour aller au contenu.
+     Un gestionnaire plutôt qu'une ancre « #contenu » : le fragment d'adresse ne doit pas bouger dans une appli installée. -->
+<a class="lien-evitement" href="#contenu" onclick="event.preventDefault(); document.getElementById('contenu').focus();">Aller au contenu</a>
 <!-- LES ICÔNES : Material Design Icons de Google, style Outlined, intégrées en SVG (paquet
      @material-design-icons/svg 0.14.15, licence Apache-2.0, voir LICENSE-material-icons). Aucune requête
      réseau, rien à afficher en attendant une police, et la couleur suit le texte (currentColor). -->
@@ -3228,11 +3236,11 @@
        directement ici, puis naviguer de jour en jour (<h2>) et d'article en
        article (<h3>). .wrap est un bloc simple, pas un conteneur flex :
        ajouter ce niveau ne change donc aucune mise en page. -->
-  <main>
+  <main id="contenu" tabindex="-1">
   <div class="search-row">
     <div class="search-input-wrap">
       <svg class="ic search-loupe" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
-      <input type="text" id="searchInput" placeholder="Filtrer par mot-clé…" oninput="debouncedSearch(); toggleClearButton();">
+      <input type="text" id="searchInput" aria-label="Filtrer le fil par mot-clé" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Filtrer par mot-clé…" oninput="debouncedSearch(); toggleClearButton();">
       <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearch()" style="display:none;" aria-label="Effacer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
     </div>
     <button class="filters-trigger" onclick="openFiltersSheet()">

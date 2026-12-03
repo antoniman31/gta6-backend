@@ -145,7 +145,9 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 ## 5 nonies. Audit UI/UX (03/12/2026) : lots acceptés par Antoni
 
 - **A** zones tactiles : cases à cocher et « ? » faits. Reste : `.sources-btn`/`.densite-btn` (34 × 46, côte à côte) et `.icon-btn` (46 × 46) ; écarter les deux boutons du compteur ou accepter l'écart.
-- **À venir, dans l'ordre** : B accessibilité (champ de recherche sans nom, lien « Aller au contenu », titres de cartes en h2), D manifeste (`id`, `lang`, `categories`), F contrastes élevés / survol / `scroll-padding-top`, E texte en rem (deux PR), C `viewport-fit=cover` en brouillon pour ton test sur le S26.
+- **B** accessibilité : fait (nom du champ de recherche, lien « Aller au contenu »). Les titres de cartes étaient déjà corrects (h1, h2 par jour, h3 par article) : ce point de l'audit était faux.
+- **À venir, dans l'ordre** : D manifeste (`id`, `lang`, `categories`), F contrastes élevés / survol / `scroll-padding-top`, E texte en rem (deux PR), C `viewport-fit=cover` en brouillon pour ton test sur le S26.
+- **À vérifier sur PC** : Tab depuis le haut de la page : « Aller au contenu » apparaît, Entrée amène sur le fil.
 - **À vérifier sur le S26** : Réglages › Apparence et Filtres : un appui sur toute la ligne d'une case (pas seulement la case) la bascule ; les lignes de cases font 48 px de haut.
 
 ## 6. Mémos

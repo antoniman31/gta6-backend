@@ -7818,6 +7818,47 @@ def test_cases_a_cocher_et_aide_zone_tactile(nav, url):
         ctx.close()
 
 
+def test_lien_d_evitement_et_noms_accessibles(nav, url):
+    """Lien d'évitement et noms accessibles (03/12/2026, audit UI/UX d'Antoni).
+
+    Avant : le champ de recherche n'avait qu'un `placeholder` (aucun nom propre pour un lecteur d'écran) et il n'y avait aucun moyen de sauter l'en-tête au clavier. Le contrôle appuie
+    vraiment sur Tab : le premier arrêt est le lien « Aller au contenu », caché hors écran tant qu'il n'a pas le focus, visible et assez grand (48 px) quand il l'a ; Entrée envoie le
+    focus sur `main`. Puis il compte les contrôles sans nom accessible (aria-label, aria-labelledby, libellé associé, texte, title) sur le fil et chaque rubrique de Réglages : aucun.
+    """
+    print("\n[accès clavier] lien d'évitement, contrôles nommés")
+    NOMS = """() => { const nom = e => { const l = e.getAttribute('aria-label'); if(l && l.trim()) return l; const lb = e.getAttribute('aria-labelledby');
+        if(lb){ const t = lb.split(' ').map(i => (document.getElementById(i) || {}).textContent || '').join(' ').trim(); if(t) return t; }
+        if(e.labels && e.labels.length && [...e.labels].some(x => x.textContent.trim())) return 'label'; const tx = (e.innerText || e.textContent || '').trim(); if(tx) return tx;   // textContent : innerText est vide dans une zone repliée
+        const ti = e.getAttribute('title'); if(ti) return ti; const im = e.querySelector('img[alt]'); if(im && im.alt) return im.alt; return ''; };
+        return [...document.querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea, summary')].filter(e => { const r = e.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && !e.closest('.maq-cadre, [hidden]') && !nom(e); }).map(e => e.tagName.toLowerCase() + '#' + e.id + ' ' + e.outerHTML.slice(0, 70)); }"""
+    for largeur, hauteur, tactile in ((390, 844, True), (1280, 720, False)):
+        ctx = nav.new_context(viewport={"width": largeur, "height": hauteur}, timezone_id="Europe/Paris", reduced_motion="reduce", has_touch=tactile, is_mobile=tactile)
+        ctx.add_init_script("try{localStorage.setItem('gta6watch:settings-v1', JSON.stringify({splashActif:false}));}catch(e){}")
+        page = ctx.new_page()
+        page.goto(url, wait_until="load"); page.wait_for_selector("#feed", state="attached"); page.wait_for_timeout(400)
+        etiq = "[clavier %d × %d]" % (largeur, hauteur)
+        cache = page.evaluate("() => { const l = document.querySelector('.lien-evitement'); if(!l) return null; const r = l.getBoundingClientRect(); return r.bottom <= 0; }")
+        check(cache is True, "%s le lien d'évitement existe et reste hors écran tant qu'il n'a pas le focus" % etiq)
+        page.keyboard.press("Tab"); page.wait_for_timeout(150)
+        m = page.evaluate("""() => { const a = document.activeElement, r = a.getBoundingClientRect();
+            return {classe: a.className, texte: (a.textContent || '').trim(), haut: r.top, bas: r.bottom, hauteur: r.height}; }""")
+        check("lien-evitement" in m["classe"] and m["texte"] == "Aller au contenu", "%s le premier arrêt du Tab est « Aller au contenu » (%s)" % (etiq, m["texte"] or m["classe"]))
+        check(m["haut"] >= 0 and m["bas"] <= hauteur and m["hauteur"] >= 47.5, "%s visible à l'écran au focus, d'au moins 48 px de haut (haut %.0f, hauteur %.0f)" % (etiq, m["haut"], m["hauteur"]))
+        page.keyboard.press("Enter"); page.wait_for_timeout(150)
+        check(page.evaluate("() => document.activeElement.id") == "contenu", "%s Entrée envoie le focus sur le contenu (main)" % etiq)
+        champ = page.evaluate("() => { const e = document.getElementById('searchInput'); return [e.getAttribute('aria-label') || '', e.getAttribute('enterkeyhint') || '']; }")
+        check(champ[0].strip() != "" and champ[1] == "search", "%s le champ de recherche a un nom (%s) et la touche « rechercher » (%s)" % (etiq, champ[0], champ[1]))
+        sans = page.evaluate(NOMS)
+        check(not sans, "%s aucun contrôle du fil sans nom accessible (%s)" % (etiq, sans[:2]))
+        page.evaluate("() => openSettings()"); page.wait_for_timeout(400)
+        for rubrique in ("aff", "flt", "src", "adv"):
+            page.evaluate("r => ongletParam(r)", rubrique); page.wait_for_timeout(250)
+            sans = page.evaluate(NOMS)
+            check(not sans, "%s Réglages %s : aucun contrôle sans nom accessible (%s)" % (etiq, rubrique, sans[:2]))
+        ctx.close()
+
+
 def test_cycle_de_couleurs(nav, url):
     """Cycle de couleurs (10/11/2026) : d'office le jour J, activable et coupable dans les Réglages.
 
@@ -11335,6 +11376,7 @@ CONTROLES = [
     test_onglets_reglages_en_carte,
     test_reglages_menu_et_apercu_pc,
     test_cases_a_cocher_et_aide_zone_tactile,
+    test_lien_d_evitement_et_noms_accessibles,
     test_cycle_de_couleurs,
     test_cycle_synchronise,
     test_contraste_du_cycle,

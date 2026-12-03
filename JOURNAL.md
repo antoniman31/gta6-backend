@@ -13441,3 +13441,17 @@ Corrigé : (1) la ligne d'une case est entièrement tactile (le libellé porte u
 
 Contrôle ajouté : `test_cases_a_cocher_et_aide_zone_tactile` (36 vérifications, appuis tactiles réels à 390 × 844 et 915 × 412 : sur la case, 22 px au-dessus, sur le libellé 22 px en dessous ; ligne d'au moins 48 px ;
 zone du « ? » de 48 × 48). Vu échouer sur l'ancien code (26 échecs).
+
+### Audit UI/UX, lot B : lien d'évitement et nom du champ de recherche — 03/12/2026
+
+Lot B accepté par Antoni. **Deuxième erreur de mon audit** : j'avais écrit que le fil passait de `h1` à `h3` sans `h2`. Faux : les trois `h3` que ma sonde voyait étaient ceux de l'aperçu des couleurs (la maquette, copie du fil) ; le fil de la page
+n'était pas chargé dans le conteneur (le proxy bloque github.io). Le code est correct : `h1` de la marque, `h2.day-label` par jour, `h3.card-title` par article. Le changement « titres de cartes en h2 » est donc retiré du lot.
+
+Fait : (1) le champ de recherche porte `aria-label="Filtrer le fil par mot-clé"`, `inputmode="search"`, `enterkeyhint="search"`, `autocomplete="off"` (il n'avait qu'un `placeholder`) ; il reste `type="text"` : `type="search"` aurait ajouté la croix native du navigateur à côté
+de celle de l'app ; (2) un lien « Aller au contenu », premier arrêt du Tab, hors écran tant qu'il n'a pas le focus, 48 px de haut au focus, qui envoie le focus sur `main` (qui devient `id="contenu" tabindex="-1"`). Un gestionnaire plutôt qu'une ancre `#contenu` : le fragment
+d'adresse ne doit pas bouger dans une appli installée. Cache v160.
+
+Contrôle repris : `test_structure_et_annonces` cherchait la chaîne exacte `<main>` ; il cherche maintenant l'ouverture avec ou sans attributs (même exigence : un seul repère `main`). Contrôle ajouté : `test_lien_d_evitement_et_noms_accessibles` (20 vérifications :
+vrai Tab puis Entrée à 390 × 844 et 1280 × 720, lien hors écran puis visible et de 48 px, nom du champ, aucun contrôle sans nom accessible sur le fil et les quatre rubriques de Réglages). Vu échouer sur l'ancien code (12 échecs). Première version de la sonde de noms
+fausse sur les boutons repliés (`innerText` vide) : elle lit aussi `textContent`.
+
