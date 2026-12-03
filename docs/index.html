@@ -2480,6 +2480,13 @@
   .bloc-replie{display:none; margin-top:8px;}
   .pleine-largeur{width:100%;}
   .setting-row label{font-size:13px;}
+  /* CASES À COCHER : toute la ligne est la zone tactile (03/12/2026, audit UI/UX d'Antoni). Mesuré par de vrais appuis à 390 px, sur les quatre cases de
+     Réglages › Apparence et Filtres : la case fait 13 px, son libellé 16 px de haut ; un appui à 24 px à côté ou à 16 px au-dessus ne bascule rien (WCAG 2.5.8
+     demande 24 px, la règle commune 48). Le libellé porte un ::after qui couvre la ligne entière (un clic sur un libellé bascule sa case) ; sur écran tactile la ligne
+     fait en plus 48 px de haut, sans pseudo-élément qui déborderait sur la ligne voisine (8 px d'écart seulement). */
+  .setting-row:has(> input[type="checkbox"]){position:relative;}
+  .setting-row:has(> input[type="checkbox"]) > label::after{content:""; position:absolute; inset:0;}
+  @media (pointer:coarse){ .setting-row:has(> input[type="checkbox"]){min-height:48px;} }
   .setting-desc{font-size:12px; color:var(--text-dim); margin-top:2px;}
   /* Les compteurs et la note du plafond sont vides tant qu'ils n'ont rien à
      dire : sans ceci, ils réserveraient une ligne pour rien. */
@@ -2858,11 +2865,11 @@
     position:relative; flex-shrink:0;
   }
   /* Le cercle seul atteignait tout juste le minimum de WCAG 2.5.8 (24 px) ;
-     le pseudo-élément lui donne les 48 px que le reste de l'app s'impose
+     le pseudo-élément lui donne les 48 px que le reste de l'app s'impose (48 de large ET de haut depuis le 03/12/2026 : mesuré 34 × 46 avant, car le bloc de référence du pseudo-élément est l'intérieur de la bordure, 22 px et non 24)
      (44 jusqu'au 16/11/2026). Les 4 px de plus vont VERS LE HAUT, où il n'y a
      que la marge du groupe : en dessous, le champ commence huit pixels plus
      bas, et le débordement y reste de 10 px comme avant. */
-  .aide::after{content:""; position:absolute; inset:-14px -6px -10px;}
+  .aide::after{content:""; position:absolute; inset:-15px -13px -11px;}
   .aide[aria-expanded="true"]{border-color:var(--c-bord); color:var(--c-texte);}
   .setting-label{display:flex; align-items:center;}
 

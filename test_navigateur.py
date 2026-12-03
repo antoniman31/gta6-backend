@@ -7778,6 +7778,46 @@ def test_reglages_menu_et_apercu_pc(nav, url):
     ctx.close()
 
 
+def test_cases_a_cocher_et_aide_zone_tactile(nav, url):
+    """Les cases à cocher de Réglages et le bouton « ? » ont une vraie zone tactile de 48 px (03/12/2026, audit UI/UX d'Antoni).
+
+    Mesuré avant, par de vrais appuis à 390 px : la case fait 13 px et son libellé 16 px de haut, un appui à 16 px au-dessus de la case ne basculait rien ; la zone du « ? » faisait 36 px
+    de large. Le contrôle APPUIE vraiment (écran tactile émulé), il ne lit pas des boîtes : sur chaque case visible de Réglages › Apparence et Filtres, trois appuis (sur la case, à 22 px
+    au-dessus d'elle, à gauche sur le libellé à 22 px en dessous) doivent la basculer ; la ligne fait au moins 48 px de haut ; la zone du « ? » (pseudo-élément compris) au moins 48 × 48.
+    """
+    print("\n[cases à cocher] zone tactile de 48 px")
+    for largeur, hauteur in ((390, 844), (915, 412)):
+        ctx = nav.new_context(viewport={"width": largeur, "height": hauteur}, timezone_id="Europe/Paris", reduced_motion="reduce", has_touch=True, is_mobile=True)
+        ctx.add_init_script("try{localStorage.setItem('gta6watch:settings-v1', JSON.stringify({splashActif:false}));}catch(e){}")
+        page = ctx.new_page()
+        page.goto(url, wait_until="load"); page.wait_for_selector("#feed", state="attached"); page.wait_for_timeout(300)
+        page.evaluate("() => openSettings()"); page.wait_for_timeout(400)
+        etiq = "[cases %d × %d]" % (largeur, hauteur)
+        total = 0
+        for rubrique in ("aff", "flt"):
+            page.evaluate("r => ongletParam(r)", rubrique); page.wait_for_timeout(300)
+            ids = page.evaluate("""() => [...document.querySelectorAll('#settingsOverlay .panneau-onglet:not([hidden]) .setting-row > input[type=checkbox]')]
+                .filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height; }).map(e => e.id)""")
+            for ident in ids:
+                total += 1
+                page.evaluate("i => document.getElementById(i).scrollIntoView({block: 'center'})", ident); page.wait_for_timeout(200)
+                g = page.evaluate("""i => { const e = document.getElementById(i), q = e.getBoundingClientRect(), row = e.parentElement.getBoundingClientRect();
+                    return {cx: q.left + q.width / 2, cy: q.top + q.height / 2, gauche: row.left + 24, ligne: row.height}; }""", ident)
+                check(g["ligne"] >= 47.5, "%s %s la ligne de la case fait au moins 48 px de haut (%.0f)" % (etiq, ident, g["ligne"]))
+                for nom, x, y in (("sur la case", g["cx"], g["cy"]), ("22 px au-dessus", g["cx"], g["cy"] - 22), ("sur le libellé, 22 px en dessous", g["gauche"], g["cy"] + 22)):
+                    avant = page.evaluate("i => document.getElementById(i).checked", ident)
+                    page.touchscreen.tap(x, y); page.wait_for_timeout(150)
+                    apres = page.evaluate("i => document.getElementById(i).checked", ident)
+                    check(avant != apres, "%s %s un appui %s bascule la case" % (etiq, ident, nom))
+                    if avant != apres:
+                        page.touchscreen.tap(x, y); page.wait_for_timeout(150)
+        check(total >= 4, "%s au moins quatre cases contrôlées (%d)" % (etiq, total))
+        zones = page.evaluate("""() => [...document.querySelectorAll('#settingsOverlay .aide')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height; }).map(e => {
+            const a = getComputedStyle(e, '::after'); return [Math.max(parseFloat(a.width), e.getBoundingClientRect().width), Math.max(parseFloat(a.height), e.getBoundingClientRect().height)]; })""")
+        check(zones and all(w >= 47.5 and h >= 47.5 for w, h in zones), "%s la zone tactile du « ? » fait au moins 48 × 48 (%s)" % (etiq, [tuple(round(v) for v in z) for z in zones[:2]]))
+        ctx.close()
+
+
 def test_cycle_de_couleurs(nav, url):
     """Cycle de couleurs (10/11/2026) : d'office le jour J, activable et coupable dans les Réglages.
 
@@ -11294,6 +11334,7 @@ CONTROLES = [
     test_tirage_pas_dans_le_panneau,
     test_onglets_reglages_en_carte,
     test_reglages_menu_et_apercu_pc,
+    test_cases_a_cocher_et_aide_zone_tactile,
     test_cycle_de_couleurs,
     test_cycle_synchronise,
     test_contraste_du_cycle,
