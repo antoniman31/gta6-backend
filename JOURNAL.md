@@ -13535,3 +13535,11 @@ Changement : `viewport-fit=cover` dans la balise viewport, et dans le bloc PC/pa
 Contrôle ajouté : `test_zones_sures_en_paysage` (7 vérifications) avec l'émulation des zones sûres de Chromium (`Emulation.setSafeAreaInsetsOverride`, 915 × 412 : encoche à droite, à gauche, aucune). Vu échouer sur l'ancien code (4 échecs). **Limite** : c'est une émulation, pas le S26 ; Chrome Android peut aussi ne pas
 donner d'inset du tout à une appli installée selon l'appareil. Les barres fixes du téléphone en portrait ne sont pas touchées (les zones sûres gauche et droite y valent 0). Vérifié aussi, pour la règle commune du 03/12 : le logo AM.31 de l'« À propos » est un bouton de 130 × 48 px. Cache v164.
 
+### Test du plafond : il ne dépend plus de la date du jour — 10/12/2026
+
+Constaté en préparant le lot suivant, dans un conteneur neuf : `test_pipeline.py` échouait sur `main`, avant tout changement, à un seul contrôle : « cap_items sans argument applique bien la visée (9000 gardés) ». Cause : `test_plafond_suit_le_volume` date son fil de référence au 19/11/2026,
+mais son dernier contrôle appelle `cap_items` SANS `max_size`, qui lit alors l'HEURE RÉELLE (`taille_historique_visee` sans `maintenant`). Passé 14 jours (MAX_HISTORY_DAYS) après le 19/11, les articles fabriqués tombent hors de la fenêtre, le débit vu s'effondre et la visée retombe au plancher :
+le code était juste, c'est le test qui vieillissait. Il était vert le 03/12 (CI de #351 à #364 verte), rouge à la date du 10/12. Même famille que la réparation du 21/11 (« les contrôles du compteur tournaient à l'heure réelle »).
+
+Correction : le fil de ce seul contrôle est daté d'AUJOURD'HUI (`fil(1000, depuis=datetime.now(...))`), les autres gardent la date fixe (ils passent `maintenant` explicitement). Vu échouer avant (rouge à la date du jour), vert après ; indépendant de la date par construction. **Non vérifié** : le test à une autre date, je ne sais pas figer l'horloge ici.
+
