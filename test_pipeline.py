@@ -11001,10 +11001,10 @@ def test_plafond_suit_le_volume():
     # à télécharger l'historique complet) remonte toujours aussi loin.
     maintenant = datetime(2026, 11, 19, 12, 0, tzinfo=timezone.utc)
 
-    def fil(par_jour, jours=45):
+    def fil(par_jour, jours=45, depuis=None):
         items = []
         for j in range(jours):
-            quand = (maintenant - timedelta(days=j)).isoformat()
+            quand = ((depuis or maintenant) - timedelta(days=j)).isoformat()
             items.extend({"link": "j%d-n%d" % (j, n), "title": "t", "date": quand}
                          for n in range(par_jour))
         return feed_store.sort_items(items)
@@ -11075,7 +11075,12 @@ def test_plafond_suit_le_volume():
     # Et le bout du bout : cap_items sans max_size explicite doit utiliser
     # cette visée, sinon tout ce qui précède ne décrirait qu'une fonction
     # que personne n'appelle.
-    gardes, retires = feed_store.cap_items(sortie)
+    #
+    # DATE : cap_items sans max_size lit l'HEURE RÉELLE (taille_historique_visee sans « maintenant »). Ce contrôle utilisait le fil daté du 19/11/2026 : il est tombé en
+    # rouge dès que la date du jour a dépassé de MAX_HISTORY_DAYS ce 19/11 (vu le 10/12/2026 : 9 000 gardés attendus, plancher rendu), alors que le code était juste. Le fil de ce seul
+    # contrôle est donc daté d'AUJOURD'HUI, et le contrôle ne dépend plus de la date à laquelle on le lance.
+    sortie_du_jour = fil(1000, depuis=datetime.now(timezone.utc))
+    gardes, retires = feed_store.cap_items(sortie_du_jour)
     check(len(gardes) == feed_store.MAX_HISTORY_SIZE,
           "cap_items sans argument applique bien la visée (%d gardés)" % len(gardes))
     check(profondeur(gardes) <= feed_store.MAX_HISTORY_DAYS,
