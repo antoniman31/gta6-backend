@@ -11930,6 +11930,22 @@ def test_agenda_est_valide():
           "refusé : plus de 8 entrées")
 
 
+def test_meta_description():
+    """La page a une meta description (10/12/2026, audit Lighthouse : SEO 90 → « le document n'a pas de meta description »).
+
+    Invisible à l'écran : c'est la phrase que les moteurs de recherche affichent sous le titre du site (sans elle ils choisissent un extrait au hasard). Le contrôle exige la balise,
+    non vide, d'une longueur lisible dans les résultats (50 à 160 caractères : au-delà Google coupe), une seule fois, et la même langue que la page (français).
+    """
+    print("\n[SEO] la page a une meta description")
+    import re
+    html = open("docs/index.html", encoding="utf-8").read()
+    trouvees = re.findall(r'<meta\s+name="description"\s+content="([^"]*)"\s*>', html)
+    check(len(trouvees) == 1, "une seule balise meta description (%d)" % len(trouvees))
+    texte = trouvees[0] if trouvees else ""
+    check(50 <= len(texte) <= 160, "longueur lisible dans les résultats de recherche : %d caractères (50 à 160)" % len(texte))
+    check("GTA" in texte and "<" not in texte and "{" not in texte, "elle parle du site et ne contient ni balise ni gabarit non rempli")
+
+
 def test_manifeste_identite_et_metadonnees():
     """L'identifiant du manifeste est celui que l'app installée a déjà (03/12/2026, audit UI/UX d'Antoni).
 
@@ -12364,6 +12380,7 @@ for fn in (test_parse_date_key, test_sort_and_cap, test_normalize_stored_dates,
            test_le_resume_est_nettoye_et_vide_sil_ne_dit_rien,
            test_lassistance_rockstar_est_une_source,
            test_agenda_est_valide,
+           test_meta_description,
            test_manifeste_identite_et_metadonnees,
            test_tailles_de_texte_en_rem,
            test_ecran_de_chargement_et_manifeste,
