@@ -13543,3 +13543,10 @@ le code était juste, c'est le test qui vieillissait. Il était vert le 03/12 (C
 
 Correction : le fil de ce seul contrôle est daté d'AUJOURD'HUI (`fil(1000, depuis=datetime.now(...))`), les autres gardent la date fixe (ils passent `maintenant` explicitement). Vu échouer avant (rouge à la date du jour), vert après ; indépendant de la date par construction. **Non vérifié** : le test à une autre date, je ne sais pas figer l'horloge ici.
 
+### Meta description pour les moteurs de recherche — 11/12/2026
+
+Lighthouse local (mobile, 12.8.2, 10/12/2026) : SEO 90, seul échec « le document n'a pas de meta description » (la page n'avait que `og:description`). Ajout, dans le `<head>` sous `theme-color` : `<meta name="description">`, MÊME texte que l'aperçu de lien (« Actualités, compte à rebours et alertes sur GTA VI, en direct, à l'heure de Paris. », 83 caractères), déjà validé : je n'ai
+pas inventé de texte. Invisible sur la page. Mesuré : 338 boîtes comparées avant/après à 390 et 320 px, 339 à 412 px, aucune différence. Contrôle ajouté : `test_meta_description` (3 vérifications : une seule balise, 50 à 160 caractères, parle du site sans balise ni gabarit) ; vu échouer sur l'ancien code (3 échecs). Cache v165. Pas de suite navigateur locale (rien de visuel, la CI la lance).
+
+**Limite** : je n'ai pas mesuré le gain réel (le score SEO passerait de 90 à 100 d'après Lighthouse, à confirmer sur PageSpeed après déploiement). Un conteneur neuf a demandé de réinstaller les paquets du projet (`requirements*.txt`, versions fixées), avec l'accord d'Antoni.
+
