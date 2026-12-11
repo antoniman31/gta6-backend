@@ -13550,3 +13550,19 @@ pas inventé de texte. Invisible sur la page. Mesuré : 338 boîtes comparées a
 
 **Limite** : je n'ai pas mesuré le gain réel (le score SEO passerait de 90 à 100 d'après Lighthouse, à confirmer sur PageSpeed après déploiement). Un conteneur neuf a demandé de réinstaller les paquets du projet (`requirements*.txt`, versions fixées), avec l'accord d'Antoni.
 
+### Noms accessibles : l'étiquette contient le texte affiché — 11/12/2026
+
+Lighthouse local (10/12/2026), échec « label-content-name-mismatch » (WCAG 2.5.3 « Étiquette dans le nom ») sur trois boutons : `#statsBtn` (texte « Stats », `aria-label` « Statistiques du fil »), `#navReglages` (« Réglages » / « Paramètres »), `#countdown` (chiffres et unités affichés, `aria-label` sans les chiffres). Avec la commande vocale d'Android,
+dire « Stats » ou « Réglages » n'atteignait pas ces boutons. Changements : « Stats : statistiques du fil » et « Réglages : paramètres » (le texte affiché en premier, la précision gardée ; les `title` ne bougent pas, un test s'en sert) ; le compteur : `ecritCompteur` construit le nom depuis les tuiles du DOM (« 22 jours 01 heures 18 min 18 sec — depuis la sortie · J+22 : +22 j — ouvrir le détail »),
+donc il suit le jeu de tuiles (5, 6, « 1 an ») ; l'en-tête et la fenêtre portent le MÊME nom (un contrôle « jumeaux » l'exige, et il passe).
+
+**Risque évoqué avant de coder, levé** : le nom du compteur change chaque seconde ; un lecteur d'écran pourrait le relire en boucle. Constat dans le code : il était déjà réécrit en place à chaque seconde sur le bouton lui-même, sans zone `aria-live` : un lecteur le lit au focus, pas à chaque changement. Rien n'est ajouté de ce côté.
+Mesuré : 338 boîtes comparées avant/après à 390 et 320 px, 339 à 412 px, aucune différence à l'écran.
+
+Contrôle ajouté : `test_le_nom_contient_le_texte_affiche` (12 vérifications : fil, Stats et les quatre rubriques de Réglages, à 390 et 320 px ; tout bouton, lien ou résumé dont le texte affiché a deux lettres ou chiffres a un nom accessible qui le contient). Vu échouer sur l'ancien code : il relève exactement les trois boutons de Lighthouse. **Deux erreurs de ma part en l'écrivant** : (1) je
+recollais les enfants avec une espace, « GTA6 » et « _WATCH » (deux éléments collés à l'écran) devenaient « gta6 _watch » : faux positif sur la barre du haut ; (2) puis `innerText` séparait encore ces deux éléments ; la comparaison se fait donc sans aucune espace. Cache v166.
+
+**Non vérifié** : le comportement réel avec TalkBack et la commande vocale d'Android (non testables ici) ; à essayer sur le S26 : dire « Stats », « Réglages ».
+
+**Rattrapé par la suite complète** : ma première version du nom du compteur retirait le texte compact de la ligne réduite (« +22 j ») ; cinq contrôles « chiffres de 26 px, bouton nommé pour les lecteurs d'écran » (3009 verts sur 3014) l'ont refusé. Remis, après le texte affiché ; la suite complète est rejouée.
+

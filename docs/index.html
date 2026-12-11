@@ -3950,8 +3950,8 @@
      d'erreur de l'ancien entête sont passées sur Statistiques et Réglages. -->
 <nav class="barre-bas" aria-label="Navigation">
   <button type="button" id="navFil" class="active" aria-pressed="true" onclick="retourFil()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-article"/></svg><span>Fil</span></button>
-  <button type="button" id="statsBtn" aria-pressed="false" onclick="setTab('stats')" title="Statistiques" aria-label="Statistiques du fil"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-bar_chart"/></svg><span>Stats</span><span id="badgeLogs" class="logs-error-badge"></span></button>
-  <button type="button" id="navReglages" aria-pressed="false" onclick="openSettings()" title="Paramètres" aria-label="Paramètres"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-settings"/></svg><span>Réglages</span><span id="settingsErrorBadge" class="settings-error-badge" style="display:none;"></span></button>
+  <button type="button" id="statsBtn" aria-pressed="false" onclick="setTab('stats')" title="Statistiques" aria-label="Stats : statistiques du fil"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-bar_chart"/></svg><span>Stats</span><span id="badgeLogs" class="logs-error-badge"></span></button>
+  <button type="button" id="navReglages" aria-pressed="false" onclick="openSettings()" title="Paramètres" aria-label="Réglages : paramètres"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-settings"/></svg><span>Réglages</span><span id="settingsErrorBadge" class="settings-error-badge" style="display:none;"></span></button>
 </nav>
 
 <script>
@@ -10677,7 +10677,12 @@ function ecritCompteur(t, classe, sous, compact, palier){
       if(u === "a"){ const lib = tuile.lastElementChild, mot = t.a === 1 ? "an" : "ans"; if(lib.textContent !== mot) lib.textContent = mot; }
     }
     if(g.className !== classe) g.className = classe;
-    const n = g.tagName === "BUTTON" ? nom + " — ouvrir le détail" : nom;
+    // Le nom COMMENCE par le texte affiché, tel quel (« 22 jours 00 heures 39 min 32 sec ») : un lecteur d'écran et la commande vocale d'Android attendent que le nom
+    // contienne ce qu'on voit (WCAG 2.5.3, audit Lighthouse du 10/12/2026 : « label-content-name-mismatch »). Il est relu des tuiles du DOM, donc il suit le jeu de tuiles
+    // (5, 6, « 1 an »). Le même nom pour l'en-tête et pour la fenêtre : un contrôle exige leur identité.
+    const visible = [...g.querySelectorAll(".cd-t")].map(x => x.firstElementChild.textContent + " " + x.lastElementChild.textContent).join(" ");
+    const nomTuiles = visible + " — " + nom;   // nom = « sous : texte compact » (la ligne réduite) : gardé, un contrôle exige qu'il y figure
+    const n = g.tagName === "BUTTON" ? nomTuiles + " — ouvrir le détail" : nomTuiles;
     if(g.getAttribute("aria-label") !== n) g.setAttribute("aria-label", n);
   }
   for(const s of document.querySelectorAll(".compteur-sous"))

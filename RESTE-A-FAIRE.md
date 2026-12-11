@@ -157,6 +157,10 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 - **À vérifier sur le S26** : l'app installée n'est pas réinstallée ni dédoublée après la mise à jour du manifeste (même identifiant).
 - **À vérifier sur le S26** : Réglages › Apparence et Filtres : un appui sur toute la ligne d'une case (pas seulement la case) la bascule ; les lignes de cases font 48 px de haut.
 
+## 5 decies. Noms accessibles (11/12/2026) : à essayer sur le S26
+
+- Commande vocale d'Android (« Hey Google, touche Stats », « touche Réglages ») ou TalkBack : « Stats » et « Réglages » atteignent leurs boutons ; le compteur est annoncé avec ses chiffres (« 22 jours 01 heures… ») puis « ouvrir le détail ». Rien de visible à l'écran n'a changé (338 boîtes comparées).
+
 ## 6. Mémos
 
 - Quatre suites vertes avant chaque commit (commandes dans `README.md`).
