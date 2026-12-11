@@ -8049,6 +8049,41 @@ def test_zones_sures_en_paysage(nav, url):
         ctx.close()
 
 
+def test_le_nom_contient_le_texte_affiche(nav, url):
+    """Le nom accessible d'un bouton ou d'un lien contient son texte affiché (11/12/2026, audit Lighthouse : « label-content-name-mismatch » ; WCAG 2.5.3 « Étiquette dans le nom »).
+
+    Trois boutons avaient un `aria-label` sans le texte qu'on voit : « Statistiques du fil » pour « Stats », « Paramètres » pour « Réglages », et pour le compteur une phrase sans les chiffres affichés. Avec la
+    commande vocale d'Android, dire « Stats » ou « Réglages » ne les atteignait pas. Le contrôle lit la page, élément par élément : pour chaque bouton, lien ou résumé dont le texte affiché a au moins deux lettres
+    ou chiffres, le nom accessible (aria-label s'il existe, sinon le texte) contient ce texte, espaces et casse mis à part (l'écran colle parfois deux éléments en ligne que le DOM sépare). Sur le fil, Stats et chaque rubrique de Réglages, à 390 et 320 px.
+    """
+    print("\n[étiquette dans le nom] le nom contient le texte affiché")
+    INIT = "try{localStorage.setItem('gta6watch:settings-v1', JSON.stringify({splashActif:false}));}catch(e){}"
+    MESURE = """() => { const norm = t => (t || '').replace(/\\s+/g, '').toLowerCase();   // sans aucune espace : « GTA6 » et « _WATCH » sont deux éléments collés à l'écran, la comparaison ne dépend pas d'où le navigateur coupe
+        const sel = 'button, a[href], summary, [role=button]'; const mauvais = [];
+        for(const e of document.querySelectorAll(sel)){ const r = e.getBoundingClientRect(); if(!r.width || !r.height || e.closest('.maq-cadre, [hidden], [aria-hidden=true]')) continue;
+            const visible = norm(e.innerText);   // innerText : le texte tel qu'affiché (éléments en ligne collés, blocs séparés, icônes SVG ignorées)
+            if(!/[\\p{L}\\p{N}].*[\\p{L}\\p{N}]/u.test(visible)) continue;
+            const aria = norm(e.getAttribute('aria-label')); if(!aria) continue;   // sans aria-label, le nom EST le texte
+            if(!aria.includes(visible)) mauvais.push((e.id || e.className.toString().split(' ')[0] || e.tagName) + ' : « ' + visible.slice(0, 30) + ' » absent de « ' + aria.slice(0, 50) + ' »'); }
+        return mauvais; }"""
+    for largeur, hauteur in ((390, 844), (320, 640)):
+        ctx = nav.new_context(viewport={"width": largeur, "height": hauteur}, timezone_id="Europe/Paris", reduced_motion="reduce", has_touch=True, is_mobile=True)
+        ctx.add_init_script(INIT)
+        page = ctx.new_page()
+        page.goto(url, wait_until="load"); page.wait_for_selector("#countdown .cd-t", state="attached"); page.wait_for_timeout(500)
+        for nom, rubrique in (("fil", None), ("Stats", "stats"), ("Réglages aff", "aff"), ("Réglages flt", "flt"), ("Réglages src", "src"), ("Réglages adv", "adv")):
+            if rubrique is None:
+                page.evaluate("() => closeSettings()")
+            elif rubrique == "stats":
+                page.evaluate("() => closeSettings()"); page.evaluate("() => setTab('stats')")
+            else:
+                page.evaluate("() => openSettings()"); page.evaluate("r => ongletParam(r)", rubrique)
+            page.wait_for_timeout(350)
+            mauvais = page.evaluate(MESURE)
+            check(not mauvais, "[%d px] %s : tous les noms contiennent leur texte affiché (%s)" % (largeur, nom, mauvais[:3] or "aucun écart"))
+        ctx.close()
+
+
 def test_cycle_de_couleurs(nav, url):
     """Cycle de couleurs (10/11/2026) : d'office le jour J, activable et coupable dans les Réglages.
 
@@ -11571,6 +11606,7 @@ CONTROLES = [
     test_le_texte_suit_la_taille_de_base,
     test_texte_agrandi_sans_perte,
     test_zones_sures_en_paysage,
+    test_le_nom_contient_le_texte_affiche,
     test_cycle_de_couleurs,
     test_cycle_synchronise,
     test_contraste_du_cycle,
