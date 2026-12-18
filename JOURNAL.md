@@ -13583,3 +13583,14 @@ quand il voit une erreur ; le scénario « jusqu'au bout » passait donc à tort
 
 **À part, mesuré ce jour et non traité** : depuis le passage de 11 h le 18/12, le robot décode 500 à 650 liens Google par passage (0 à 170 le 03/12) et retire ~590 entrées « périmées » du cache à chaque passage ; la collecte dure ~430 s au lieu de ~177 s. Aucun commit humain depuis le 11/12 : ce n'est pas un changement de code ; la cause n'est pas trouvée (non vérifiable d'ici). Mes 2 fils de décodage (au lieu de 4) allongent cette durée.
 
+### Robot : le journal dit ce que l'élagage retire des liens décodés — 18/12/2026
+
+Mesuré le 18/12/2026 sur 13 passages (journaux du robot) : depuis le passage de 11 h, 500 à 650 liens Google décodés par passage (0 à 170 le 03/12) et, à chaque passage, presque autant d'entrées de cache « périmé(s) retiré(s) » (624/618, 595/587, 526/524…) ; collecte de ~430 s au lieu de ~177 s. Aucun commit humain depuis le 11/12. Mesures en lecture seule, **qui n'expliquent pas** la boucle :
+les liens des flux Google News sont STABLES d'une lecture à l'autre (100/100 identiques à 60 s d'écart, 3 flux) ; 87 à 98 % des entrées d'un flux sont déjà dans le cache, les absentes sont des articles de 0 à 2 jours ; dans l'état publié, 0 entrée du cache est à retirer ; la vraie collecte rejouée sur « guides EN » donne 92 articles pertinents, 5 décodés, 5 absents du fil publié (récents), sans écart.
+Le rejeu d'un seul flux ne reproduit pas les ~600 décodages ; rejouer un passage complet coûterait ~600 requêtes à Google, non fait.
+
+Changement (diagnostic seulement, aucun changement de comportement) : `bilan_decodages` sépare, parmi les liens décodés CE passage (absents du cache de départ, pris après la reprise des `source_link`), ceux que l'élagage retire parce que leur article n'est pas dans le fil ; `lignes_bilan_decodages` en fait une ligne de journal :
+« Décodages de ce passage : N lien(s) résolu(s), dont M écarté(s) à l'élagage — domaines : … » puis jusqu'à 3 exemples. **À lire après 2 ou 3 passages** pour trancher : si M ≈ N, la boucle est confirmée (des liens décodés puis retirés aussitôt, donc re-décodés) et le domaine dit quels articles.
+
+Contrôle ajouté : `test_le_bilan_des_decodages_dit_ce_que_l_elagage_retire` (6 vérifications : fonction pure sur des caches fabriqués, domaines et exemples des seuls retirés, aucune ligne quand rien n'est décodé, et `main()` prend l'instantané AVANT l'élagage et imprime le bilan). Vu échouer sur l'ancien code (fonctions absentes). **Non vérifié** : un vrai passage (la ligne apparaîtra au premier passage après la fusion).
+

@@ -209,6 +209,34 @@ def causes_decodage():
         return dict(sorted(_DECODE_CAUSES.items()))
 
 
+def bilan_decodages(cles_depart, cache_avant_elagage, cache_final):
+    """Combien de liens ce passage a décodés, et combien l'élagage a retirés aussitôt (18/12/2026).
+
+    Mesuré le 18/12/2026 sur 13 passages : depuis le passage de 11 h, 500 à 650 liens Google décodés par passage (0 à 170 le 03/12) et, à chaque passage, presque autant d'entrées de cache retirées
+    en fin de passage (« périmé(s) retiré(s) »). Un lien décodé puis aussitôt retiré est re-décodé au passage suivant : c'est la boucle qu'on soupçonne, et rien ne la montrait. Ce bilan sépare, parmi
+    les liens décodés CE passage (absents du cache de départ), ceux que l'élagage retire parce que leur article n'est pas dans le fil. `cles_depart` : les clés du cache en début de passage ;
+    `cache_avant_elagage` : le dict juste avant l'élagage ; `cache_final` : le dict gardé.
+    """
+    from collections import Counter
+    from urllib.parse import urlsplit
+    decodes = [k for k in cache_avant_elagage if k not in cles_depart]
+    ecartes = [k for k in decodes if k not in cache_final]
+    domaines = Counter(urlsplit(cache_avant_elagage[k]).netloc for k in ecartes)
+    return {"decodes": len(decodes), "ecartes": len(ecartes), "domaines": domaines.most_common(5),
+            "exemples": [cache_avant_elagage[k] for k in ecartes[:3]]}
+
+
+def lignes_bilan_decodages(bilan):
+    """Les lignes de journal du bilan ci-dessus ; aucune quand ce passage n'a rien décodé."""
+    if not bilan["decodes"]:
+        return []
+    ligne = (f"Décodages de ce passage : {bilan['decodes']} lien(s) résolu(s), dont {bilan['ecartes']} "
+             f"écarté(s) à l'élagage (leur article n'est pas dans le fil)")
+    if bilan["ecartes"]:
+        ligne += " — domaines : " + ", ".join(f"{d or '?'} {n}" for d, n in bilan["domaines"])
+    return [ligne] + [f"   exemple écarté : {e[:110]}" for e in bilan["exemples"]]
+
+
 def cause_echec_decodage(resultat, statuts):
     """Classe un échec de décodage dans une catégorie stable.
 
@@ -4332,6 +4360,7 @@ def main():
     for item in existing_items:
         if item.get("source_link"):
             decoded_cache.setdefault(item["source_link"], item["link"])
+    cles_depart = set(decoded_cache)   # pour bilan_decodages : ce que ce passage a décodé en plus
     if decoded_cache:
         repris = len(decoded_cache) - depuis_fichier
         detail = f" (+{repris} repris sur les articles)" if repris else ""
@@ -4724,6 +4753,7 @@ def main():
         if item.get("source_link"):
             decoded_cache.setdefault(item["source_link"], item["link"])
     avant_elagage = len(decoded_cache)
+    cache_avant_elagage = dict(decoded_cache)
     decoded_cache = feed_store.elague_cache_decodage(decoded_cache, all_items)
     elagues_recents = feed_store.elague_memoire_elagues(elagues_recents)
     feed_store.ecrire_elagues_recents(elagues_recents)
@@ -4731,6 +4761,8 @@ def main():
     perimes = avant_elagage - len(decoded_cache)
     print(f"Cache de décodage écrit : {len(decoded_cache)} lien(s)"
           + (f", {perimes} périmé(s) retiré(s)" if perimes else ""))
+    for ligne in lignes_bilan_decodages(bilan_decodages(cles_depart, cache_avant_elagage, decoded_cache)):
+        print(ligne)
 
     # Le champ ne sert plus qu'à l'app, et seulement sur les articles
     # récents : le reste est du poids mort sur le réseau.
