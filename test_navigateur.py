@@ -8084,6 +8084,87 @@ def test_le_nom_contient_le_texte_affiche(nav, url):
         ctx.close()
 
 
+def test_l_heure_de_paris_partout(nav, url):
+    """Heure de Paris partout (18/12/2026, règle commune « toute date ou heure affichée, écrite ou calculée l'est en heure de Paris »).
+
+    Avant ce lot, onze affichages (`toLocale…String` sans fuseau) et six calculs (`getHours`, `getDate`…) suivaient le fuseau de l'APPAREIL. Sur un téléphone réglé en France rien
+    ne se voyait ; ailleurs (voyage, PC réglé autrement) l'heure d'une carte, « Aujourd'hui / Hier », les jours restants et l'échéance « dans un mois » étaient faux. Le contrôle
+    évalue les MÊMES instants dans quatre fuseaux d'appareil (Paris, New York, Tokyo, Kiritimati à +14 h) et exige la même réponse, qu'il compare à un oracle Python (`zoneinfo`) :
+    autour des deux changements d'heure de 2027, à minuit de Paris (22 h 59 et 23 h 10 UTC un soir d'hiver), et pour le jour de la sortie. Les anciens formats (`toLocaleString`
+    avec le fuseau de Paris) servent d'étalon pour le texte : le rendu ne doit pas bouger d'un caractère quand l'appareil est à Paris.
+    """
+    from datetime import datetime, timedelta, timezone
+    from zoneinfo import ZoneInfo
+    paris = ZoneInfo("Europe/Paris")
+    print("\n[heure de Paris] mêmes réponses quel que soit le fuseau de l'appareil")
+    INIT = "try{localStorage.setItem('gta6watch:settings-v1', JSON.stringify({splashActif:false}));}catch(e){}"
+    instants = ["2026-12-18T20:15:00Z", "2026-12-18T22:59:00Z", "2026-12-18T23:10:00Z", "2027-03-28T00:30:00Z", "2027-03-28T01:30:00Z", "2027-07-14T10:05:09Z", "2027-10-31T00:30:00Z", "2027-10-31T01:30:00Z", "2026-11-18T22:59:59Z", "2026-11-18T23:00:00Z"]
+    mois_ajoutes = ["2027-01-31T10:00:00Z", "2027-02-27T11:00:00Z", "2027-09-30T10:00:00Z", "2027-10-15T10:00:00Z", "2026-12-18T20:15:00Z"]
+    dodos = [("2026-11-17T12:00:00Z", "2026-11-18T23:00:00Z"), ("2026-11-18T22:59:00Z", "2026-11-18T23:00:00Z"), ("2026-10-24T12:00:00Z", "2026-11-18T23:00:00Z"), ("2027-03-27T12:00:00Z", "2027-03-29T22:30:00Z"), ("2027-10-30T12:00:00Z", "2027-11-02T00:00:00Z")]
+    MESURE = """([instants, mois, dodos]) => { const out = {};
+        out.heureCourte = instants.map(i => heureCourte(new Date(i)));
+        out.heureSeconde = instants.map(i => heureSecondeParis(new Date(i)));
+        out.annee = instants.map(i => anneeParis(new Date(i)));
+        out.complet = instants.map(i => dateHeureParis(new Date(i)));
+        out.completRef = instants.map(i => new Date(i).toLocaleString('fr-FR', {timeZone: 'Europe/Paris'}));
+        out.jourMois = instants.map(i => jourMoisLongParis(new Date(i)));
+        out.jourMoisRef = instants.map(i => new Date(i).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', timeZone: 'Europe/Paris'}));
+        out.courte = instants.map(i => dateCourteParis(new Date(i)));
+        out.courteRef = instants.map(i => new Date(i).toLocaleString('fr-FR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris'}));
+        out.bucket = instants.map(i => dayBucket(i));
+        out.mois = mois.map(i => ajouteUnMois(new Date(i)).toISOString());
+        out.dodos = dodos.map(([a, b]) => dodosAvant(new Date(a), new Date(b)));
+        out.invalide = [heureCourteSure(), dateHeureParis(new Date("texte illisible")), dayBucket("texte illisible"), dayBucket('')];
+        return out;
+        function heureCourteSure(){ try{ return heureSecondeParis(new Date('x')); }catch(e){ return 'ERREUR ' + e.message; } } }"""
+    def attendu_python(horloge):
+        """L'oracle : zoneinfo fait les calculs que le navigateur doit retrouver."""
+        h = lambda i: datetime.fromisoformat(i.replace("Z", "+00:00")).astimezone(paris)
+        exp = {"heureCourte": ["%02dh%02d" % (h(i).hour, h(i).minute) for i in instants],
+               "heureSeconde": [h(i).strftime("%H:%M:%S") for i in instants],
+               "annee": [h(i).year for i in instants]}
+        jour = lambda d: d.date()
+        maintenant = h(horloge)
+        def bucket(i):
+            diff = (jour(maintenant) - jour(h(i))).days
+            return "Aujourd'hui" if diff == 0 else "Hier" if diff == 1 else "Cette semaine" if 1 < diff <= 7 else "Plus ancien"
+        exp["bucket"] = [bucket(i) for i in instants]
+        def plus_un_mois(i):
+            d = h(i); m = d.month % 12 + 1; a = d.year + (1 if d.month == 12 else 0)
+            import calendar
+            j = min(d.day, calendar.monthrange(a, m)[1])
+            return datetime(a, m, j, d.hour, d.minute, d.second, tzinfo=paris).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        exp["mois"] = [plus_un_mois(i) for i in mois_ajoutes]
+        def dodo(a, b):
+            da, db = h(a), h(b) - timedelta(milliseconds=1)
+            return 0 if h(b) <= da else max(0, (jour(db) - jour(da)).days)
+        exp["dodos"] = [dodo(a, b) for a, b in dodos]
+        return exp
+    horloge = "2026-12-18T23:30:00Z"   # 00 h 30 le 19 à Paris : le soir où un appareil à New York est encore le 18 à 18 h 30
+    attendu = attendu_python(horloge)
+    reponses = {}
+    for fuseau in ("Europe/Paris", "America/New_York", "Asia/Tokyo", "Pacific/Kiritimati"):
+        ctx = nav.new_context(viewport={"width": 390, "height": 844}, timezone_id=fuseau, reduced_motion="reduce")
+        ctx.add_init_script(INIT)
+        page = ctx.new_page()
+        page.clock.install(time=datetime.fromisoformat(horloge.replace("Z", "+00:00")))
+        page.goto(url, wait_until="load"); page.wait_for_selector("#countdown .cd-t", state="attached")
+        rep = page.evaluate(MESURE, [instants, mois_ajoutes, dodos])
+        reponses[fuseau] = rep
+        ctx.close()
+        check(rep["heureCourte"] == attendu["heureCourte"], "[appareil %s] heureCourte = Paris (%s)" % (fuseau, rep["heureCourte"][:3]))
+        check(rep["heureSeconde"] == attendu["heureSeconde"], "[appareil %s] heures:minutes:secondes = Paris" % fuseau)
+        check(rep["annee"] == attendu["annee"], "[appareil %s] l'année est celle de Paris" % fuseau)
+        check(rep["bucket"] == attendu["bucket"], "[appareil %s] « Aujourd'hui / Hier » suit le jour de Paris (%s)" % (fuseau, rep["bucket"][:3]))
+        check(rep["mois"] == attendu["mois"], "[appareil %s] « dans un mois » = mois civil de Paris, heure murale gardée à travers les changements d'heure" % fuseau)
+        check(rep["dodos"] == attendu["dodos"], "[appareil %s] les jours restants comptent les minuits de Paris (%s)" % (fuseau, rep["dodos"]))
+        check(rep["complet"] == rep["completRef"], "[appareil %s] date + heure : même texte que l'ancien format à Paris" % fuseau)
+        check(rep["jourMois"] == rep["jourMoisRef"], "[appareil %s] jour + mois en toutes lettres : même texte qu'avant" % fuseau)
+        check(rep["courte"] == rep["courteRef"], "[appareil %s] date courte des cartes : même texte qu'avant" % fuseau)
+        check(rep["invalide"][0] == "" and rep["invalide"][1] == "" and rep["invalide"][2] == "Plus ancien" and rep["invalide"][3] == "Date inconnue", "[appareil %s] une date illisible ne casse rien (%s)" % (fuseau, rep["invalide"]))
+    check(all(reponses[f] == reponses["Europe/Paris"] for f in reponses), "les quatre fuseaux d'appareil donnent des réponses identiques, une à une")
+
+
 def test_cycle_de_couleurs(nav, url):
     """Cycle de couleurs (10/11/2026) : d'office le jour J, activable et coupable dans les Réglages.
 
@@ -11607,6 +11688,7 @@ CONTROLES = [
     test_texte_agrandi_sans_perte,
     test_zones_sures_en_paysage,
     test_le_nom_contient_le_texte_affiche,
+    test_l_heure_de_paris_partout,
     test_cycle_de_couleurs,
     test_cycle_synchronise,
     test_contraste_du_cycle,

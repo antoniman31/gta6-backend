@@ -13594,3 +13594,13 @@ Changement (diagnostic seulement, aucun changement de comportement) : `bilan_dec
 
 Contrôle ajouté : `test_le_bilan_des_decodages_dit_ce_que_l_elagage_retire` (6 vérifications : fonction pure sur des caches fabriqués, domaines et exemples des seuls retirés, aucune ligne quand rien n'est décodé, et `main()` prend l'instantané AVANT l'élagage et imprime le bilan). Vu échouer sur l'ancien code (fonctions absentes). **Non vérifié** : un vrai passage (la ligne apparaîtra au premier passage après la fusion).
 
+### Heure de Paris partout dans l'app — 18/12/2026
+
+Demandé par Antoni (« Mettre l'heure de Paris partout », puis « Go pour tt jusqu'à fusion »). La règle commune veut que toute date ou heure affichée, écrite ou calculée le soit en `Europe/Paris`. Écart relevé à l'audit du 03/12 : onze affichages (`toLocale…String` sans fuseau) et six calculs (`getHours`, `getDate`, `getFullYear`…) suivaient le fuseau de l'APPAREIL.
+
+Changement (`docs/index.html`, `sw.js` v167) : un jeu de formateurs `Intl.DateTimeFormat` en `Europe/Paris`, créés une seule fois (`formateurParis`, `heureSecondeParis`, `heureMinuteParis`, `dateHeureParis`, `jourMoisLongParis`, `dateCourteParis`, `composantesParis`, `anneeParis`, `instantParis`), qui remplacent tous les sites : heures du journal et de sa copie, « dernière vérif », « généré le », date d'export, heures des cartes et du chrono, GitHub Actions. Les calculs passent en jours civils de Paris comptés en UTC (`dayBucket`, `dodosAvant`) ou en heure murale de Paris reconstruite sur deux passes (`ajouteUnMois`) : aucun ne dépend plus d'une division par 24 h ni du fuseau de l'appareil. Une date illisible rend « » (Intl lève une erreur là où `toLocale…String` rendait « Invalid Date ») ; `dayBucket` garde « Plus ancien » / « Date inconnue ».
+
+Contrôle ajouté : `test_l_heure_de_paris_partout` (41 vérifications, navigateur) : mêmes instants dans quatre fuseaux d'appareil (Paris, New York, Tokyo, Kiritimati +14 h), comparés à un oracle Python `zoneinfo` autour des deux changements d'heure de 2027, à minuit de Paris et pour le jour de la sortie, et au texte de l'ancien format à Paris (le rendu ne bouge pas d'un caractère). Rejoué contre le code d'avant (`git archive origin/main`, horloge au 18/12/2026 à 23 h 30 UTC) : `heureCourte` rendait 15 h 15 sous New York et 05 h 15 sous Tokyo au lieu de 21 h 15, « Hier » devenait « Aujourd'hui », et « dans un mois » se décalait d'une heure ; le contrôle complet échoue d'ailleurs d'entrée sur les nouvelles fonctions absentes.
+
+Non vérifié sur l'appareil réel : l'écran du S26 n'a pas changé (le texte est identique quand l'appareil est à Paris, c'est ce que le test compare), mais je n'ai pas regardé l'appli installée avec un autre fuseau.
+
