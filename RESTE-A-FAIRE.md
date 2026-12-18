@@ -137,10 +137,10 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 - Mesuré le 02/12 sur trois passages : 100 % des échecs sont des 429. Remède codé le 03/12 : 2 décodages en parallèle au lieu de 4, et une seconde tentative après 5 s pour les seuls 429.
 - **À mesurer après quelques passages** : `decode_causes` dans `docs/feed.json` (33, 36 et 37 échecs avant le remède). Si les 429 restent aussi nombreux, la limite ne dépend pas du parallélisme : l'autre charge sur Google est la récupération des miniatures (« og:image ») des liens `news.google.com`.
 
-## 5 octies. Heure de Paris : écart connu dans l'app (03/12/2026, choix d'Antoni : on laisse)
+## 5 octies. Heure de Paris : fait (18/12/2026)
 
-- Plusieurs heures affichées par `docs/index.html` suivent le fuseau de l'appareil au lieu d'`Europe/Paris` : heures du journal, « dernière vérif (backend) », « généré le », date d'export, heures courtes des cartes et groupement par jour (Aujourd'hui / Hier). Sur un téléphone réglé en France le résultat est identique ; il divergerait si le fuseau de l'appareil changeait. Les statistiques utilisent déjà `heureParis` et `jourParis`. Non vérifié : l'existence d'un test de changement d'heure sur ces chemins.
-- Décision d'Antoni le 03/12/2026 : ne rien changer tant que le téléphone reste en France. À rouvrir si le fuseau change.
+- Toutes les heures et dates de `docs/index.html` sont en `Europe/Paris`, quel que soit le fuseau de l'appareil (voir `JOURNAL.md`, « Heure de Paris partout dans l'app »). Contrôle : `test_l_heure_de_paris_partout`, quatre fuseaux d'appareil et les deux changements d'heure de 2027.
+- Reste à regarder sur l'appareil : changer le fuseau du téléphone (par exemple New York) et vérifier que l'heure des cartes, « Aujourd'hui / Hier » et le journal ne bougent pas.
 
 ## 5 nonies. Audit UI/UX (03/12/2026) : lots acceptés par Antoni
 

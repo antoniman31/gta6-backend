@@ -4231,7 +4231,7 @@ function addLog(type, message){
 function renderLogs(){
   const el = document.getElementById("logsList");
   el.innerHTML = logs.map(l => {
-    const t = l.time.toLocaleTimeString('fr-FR');
+    const t = heureSecondeParis(l.time);
     return `<div class="log-entry ${l.type}"><span class="log-time">${t}</span><span class="log-msg">${l.message}</span></div>`;
   }).join("");
 }
@@ -4270,7 +4270,7 @@ function applyDensity(){
 }
 
 function copyLogs(){
-  const text = logs.map(l => "[" + l.time.toLocaleTimeString('fr-FR') + "] " + l.type.toUpperCase() + " — " + l.message.replace(/<[^>]*>/g, "")).join("\n");
+  const text = logs.map(l => "[" + heureSecondeParis(l.time) + "] " + l.type.toUpperCase() + " — " + l.message.replace(/<[^>]*>/g, "")).join("\n");
   navigator.clipboard.writeText(text).catch(() => prompt("Copie les logs :", text));
 }
 
@@ -5614,7 +5614,7 @@ async function importerSauvegarde(champ){
   // silence.
   const d = lu.data;
   const sourcesApres = Array.isArray(d.settings.feeds) ? d.settings.feeds.length : 0;
-  const quand = d.exporte_le ? new Date(d.exporte_le).toLocaleString("fr-FR") : "date inconnue";
+  const quand = (d.exporte_le && dateHeureParis(new Date(d.exporte_le))) || "date inconnue";
   const ok = await demandeConfirmation(
     "Remplacer les réglages et les lectures de cet appareil ?",
     `Sauvegarde du ${quand}.\n\n`
@@ -6538,7 +6538,7 @@ async function applyBackendData(data, sourceUrl){
   if(currentTab === "stats") renderStats();
 
   const finishedAt = new Date();
-  document.getElementById("lastCheck").textContent = "dernière vérif (backend) : " + finishedAt.toLocaleTimeString('fr-FR');
+  document.getElementById("lastCheck").textContent = "dernière vérif (backend) : " + heureSecondeParis(finishedAt);
   const proxyEl = document.getElementById("proxyLine");
 
   const generatedDate = data.generated_at ? new Date(data.generated_at) : null;
@@ -6563,7 +6563,7 @@ async function applyBackendData(data, sourceUrl){
   const STALE_THRESHOLD_MS = 4 * 60 * 60 * 1000;
 
   if(generatedDate){
-    proxyEl.textContent = "généré le " + generatedDate.toLocaleString('fr-FR');
+    proxyEl.textContent = "généré le " + dateHeureParis(generatedDate);
     const banner = document.getElementById("staleBanner");
     if(ageMs > STALE_THRESHOLD_MS){
       const ageHours = Math.floor(ageMs / (60 * 60 * 1000));
@@ -7073,7 +7073,7 @@ async function verifieMaintenant(force){
   firstLoad = false;
 
   const finishedAt = new Date();
-  document.getElementById("lastCheck").textContent = "dernière vérif : " + finishedAt.toLocaleTimeString('fr-FR');
+  document.getElementById("lastCheck").textContent = "dernière vérif : " + heureSecondeParis(finishedAt);
   // Mode direct : aucun robot n'a tourné, laisser l'état du dernier passage
   // backend reviendrait à annoncer un état qui n'a plus cours.
   const ligneRun = document.getElementById("runLine");
@@ -8007,10 +8007,11 @@ function showSkeletons(count){
 function dayBucket(dateStr){
   if(!dateStr) return "Date inconnue";
   const d = new Date(dateStr);
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const startOfItem = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const diffDays = Math.round((startOfToday - startOfItem) / 86400000);
+  // Une date illisible était « Plus ancien » (NaN passait tous les tests) : Intl lèverait une erreur dessus, on garde le résultat.
+  if(isNaN(d)) return "Plus ancien";
+  // Jours CIVILS de Paris, comptés en UTC : le changement d'heure ne décale rien (une division par 24 h le ferait), et le fuseau de l'appareil n'y est pour rien.
+  const indexJour = x => Date.parse(jourParis(x) + "T00:00:00Z") / 86400000;
+  const diffDays = indexJour(new Date()) - indexJour(d);
 
   if(diffDays === 0) return "Aujourd'hui";
   if(diffDays === 1) return "Hier";
@@ -8069,13 +8070,13 @@ function renderChronologie(items){
   const lignes = items.map(item => {
     const d = new Date(item.date);
     const bon = !isNaN(d);
-    const an = bon ? d.getFullYear() : null;
+    const an = bon ? anneeParis(d) : null;
     // Un séparateur d'année, et seulement quand elle change : la
     // chronologie couvre plusieurs années, et « 12 mars » sans année ne
     // dit rien à trois ans de distance.
     const sep = (bon && an !== annee) ? `<li class="chrono-annee">${(annee = an)}</li>` : "";
     const jour = bon
-      ? d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })
+      ? jourMoisLongParis(d)
       : "date inconnue";
     const lu = readSet.has(item.link);
     // MÊME IDENTIFIANT QUE LA CARTE, et c'est indispensable : openPreview
@@ -8102,7 +8103,7 @@ function renderChronologie(items){
     // jour ne les ordonne pas ; c'est le seul endroit du fil où plusieurs
     // entrées partagent une date.
     const heure = bon
-      ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
+      ? heureMinuteParis(d) : "";
 
     // LA MÊME BOUCLE QUE LA CARTE, et c'est ce qui rend la règle vivante :
     // un badge qui ne s'applique à aucune ligne ne se rend jamais, sans
@@ -8191,8 +8192,8 @@ const TRANCHE_SEUIL = 60;
 const PALIERS_DECOUPABLES = ["Aujourd'hui", "Hier"];
 
 function heureCourte(d){
-  return String(d.getHours()).padStart(2, "0") + "h"
-       + String(d.getMinutes()).padStart(2, "0");
+  const c = composantesParis(d);
+  return String(c.heure).padStart(2, "0") + "h" + String(c.minute).padStart(2, "0");
 }
 
 // Découpe une journée en tranches d'au plus `cible` articles.
@@ -8317,7 +8318,7 @@ function renderFeed(items, newLinks, searchQuery){
           let annee = "";
           if(currentTab === "rockstar"){
             const dt = new Date(item.date);
-            const an = isNaN(dt) ? null : dt.getFullYear();
+            const an = isNaN(dt) ? null : anneeParis(dt);
             if(an !== null && an !== anneeVue){ anneeVue = an; annee = `<div class="chrono-annee" role="separator">${an}</div>`; }
           }
           return annee + avant + enveloppeCarte(item, newLinks, searchQuery);
@@ -8388,7 +8389,7 @@ function renderCard(item, newLinks, searchQuery){
   const isNew = newLinks.has(item.link);
   const isRead = readSet.has(item.link);
   const dateObj = item.date ? new Date(item.date) : null;
-  const dFixed = dateObj ? dateObj.toLocaleString('fr-FR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : "";
+  const dFixed = dateObj ? dateCourteParis(dateObj) : "";
   const dRelative = dateObj ? relativeTime(dateObj) : null;
   const d = dRelative ? `${dRelative} · ${dFixed}` : dFixed;
   const safeId = btoa(unescape(encodeURIComponent(item.link))).replace(/[^a-zA-Z0-9]/g, "");
@@ -10384,7 +10385,7 @@ async function loadRecentRuns(){
   el.innerHTML = runs.map(run => {
     const debut = new Date(run.run_started_at || run.created_at);
     const relatif = relativeTime(debut);
-    const quand = relatif ? relatif : debut.toLocaleString('fr-FR');
+    const quand = relatif ? relatif : dateHeureParis(debut);
     const declencheur = run.event === "schedule" ? "planifié" : (run.event === "workflow_dispatch" ? "manuel" : run.event);
     return `<div class="run-row">
       <span class="run-dot ${runDotClass(run)}"></span>
@@ -10574,13 +10575,12 @@ function updateCountdown(){
 // setMonth garde le quantième et laisse février le reporter. On ramène donc au dernier jour du
 // mois visé.
 function ajouteUnMois(d){
-  const quantieme = d.getDate();
-  const r = new Date(d.getTime());
-  r.setDate(1);
-  r.setMonth(r.getMonth() + 1);
-  const dernier = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
-  r.setDate(Math.min(quantieme, dernier));
-  return r;
+  // En heure de Paris (règle commune) : le mois civil et l'heure murale sont ceux de Paris, quel que soit le fuseau de l'appareil.
+  const c = composantesParis(d), quantieme = c.jour;
+  const total = c.an * 12 + (c.mois - 1) + 1;
+  const an = Math.floor(total / 12), mois = total % 12;
+  const dernier = new Date(Date.UTC(an, mois + 1, 0)).getUTCDate();
+  return instantParis(an, mois + 1, Math.min(quantieme, dernier), c.heure, c.minute, c.seconde, d.getMilliseconds());
 }
 
 // LE TEMPS ÉCOULÉ DEPUIS LA SORTIE, avec des mois et des années quand il y en a (demande
@@ -10775,20 +10775,15 @@ const ANNONCE_GTA6 = new Date("2022-02-04T00:00:00+01:00");
 // STRICTEMENT avant l'instant de sortie — le suivant est la sortie
 // elle-même.
 //
-// Minuits LOCAUX, construits par composantes de date : le 25 octobre 2026
-// la France recule d'une heure, et une division par 24 h décalerait tout
-// le compte après cette nuit-là.
+// Minuits de PARIS, comptés en jours civils : le 25 octobre 2026 la France
+// recule d'une heure, et une division par 24 h décalerait tout le compte
+// après cette nuit-là.
 function dodosAvant(maintenant, sortie){
   if(sortie <= maintenant) return 0;
-  let n = 0;
-  const m = new Date(maintenant.getFullYear(), maintenant.getMonth(),
-                     maintenant.getDate() + 1);
-  while(m < sortie){
-    n++;
-    m.setDate(m.getDate() + 1);
-    if(n > 4000) break;  // garde-fou, jamais atteint
-  }
-  return n;
+  // Minuits de PARIS (règle commune, 18/12/2026) : avant, ceux de l'appareil. Le nombre de minuits STRICTEMENT avant la sortie est l'écart en jours civils de Paris
+  // entre aujourd'hui et la dernière milliseconde avant la sortie ; compté en UTC sur des dates civiles, il ignore le changement d'heure sans rien construire.
+  const indexJour = x => Date.parse(jourParis(x) + "T00:00:00Z") / 86400000;
+  return Math.min(4000, Math.max(0, indexJour(new Date(sortie.getTime() - 1)) - indexJour(maintenant)));
 }
 
 function phraseDodos(n){
@@ -10863,6 +10858,41 @@ function jourParis(date){
     timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit",
   });
   return formateurJourParis.format(date);
+}
+
+// L'HEURE DE PARIS PARTOUT (règle commune « toute date ou heure affichée, écrite ou calculée l'est en heure de Paris », 18/12/2026). Avant ce lot, onze affichages
+// (`toLocale…String` sans fuseau) et six calculs (`getHours`, `getDate`, `getFullYear`…) suivaient le fuseau de l'APPAREIL : identiques sur un téléphone réglé en France, faux
+// ailleurs (voyage, PC réglé autrement). Un formateur par forme, créé une seule fois (en créer un à chaque appel coûtait cher : mesuré à l'ouverture de Stats). Une date illisible
+// (donnée de fichier ou de réseau, donc non fiable) rend "" : Intl lèverait une erreur là où toLocale…String rendait « Invalid Date ».
+const FORMATEURS_PARIS = {};
+function formateurParis(cle, options){
+  if(!FORMATEURS_PARIS[cle]) FORMATEURS_PARIS[cle] = new Intl.DateTimeFormat("fr-FR", Object.assign({timeZone: "Europe/Paris"}, options));
+  return FORMATEURS_PARIS[cle];
+}
+function dateParis(d, cle, options){
+  return (d instanceof Date && !isNaN(d.getTime())) ? formateurParis(cle, options).format(d) : "";
+}
+function heureSecondeParis(d){ return dateParis(d, "hms", {hour: "2-digit", minute: "2-digit", second: "2-digit"}); }
+function heureMinuteParis(d){ return dateParis(d, "hm", {hour: "2-digit", minute: "2-digit"}); }
+function dateHeureParis(d){ return dateParis(d, "complet", {year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric"}); }
+function jourMoisLongParis(d){ return dateParis(d, "jml", {day: "numeric", month: "long"}); }
+function dateCourteParis(d){ return dateParis(d, "courte", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}); }
+// Les composantes de la date murale de Paris : {an, mois (1-12), jour, heure (0-23), minute, seconde}.
+function composantesParis(d){
+  const o = {};
+  for(const x of formateurParis("compo", {year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23"}).formatToParts(d))
+    if(x.type !== "literal") o[x.type] = Number(x.value);
+  return {an: o.year, mois: o.month, jour: o.day, heure: o.hour, minute: o.minute, seconde: o.second};
+}
+function anneeParis(d){ return composantesParis(d).an; }
+// L'instant UTC d'une heure murale de Paris. Deux passes : le décalage de Paris dépend de l'instant, qu'on ne connaît pas encore (été +2 h, hiver +1 h).
+function decalageParisMs(instantMs){
+  const c = composantesParis(new Date(instantMs));
+  return Date.UTC(c.an, c.mois - 1, c.jour, c.heure, c.minute, c.seconde) - Math.floor(instantMs / 1000) * 1000;
+}
+function instantParis(an, mois, jour, heure, minute, seconde, ms){
+  const naif = Date.UTC(an, mois - 1, jour, heure || 0, minute || 0, seconde || 0, ms || 0);
+  return new Date(naif - decalageParisMs(naif - decalageParisMs(naif)));
 }
 
 // Un « AAAA-MM-JJ » qui est un vrai jour : « 2026-13-45 » passe une regex
