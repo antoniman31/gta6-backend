@@ -13566,3 +13566,20 @@ recollais les enfants avec une espace, « GTA6 » et « _WATCH » (deux élémen
 
 **Rattrapé par la suite complète** : ma première version du nom du compteur retirait le texte compact de la ligne réduite (« +22 j ») ; cinq contrôles « chiffres de 26 px, bouton nommé pour les lecteurs d'écran » (3009 verts sur 3014) l'ont refusé. Remis, après le texte affiché ; la suite complète est rejouée.
 
+### Robot : la publication reconnaît un envoi arrivé malgré une coupure réseau — 18/12/2026
+
+Signalé par Antoni : « le robot a planté ». Journal du passage de 19 h 58 UTC (déclenché par le cron de secours) lu : à 20 h 06, `github.com` a refusé les connexions pendant environ 30 s (« Failed to connect to github.com port 443 after 8 ms », « Connection reset by peer », « TLS connection was non-properly terminated »). Un `git push` a ABOUTI côté GitHub
+(commit `5ee1749`, 20 h 06 : 8 fichiers, c'est bien la publication du passage) mais le robot n'a vu que l'erreur réseau. Comme la récupération de l'état distant (`git fetch ... || true`) échouait aussi, la boucle a fait un `reset --hard` sur un origin/main PÉRIMÉ (`6c9114a`), refait des commits qui ne différaient que par l'horodatage,
+et fini en « Échec de publication après 5 tentatives » : passage rouge et alerte Discord de panne pour un fil déjà en ligne. Aucune donnée perdue : le passage de 20 h 00 (en file, `concurrency` sans annulation) a pris le relais.
+
+Changement, dans l'étape « Publier le résultat » seulement (le workflow a d'autres boucles de ce genre, non touchées) : (1) chaque commit qu'on tente d'envoyer est noté ; (2) après un échec, la récupération de l'état distant est essayée 3 fois, et SI ELLE RÉUSSIT on regarde si un des commits notés est sur origin/main (`git merge-base --is-ancestor`) : alors terminé au vert,
+« Publication déjà arrivée » ; (3) si la récupération échoue toujours, on NE touche PAS au dépôt local (plus de `reset` sur un état périmé) et on réessaie ; (4) dernière vérification de 20 s avant de déclarer l'échec ; (5) « PAUSE_PUBLICATION » multiplie les pauses (1 en production, 0 dans le test). Le chemin « le distant a avancé » (fusion `merge_feed.py`) est inchangé.
+
+Contrôle ajouté : `test_la_publication_du_robot_reconnait_un_envoi_arrive` (6 vérifications). Il EXTRAIT l'étape du workflow telle qu'elle est écrite et la FAIT TOURNER (`bash -e`) dans un dépôt de test, avec un faux `git` qui rejoue les coupures. Scénarios : envoi arrivé mais réponse perdue puis récupération en panne deux fois (vert), idem sur toute la première tentative (vert, sans
+toucher au dépôt), envoi arrivé mais récupération en panne jusqu'au bout (échec honnête, commit du passage conservé), réseau coupé de bout en bout (échec, distant intact), cas normal (vert). Vu échouer sur l'ancien bloc : 4 scénarios sur 6. **Première version de mon faux `git` trop gentille** : son « envoi perdu » mettait à jour la référence locale origin/main, ce que le vrai client ne fait pas
+quand il voit une erreur ; le scénario « jusqu'au bout » passait donc à tort sur l'ancien bloc. Corrigé (la référence est restaurée), les 4 scénarios discriminent.
+
+**Non vérifié** : un vrai passage sur GitHub Actions (le workflow tourne au prochain passage horaire après la fusion ; à regarder dans le journal : cherche « Publication réussie (tentative 1) »). Le chemin de fusion n'est pas rejoué par le test.
+
+**À part, mesuré ce jour et non traité** : depuis le passage de 11 h le 18/12, le robot décode 500 à 650 liens Google par passage (0 à 170 le 03/12) et retire ~590 entrées « périmées » du cache à chaque passage ; la collecte dure ~430 s au lieu de ~177 s. Aucun commit humain depuis le 11/12 : ce n'est pas un changement de code ; la cause n'est pas trouvée (non vérifiable d'ici). Mes 2 fils de décodage (au lieu de 4) allongent cette durée.
+

@@ -161,6 +161,11 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 
 - Commande vocale d'Android (« Hey Google, touche Stats », « touche Réglages ») ou TalkBack : « Stats » et « Réglages » atteignent leurs boutons ; le compteur est annoncé avec ses chiffres (« 22 jours 01 heures… ») puis « ouvrir le détail ». Rien de visible à l'écran n'a changé (338 boîtes comparées).
 
+## 5 undecies. Robot (18/12/2026)
+
+- Après la fusion : au prochain passage, lire le journal de l'étape « Publier le résultat » : « Publication réussie (tentative 1) » attendu. Si un jour « Publication déjà arrivée sur le dépôt distant » apparaît, c'est la coupure réseau que ce lot sait maintenant reconnaître : le passage reste vert.
+- **À décider** : depuis le 18/12 à 11 h, 500 à 650 liens Google à décoder par passage (collecte de ~430 s au lieu de ~177 s), ~590 entrées retirées du cache à chaque passage. Cause non trouvée, aucun commit humain depuis le 11/12. Pistes : regarder si les liens des flux Google News changent d'un passage à l'autre ; remettre 4 décodages en parallèle pour diviser la durée (au prix de plus de 429).
+
 ## 6. Mémos
 
 - Quatre suites vertes avant chaque commit (commandes dans `README.md`).
