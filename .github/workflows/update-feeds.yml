@@ -245,14 +245,61 @@ jobs:
           # merge_feed.py (union des articles par lien), puis on rejoue le
           # commit par-dessus l'état distant. Aucun article n'est perdu,
           # quel que soit le côté qui l'a trouvé.
+          # RECONNAÎTRE UN ENVOI ARRIVÉ (18/12/2026, passage de 19 h 58 UTC en échec alors que ses données étaient en ligne).
+          # Le 18/12 à 20 h 06, github.com a refusé les connexions pendant une trentaine de secondes. Un `git push` a ABOUTI côté GitHub
+          # (commit 5ee1749 sur main) mais le robot n'en a vu que l'erreur réseau ; la récupération de l'état distant échouait aussi, donc la
+          # boucle ci-dessous est repartie d'une copie périmée (reset sur l'ancien origin/main), a refait des commits qui ne différaient que
+          # par l'horodatage, et a fini en « Échec de publication » : passage rouge, alerte Discord de panne, pour un fil déjà publié.
+          #
+          # On note donc chaque commit qu'on tente d'envoyer, et après une récupération RÉUSSIE de l'état distant on regarde si l'un d'eux y est.
+          # Les commits restent dans la base locale après un `reset --hard` : la vérification marche à toutes les tentatives.
+          # PAUSE_PUBLICATION : multiplicateur des pauses (1 en production, 0 dans le test qui rejoue cette étape).
+          PAUSE="${PAUSE_PUBLICATION:-1}"
+          TENTES="$RUNNER_TEMP/commits_envoyes.txt"
+          : > "$TENTES"
+
+          # Vrai si l'un des commits qu'on a tenté d'envoyer figure déjà sur origin/main (à appeler APRÈS un fetch réussi).
+          deja_publie() {
+            local sha
+            while read -r sha; do
+              if [ -n "$sha" ] && git merge-base --is-ancestor "$sha" origin/main 2>/dev/null; then
+                return 0
+              fi
+            done < "$TENTES"
+            return 1
+          }
+
+          # Récupère l'état distant, trois essais. Échoue seulement si le réseau reste coupé : dans ce cas on NE touche PAS au dépôt local.
+          recupere_distant() {
+            local i
+            for i in 1 2 3; do
+              if git fetch origin main; then
+                return 0
+              fi
+              echo "Récupération de l'état distant impossible (essai $i/3)"
+              sleep $((i * 5 * PAUSE))
+            done
+            return 1
+          }
+
           for attempt in 1 2 3 4 5; do
+            git rev-parse HEAD >> "$TENTES"
             if git push origin HEAD:main; then
               echo "Publication réussie (tentative $attempt)."
               exit 0
             fi
 
             echo "Push rejeté (tentative $attempt/5) — fusion avec la version distante..."
-            git fetch origin main || true
+            # Avant ce lot : `git fetch origin main || true`. Un fetch en panne laissait un origin/main périmé, et le reset plus bas repartait de lui.
+            if ! recupere_distant; then
+              echo "Réseau coupé : ni l'envoi ni l'état distant ne sont vérifiables. On réessaie sans toucher au dépôt local."
+              sleep $((attempt * 3 * PAUSE))
+              continue
+            fi
+            if deja_publie; then
+              echo "Publication déjà arrivée sur le dépôt distant (un envoi précédent a abouti, sa réponse s'est perdue) — rien à republier."
+              exit 0
+            fi
 
             cp docs/feed.json "$RUNNER_TEMP/ours.json"
             if ! git show origin/main:docs/feed.json > "$RUNNER_TEMP/theirs.json" 2>/dev/null; then
@@ -291,8 +338,16 @@ jobs:
             fi
             git commit -m "Mise à jour automatique des flux"
 
-            sleep $((attempt * 3))
+            sleep $((attempt * 3 * PAUSE))
           done
+
+          # Dernière chance avant d'abandonner : un envoi a pu arriver pendant la dernière tentative.
+          echo "Dernière vérification avant d'abandonner..."
+          sleep $((20 * PAUSE))
+          if recupere_distant && deja_publie; then
+            echo "Publication déjà arrivée sur le dépôt distant — rien à republier."
+            exit 0
+          fi
 
           echo "Échec de publication après 5 tentatives."
           exit 1

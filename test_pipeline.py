@@ -11946,6 +11946,95 @@ def test_meta_description():
     check("GTA" in texte and "<" not in texte and "{" not in texte, "elle parle du site et ne contient ni balise ni gabarit non rempli")
 
 
+def test_la_publication_du_robot_reconnait_un_envoi_arrive():
+    """L'étape « Publier le résultat » reconnaît un envoi arrivé malgré une coupure réseau (18/12/2026).
+
+    Le 18/12 à 20 h 06 UTC, github.com a refusé les connexions pendant une trentaine de secondes. Un `git push` du robot a ABOUTI côté GitHub mais le robot n'en a vu que l'erreur ; la récupération de
+    l'état distant échouait aussi, et la boucle est repartie d'une copie périmée pour finir en « Échec de publication » (passage rouge, alerte Discord) alors que le fil était en ligne.
+
+    Ce contrôle extrait l'étape du workflow telle qu'elle est écrite et la FAIT TOURNER (bash -e) dans un dépôt de test, avec un faux `git` qui rejoue les coupures : un envoi qui arrive mais dont la
+    réponse se perd, une récupération qui tombe en panne, un réseau coupé de bout en bout. Les pauses sont mises à zéro (PAUSE_PUBLICATION). Le chemin « fusion avec un distant qui a avancé » (merge_feed.py)
+    n'est PAS rejoué ici : il est inchangé.
+    """
+    print("\n[robot] la publication reconnaît un envoi arrivé malgré une coupure réseau")
+    import re, shutil, subprocess, tempfile, textwrap
+    yml = open(".github/workflows/update-feeds.yml", encoding="utf-8").read()
+    debut = yml.index("      - name: Publier le résultat")
+    reste = yml[debut:].split("\n")
+    corps, dedans = [], False
+    for ligne in reste[1:]:
+        if not dedans:
+            if ligne.strip() == "run: |":
+                dedans = True
+            continue
+        if ligne.strip() and not ligne.startswith(" " * 10):
+            break
+        corps.append(ligne[10:] if ligne.startswith(" " * 10) else "")
+    script = "\n".join(corps) + "\n"
+    git_reel = shutil.which("git")
+    base = tempfile.mkdtemp(prefix="publication-")
+    chemin_script = os.path.join(base, "etape.sh")
+    open(chemin_script, "w", encoding="utf-8").write(script)
+    syntaxe = subprocess.run(["bash", "-n", chemin_script], capture_output=True, text=True)
+    check(syntaxe.returncode == 0, "l'étape extraite est une syntaxe bash valide (%s)" % (syntaxe.stderr.strip()[:80] or "ok"))
+    faux_git = textwrap.dedent('''\
+        #!/bin/bash
+        # Faux git de test : laisse tout passer sauf push et fetch, qu'il fait échouer comme le réseau le fait.
+        cpt() { n=$(cat "$ETAT/$1" 2>/dev/null || echo 0); n=$((n+1)); echo $n > "$ETAT/$1"; echo $n; }
+        case "$1" in
+          push) n=$(cpt push)
+                # « perdu » : l'envoi ARRIVE chez GitHub mais le client ne voit qu'une erreur, donc il ne met PAS à jour sa référence locale origin/main (comme le 18/12/2026).
+                if [ "$SCEN_PUSH" = "perdu" ] && [ "$n" -le "${SCEN_PUSH_N:-1}" ]; then ancien=$("$GIT_REEL" rev-parse refs/remotes/origin/main); "$GIT_REEL" "$@"; "$GIT_REEL" update-ref refs/remotes/origin/main "$ancien"; echo "error: RPC failed; curl 56 (simulé)" >&2; exit 1; fi
+                if [ "$SCEN_PUSH" = "coupe" ]; then echo "fatal: unable to access (simulé)" >&2; exit 128; fi ;;
+          fetch) n=$(cpt fetch)
+                if [ "$n" -le "${SCEN_FETCH_PANNE:-0}" ]; then echo "fatal: unable to access (simulé)" >&2; exit 128; fi ;;
+        esac
+        exec "$GIT_REEL" "$@"
+    ''')
+
+    def execute(scenario, push=None, push_n=1, fetch_panne=0):
+        rep = tempfile.mkdtemp(prefix="scenario-", dir=base)
+        distant, travail, bin_, etat, temp = (os.path.join(rep, x) for x in ("distant.git", "travail", "bin", "etat", "runner"))
+        for d in (bin_, etat, temp):
+            os.makedirs(d)
+        env = {**os.environ, "HOME": rep, "GIT_REEL": git_reel, "ETAT": etat, "RUNNER_TEMP": temp, "PAUSE_PUBLICATION": "0",
+               "PATH": bin_ + os.pathsep + os.environ["PATH"], "GIT_CONFIG_NOSYSTEM": "1"}
+        def g(*a, cwd=None, **k):
+            return subprocess.run([git_reel, *a], cwd=cwd, env=env, capture_output=True, text=True, **k)
+        g("init", "--bare", "-b", "main", distant)
+        g("clone", distant, travail)
+        g("config", "user.name", "t", cwd=travail); g("config", "user.email", "t@t", cwd=travail)
+        for chemin in ("docs/feed.json", "docs/feed-recent.json", "docs/archives/2026-12.json", "decode-cache.json", "elagues-recents.json"):
+            os.makedirs(os.path.dirname(os.path.join(travail, chemin)) or travail, exist_ok=True)
+            open(os.path.join(travail, chemin), "w").write('{"items": []}\n')
+        g("add", "-A", cwd=travail); g("commit", "-m", "initial", cwd=travail); g("push", "origin", "HEAD:main", cwd=travail)
+        depart = g("rev-parse", "HEAD", cwd=travail).stdout.strip()
+        open(os.path.join(travail, "docs/feed.json"), "w").write('{"items": [{"link": "a"}]}\n')   # le travail du passage
+        open(os.path.join(bin_, "git"), "w").write(faux_git); os.chmod(os.path.join(bin_, "git"), 0o755)
+        env.update({"SCEN_PUSH": push or "", "SCEN_PUSH_N": str(push_n), "SCEN_FETCH_PANNE": str(fetch_panne)})
+        r = subprocess.run(["bash", "-e", chemin_script], cwd=travail, env=env, capture_output=True, text=True, timeout=120)
+        tete = g("rev-parse", "HEAD", cwd=travail).stdout.strip()
+        sur_distant = g("--git-dir", distant, "log", "--format=%s", "main").stdout.split("\n")
+        return {"rc": r.returncode, "sortie": r.stdout + r.stderr, "commit_garde": tete != depart, "nb_distant": len([x for x in sur_distant if x])}
+
+    a1 = execute("a1", push="perdu", push_n=1, fetch_panne=2)
+    check(a1["rc"] == 0 and "déjà arrivée" in a1["sortie"] and a1["nb_distant"] == 2,
+          "envoi arrivé mais réponse perdue, récupération en panne deux fois : le robot le reconnaît et termine au vert (code %d)" % a1["rc"])
+    a2 = execute("a2", push="perdu", push_n=1, fetch_panne=3)
+    check(a2["rc"] == 0 and a2["nb_distant"] == 2,
+          "même cas, récupération en panne sur toute la première tentative : il réessaie sans toucher au dépôt et termine au vert (code %d)" % a2["rc"])
+    d = execute("d", push="perdu", push_n=99, fetch_panne=9999)
+    check(d["rc"] == 1 and d["commit_garde"],
+          "envoi arrivé mais récupération en panne jusqu'au bout : impossible de le savoir, échec honnête, et le commit du passage n'est PAS écrasé par un état périmé (code %d)" % d["rc"])
+    b = execute("b", push="coupe", fetch_panne=9999)
+    check(b["rc"] == 1 and b["commit_garde"] and b["nb_distant"] == 1,
+          "réseau coupé de bout en bout, rien d'arrivé : échec, commit local gardé, distant intact (code %d, %d commit(s) distant)" % (b["rc"], b["nb_distant"]))
+    c = execute("c")
+    check(c["rc"] == 0 and "Publication réussie (tentative 1)" in c["sortie"] and c["nb_distant"] == 2,
+          "cas normal : publication réussie dès la première tentative (code %d)" % c["rc"])
+    shutil.rmtree(base, ignore_errors=True)
+
+
 def test_manifeste_identite_et_metadonnees():
     """L'identifiant du manifeste est celui que l'app installée a déjà (03/12/2026, audit UI/UX d'Antoni).
 
@@ -12381,6 +12470,7 @@ for fn in (test_parse_date_key, test_sort_and_cap, test_normalize_stored_dates,
            test_lassistance_rockstar_est_une_source,
            test_agenda_est_valide,
            test_meta_description,
+           test_la_publication_du_robot_reconnait_un_envoi_arrive,
            test_manifeste_identite_et_metadonnees,
            test_tailles_de_texte_en_rem,
            test_ecran_de_chargement_et_manifeste,
