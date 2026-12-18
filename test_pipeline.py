@@ -12035,6 +12035,42 @@ def test_la_publication_du_robot_reconnait_un_envoi_arrive():
     shutil.rmtree(base, ignore_errors=True)
 
 
+def test_le_bilan_des_decodages_dit_ce_que_l_elagage_retire():
+    """Le journal du robot sépare les liens décodés qui restent de ceux que l'élagage retire aussitôt (18/12/2026).
+
+    Constat du 18/12/2026 sur 13 passages : depuis 11 h, 500 à 650 liens Google décodés par passage et presque autant d'entrées de cache « périmé(s) retiré(s) » ; si ce sont les mêmes, ils sont re-décodés
+    au passage suivant, en boucle. Rien ne le montrait. Le contrôle exerce la fonction pure sur des caches fabriqués : ce qui est décodé ce passage (absent du cache de départ), ce qui est retiré à
+    l'élagage, les domaines et exemples des retirés, aucune ligne quand rien n'est décodé ; et vérifie que main() prend l'instantané du départ AVANT l'élagage et imprime ces lignes.
+    """
+    print("\n[robot] le bilan des décodages dit ce que l'élagage retire")
+    import ast
+    import fetch_feeds
+    depart = {"https://news.google.com/rss/articles/a"}
+    avant = {"https://news.google.com/rss/articles/a": "https://x.fr/ancien",
+             "https://news.google.com/rss/articles/b": "https://y.com/garde",
+             "https://news.google.com/rss/articles/c": "https://y.com/perdu1",
+             "https://news.google.com/rss/articles/d": "https://z.org/perdu2"}
+    final = {k: v for k, v in avant.items() if "perdu" not in v}
+    b = fetch_feeds.bilan_decodages(depart, avant, final)
+    check(b["decodes"] == 3 and b["ecartes"] == 2, "trois liens décodés ce passage (le cache de départ n'en fait pas partie), dont deux retirés (%d, %d)" % (b["decodes"], b["ecartes"]))
+    check(dict(b["domaines"]) == {"y.com": 1, "z.org": 1} and sorted(b["exemples"]) == ["https://y.com/perdu1", "https://z.org/perdu2"],
+          "les domaines et exemples sont ceux des SEULS liens retirés (%s)" % (b["domaines"],))
+    lignes = fetch_feeds.lignes_bilan_decodages(b)
+    check(lignes and "3 lien(s) résolu(s), dont 2 écarté(s)" in lignes[0] and "y.com 1" in lignes[0] and len(lignes) == 3,
+          "la ligne de journal donne les deux nombres et les domaines, puis un exemple par lien retiré")
+    rien = fetch_feeds.bilan_decodages(depart, dict(avant), dict(avant))
+    check(rien["ecartes"] == 0 and "domaines" not in fetch_feeds.lignes_bilan_decodages(rien)[0],
+          "rien de retiré : la ligne donne le compte sans domaines")
+    check(fetch_feeds.lignes_bilan_decodages(fetch_feeds.bilan_decodages(depart, depart, depart)) == [],
+          "rien de décodé : aucune ligne de journal")
+    src = open("fetch_feeds.py", encoding="utf-8").read()
+    arbre = ast.parse(src)
+    main = next(n for n in ast.walk(arbre) if isinstance(n, ast.FunctionDef) and n.name == "main")
+    corps = ast.get_source_segment(src, main)
+    check("lignes_bilan_decodages(bilan_decodages(" in corps and corps.index("cles_depart = set(") < corps.index("elague_cache_decodage("),
+          "main() prend l'instantané du cache AVANT l'élagage et imprime le bilan")
+
+
 def test_manifeste_identite_et_metadonnees():
     """L'identifiant du manifeste est celui que l'app installée a déjà (03/12/2026, audit UI/UX d'Antoni).
 
@@ -12470,6 +12506,7 @@ for fn in (test_parse_date_key, test_sort_and_cap, test_normalize_stored_dates,
            test_lassistance_rockstar_est_une_source,
            test_agenda_est_valide,
            test_meta_description,
+           test_le_bilan_des_decodages_dit_ce_que_l_elagage_retire,
            test_la_publication_du_robot_reconnait_un_envoi_arrive,
            test_manifeste_identite_et_metadonnees,
            test_tailles_de_texte_en_rem,
