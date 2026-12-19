@@ -13636,3 +13636,14 @@ Changements : `jalons_dus` laisse passer le type « apres » après la sortie (i
 Contrôle ancien invariant réécrit, volontairement : « le dernier jalon est « sorti » » n'est plus vrai ; il porte maintenant sur les jalons d'avant J+100. Nouveaux contrôles : dates et heure (9 h, hiver), tolérance, une seule fois, bilan depuis la sortie et depuis J+100, état assaini, texte du message.
 
 Non vérifié en vrai : aucun message n'est parti dans le salon (le premier tombe le 27/02/2027).
+
+### Frise des jalons : ligne de texte et trait recentrés — 19/12/2026
+
+Deux défauts de ma frise en chapelet (#372), vus par Antoni sur son S26 : « pourquoi c'pas centré » puis « entre les points et la ligne c'pas centré ».
+
+1. La ligne « Prochain jalon : J+100, dans 70 j » était alignée à gauche : à 390 px son centre tombait à 128 px quand celui de la frise est à 195 px (67 px de décalage ; 31 à 45 px à 320 px). `text-align:center` sur `.fj-texte`.
+2. Le trait passait 1,5 px sous le centre des pastilles (trait à 9 px du haut, centre des pastilles à 2 + 7 = 9 px, soit un centre de trait à 10,5 px). `top:7.5px`.
+
+Mon erreur : les contrôles de #372 mesuraient les étiquettes, pas le centre de la ligne de texte ni l'alignement vertical du trait. Deux contrôles ajoutés, de 320 à 430 px et aux cinq étapes : centre du texte à 1,5 px au plus du centre de la frise, trait à 0,5 px au plus du centre des pastilles. Rejoués sur l'ancien code : ils échouent (écarts mesurés 31 à 45 px et 1,50 px), et passent sur le nouveau.
+
+Non vérifié sur l'appareil réel : le rendu sur le S26. `sw.js` passe à v169.

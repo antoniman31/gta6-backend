@@ -9728,6 +9728,11 @@ def test_frise_des_jalons(nav, url):
         return {tag: f.tagName, attr: f.hidden, cache: f.hidden || r.height === 0, vide: f.children.length === 0, h: r.height, w: r.width, l: r.left, r: r.right, iw: innerWidth,
                 largeur: pl ? parseFloat(pl.style.width) : null, texte: tx ? tx.textContent : null,
                 debord: tx ? tx.scrollWidth > tx.clientWidth : null, noms,
+                // Le centre du TEXTE (pas de sa boîte, qui épouse toujours la frise) : 19/12/2026, Antoni : « pourquoi c'pas centré ».
+                centreTexte: tx ? (() => { const g = document.createRange(); g.selectNodeContents(tx); const b = g.getBoundingClientRect(); return (b.left + b.right) / 2; })() : null,
+                // Centres verticaux du trait et des pastilles (19/12/2026, Antoni : « entre les points et la ligne c'pas centré » : 1,5 px d'écart mesuré).
+                cyRail: f.querySelector('.fj-rail') ? (() => { const q = f.querySelector('.fj-rail').getBoundingClientRect(); return (q.top + q.bottom) / 2; })() : null,
+                cyPastilles: Array.from(f.querySelectorAll('.fj-pastille')).map(x => { const q = x.getBoundingClientRect(); return (q.top + q.bottom) / 2; }),
                 passes: f.querySelectorAll('.fj-pt.passe').length, prochains: f.querySelectorAll('.fj-pt.prochain').length, aria: f.getAttribute('aria-label'),
                 fond: pl ? getComputedStyle(pl).backgroundColor : null}; }"""
     def trait_attendu(t, jalons_passes):
@@ -9874,6 +9879,12 @@ def test_frise_des_jalons(nav, url):
             n = e["noms"]
             dedans = all(x["l"] >= e["l"] - 0.5 and x["r"] <= e["r"] + 0.5 for x in n)
             separes = all(n[i]["r"] + 8 <= n[i + 1]["l"] for i in range(len(n) - 1))
+            ecart_centre = abs(e["centreTexte"] - (e["l"] + e["r"]) / 2)
+            check(ecart_centre <= 1.5,
+                  "[jalons %d px, %s] la ligne de texte est centrée sous les pastilles (écart %.1f px, 1,5 px au plus)" % (larg, instant[:10], ecart_centre))
+            ecart_trait = max(abs(y - e["cyRail"]) for y in e["cyPastilles"])
+            check(ecart_trait <= 0.5,
+                  "[jalons %d px, %s] le trait passe par le centre des pastilles (écart %.2f px, 0,5 px au plus)" % (larg, instant[:10], ecart_trait))
             check(dedans and separes and e["h"] < 70 and e["h"] >= 48 and not e["debord"],
                   "[jalons %d px, %s] étiquettes dans la frise (%s), séparées de 8 px au moins (%s), hauteur %.0f px, texte entier (%s)"
                   % (larg, instant[:10], dedans, separes, e["h"], not e["debord"]))
