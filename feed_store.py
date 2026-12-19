@@ -1148,14 +1148,28 @@ def ecrire_elagues_recents(memoire, path=MEMOIRE_ELAGUES_PATH, maintenant=None):
     return len(memoire)
 
 
-def elague_cache_decodage(cache, items):
+def elague_cache_decodage(cache, items, vus=()):
     """Ne garde que les entrées encore susceptibles de servir.
 
-    Une entrée sert si son ARTICLE est encore dans la fenêtre : un lien de
-    kiosque qui reparaît dans un flux pointe vers un article que
-    `plancher_de_retention` refuserait de toute façon s'il en était sorti,
-    et ce refus tombe AVANT le décodage (voir le test « on ne décode pas ce
-    qu'on jette »). Garder l'entrée ne ferait donc rien gagner.
+    Une entrée sert dans deux cas.
+
+    1. Son ARTICLE est encore dans le fil : un lien de kiosque qui reparaît
+       dans un flux pointe vers un article déjà connu, et le cache évite de
+       le décoder une seconde fois.
+    2. Son lien brut a été VU dans un flux ce passage (`vus`), même si
+       l'article a été refusé ensuite. Corrigé le 19/12/2026 : ce second cas
+       manquait, et le commentaire qui était ici affirmait que le refus du
+       plancher (`plancher_de_retention`) tombe AVANT le décodage. C'est
+       l'inverse : le décodage a lieu d'abord, parce que le statut « officiel »,
+       qui protège un article du plancher, dépend du lien DÉCODÉ. Mesuré le
+       19/12/2026 sur cinq passages : 534 à 650 liens décodés par passage,
+       530 à 647 retirés aussitôt du cache (journal du robot, « Décodages de
+       ce passage »), et « 604 article(s) refusé(s) à l'entrée : plus anciens
+       que le plancher » dans le même journal. Chaque heure, Google resservait
+       ces vieux articles, le robot les décodait, le plancher les refusait,
+       l'élagage les oubliait, et on recommençait. Les garder tant que Google
+       les renvoie les décode une seule fois ; le cache reste borné par ce que
+       les flux renvoient réellement.
 
     Les liens des « autres sources » comptent aussi : un article dédupliqué
     y survit sous son propre lien, et c'est lui que le flux resservira.
@@ -1167,7 +1181,7 @@ def elague_cache_decodage(cache, items):
         for autre in (item.get("extraSources") or []):
             if autre.get("link"):
                 vivants.add(autre["link"])
-    return {brut: vrai for brut, vrai in cache.items() if vrai in vivants}
+    return {brut: vrai for brut, vrai in cache.items() if vrai in vivants or brut in vus}
 
 
 # Combien de jours un article publié garde son `source_link`.

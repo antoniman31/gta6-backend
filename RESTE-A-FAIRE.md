@@ -171,3 +171,9 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 - Quatre suites vertes avant chaque commit (commandes dans `README.md`).
 - Le jeton « gta6watch mobile » expire le **26/11/2026** ; l'horloge cron-job.org (« horloge-gta6 ») le **28/08/2027**.
 - Antoni est seul utilisateur, sur téléphone : le rendu à 320 et 390 px passe avant tout autre.
+
+## Cache de décodage (19/12/2026)
+
+- Après la fusion de la PR « cache des vieux liens », lire sur 3 passages « Décodages de ce passage » et « Terminé en … s » : le nombre de liens décodés doit tomber très en dessous de 500, et la durée sous les ~430 s d'avant. Si non, rouvrir.
+- Vérification de l'heure de Paris (#370) sur l'appareil réel : non faite (Antoni a choisi de ne pas la tester).
+
