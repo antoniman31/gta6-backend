@@ -13626,3 +13626,13 @@ Contrôle réécrit : `test_frise_des_jalons` (de l'ancienne frise : positions �
 
 Non vérifié sur l'appareil réel : le rendu sur le S26 (320 et 390 px), l'appui qui ouvre la feuille, le texte agrandi au maximum.
 
+
+### Message Discord à J+100 et à un an — 19/12/2026
+
+Demandé par Antoni (idée 5 de la frise : « un message Discord à chaque jalon »). Le calendrier des jalons du robot (`calendrier_jalons`) compte deux jalons de plus, après la sortie : `a100` (J+100, 27/02/2027) et `a365` (un an, 19/11/2027), à 9 h heure de Paris du jour civil, comme J-N de l'autre côté. Chacun part une fois, avec la tolérance de 90 minutes. J+1, J+7 et J+30 n'ont pas de message : ils étaient déjà passés à la livraison et ne seraient jamais partis.
+
+Changements : `jalons_dus` laisse passer le type « apres » après la sortie (il écartait tout sauf « sorti ») ; `jalon_precedent` écrit « la sortie » au lieu de « GTA VI est sorti » pour le bilan de J+100 ; `send_jalons` dit « GTA VI est sorti » (pas « sort ») et titre « GTA VI : J+100 ». Les identifiants nouveaux sont connus de `jalons_envoyes_lus`, donc l'état déjà écrit dans feed.json ne change pas.
+
+Contrôle ancien invariant réécrit, volontairement : « le dernier jalon est « sorti » » n'est plus vrai ; il porte maintenant sur les jalons d'avant J+100. Nouveaux contrôles : dates et heure (9 h, hiver), tolérance, une seule fois, bilan depuis la sortie et depuis J+100, état assaini, texte du message.
+
+Non vérifié en vrai : aucun message n'est parti dans le salon (le premier tombe le 27/02/2027).

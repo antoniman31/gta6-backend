@@ -180,5 +180,5 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 ## Frise des jalons en chapelet (19/12/2026)
 
 - **À regarder sur le S26** : la frise sous le compteur (cinq pastilles, trait qui avance, étiquettes qui ne se touchent pas à 320 et 390 px), l'appui qui ouvre la feuille « Jalons » (jour en cours, compte à rebours, dates), sa fermeture (bouton, fond, geste retour), le texte agrandi au maximum (seule l'étiquette du prochain jalon reste).
-- **Reste, une autre PR** : un message Discord à chaque jalon (J+100, 1 an) ; le robot a déjà `JALONS_JOURS` et `JALONS_HEURES` pour le compte à rebours avant la sortie.
+- **Un message Discord à J+100 et à un an (19/12/2026, codé)** : le robot les annonce à 9 h heure de Paris (27/02/2027 et 19/11/2027), une seule fois chacun. **À regarder le 27/02/2027 à 9 h** : le message « J+100 » arrive dans le salon, une fois, avec le bilan depuis la sortie ; le journal du robot dit « jalon a100 ». J+1, J+7 et J+30 n'ont pas de message : ils étaient déjà passés.
 

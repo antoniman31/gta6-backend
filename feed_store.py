@@ -1799,6 +1799,10 @@ JALON_HEURE_JOUR_PARIS = 9
 JALONS_JOURS = (14, 7, 3, 1)
 JALONS_HEURES = (12, 1)
 JALON_PREMIER_DEPUIS_JOURS = 7
+# 19/12/2026 (Antoni : « un message Discord à chaque jalon » de la frise) : deux messages APRÈS la sortie, J+100 et un an, à 9 h Paris du jour civil qui suit la
+# sortie de N jours (même règle que J-N, de l'autre côté). J+1, J+7 et J+30 sont déjà passés quand le lot arrive : ils ne partiraient pas (plus de 90 min de
+# retard), donc ils ne sont pas dans le calendrier. 365 jours civils comme la frise de l'app (JALONS_APRES dans docs/index.html).
+JALONS_APRES_JOURS = (100, 365)
 
 
 def calendrier_jalons():
@@ -1814,6 +1818,11 @@ def calendrier_jalons():
         jalons.append({"id": f"h{n}", "libelle": f"H-{n}",
                        "cible": SORTIE_GTA6 - timedelta(hours=n), "type": "heure"})
     jalons.append({"id": "sorti", "libelle": "GTA VI est sorti", "cible": SORTIE_GTA6, "type": "sortie"})
+    for n in JALONS_APRES_JOURS:
+        jour = jour_sortie + timedelta(days=n)
+        cible = datetime(jour.year, jour.month, jour.day, JALON_HEURE_JOUR_PARIS,
+                         tzinfo=PARIS).astimezone(timezone.utc)
+        jalons.append({"id": f"a{n}", "libelle": "1 an" if n == 365 else f"J+{n}", "cible": cible, "type": "apres"})
     return sorted(jalons, key=lambda j: j["cible"])
 
 
@@ -1835,7 +1844,7 @@ def jalons_dus(maintenant, deja_envoyes=()):
             continue
         # Passé la sortie, « H-1 » ou « J-1 » ne veulent plus rien dire : un
         # passage manqué la veille ne les rattrape pas après minuit.
-        if maintenant >= SORTIE_GTA6 and j["type"] != "sortie":
+        if maintenant >= SORTIE_GTA6 and j["type"] not in ("sortie", "apres"):
             continue
         retard = maintenant - j["cible"]
         limite = (timedelta(hours=JALON_SORTI_TOLERANCE_H) if j["type"] == "sortie"
@@ -1885,7 +1894,8 @@ def jalon_precedent(jalon):
     i = ids.index(jalon["id"])
     if i == 0:
         return jalon["cible"] - timedelta(days=JALON_PREMIER_DEPUIS_JOURS), f"{JALON_PREMIER_DEPUIS_JOURS} jours"
-    return cal[i - 1]["cible"], cal[i - 1]["libelle"]
+    # « Depuis GTA VI est sorti » ne se lit pas : le premier jalon après la sortie compte depuis « la sortie ».
+    return cal[i - 1]["cible"], ("la sortie" if cal[i - 1]["type"] == "sortie" else cal[i - 1]["libelle"])
 
 
 def resume_depuis(items, depuis, maintenant, nb_sujets=3):

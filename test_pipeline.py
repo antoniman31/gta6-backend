@@ -549,10 +549,12 @@ def test_jalons_du_compte_a_rebours():
     cal = feed_store.calendrier_jalons()
     sortie = feed_store.SORTIE_GTA6
     attendu = [f"J-{n}" for n in feed_store.JALONS_JOURS] + [f"H-{n}" for n in feed_store.JALONS_HEURES]
-    check(len(cal) == len(attendu) + 1 and cal[-1]["id"] == "sorti" and cal[-1]["cible"] == sortie,
-          "le calendrier compte les jalons J, les jalons H et « sorti », le dernier à l'instant de la sortie")
+    avant = [j for j in cal if j["type"] != "apres"]
+    check(len(avant) == len(attendu) + 1 and avant[-1]["id"] == "sorti" and avant[-1]["cible"] == sortie
+          and len(cal) == len(avant) + len(feed_store.JALONS_APRES_JOURS),
+          "le calendrier compte les jalons J, les jalons H, « sorti » à l'instant de la sortie, puis les jalons d'après la sortie")
     check([j["cible"] for j in cal] == sorted(j["cible"] for j in cal), "dans l'ordre du temps")
-    check(sorted(j["libelle"] for j in cal if j["type"] != "sortie") == sorted(attendu),
+    check(sorted(j["libelle"] for j in cal if j["type"] not in ("sortie", "apres")) == sorted(attendu),
           "libellés : %s" % [j["libelle"] for j in cal])
     jour_sortie = sortie.astimezone(feed_store.PARIS).date()
     for n in feed_store.JALONS_JOURS:
@@ -563,6 +565,28 @@ def test_jalons_du_compte_a_rebours():
     for n in feed_store.JALONS_HEURES:
         j = next(j for j in cal if j["id"] == f"h{n}")
         check(j["cible"] == sortie - timedelta(hours=n), f"H-{n} tombe {n} h avant la sortie")
+
+    # 19/12/2026 : J+100 et un an, après la sortie, à 9 h Paris du jour civil N jours après la sortie (heure d'hiver en février, en novembre).
+    for n in feed_store.JALONS_APRES_JOURS:
+        j = next(j for j in cal if j["id"] == f"a{n}")
+        paris = j["cible"].astimezone(feed_store.PARIS)
+        check((paris.date() - jour_sortie).days == n and paris.hour == feed_store.JALON_HEURE_JOUR_PARIS and paris.minute == 0 and j["type"] == "apres",
+              f"J+{n} tombe {n} jours civils après la sortie, à 9 h heure de Paris ({paris:%d/%m/%Y %H:%M})")
+    a100 = next(j for j in cal if j["id"] == "a100")
+    a365 = next(j for j in cal if j["id"] == "a365")
+    check(a100["libelle"] == "J+100" and a365["libelle"] == "1 an", "libellés après la sortie : J+100 et « 1 an » (%s, %s)" % (a100["libelle"], a365["libelle"]))
+    check([j["id"] for j in feed_store.jalons_dus(a100["cible"] - timedelta(minutes=1), ["sorti"])] == []
+          and [j["id"] for j in feed_store.jalons_dus(a100["cible"], ["sorti"])] == ["a100"]
+          and [j["id"] for j in feed_store.jalons_dus(a100["cible"] + timedelta(minutes=feed_store.JALON_TOLERANCE_MIN))] == ["a100"]
+          and feed_store.jalons_dus(a100["cible"] + timedelta(minutes=feed_store.JALON_TOLERANCE_MIN + 1)) == [],
+          "J+100 : rien une minute avant, dû à la cible, encore dû à 90 minutes, manqué ensuite (jamais « sorti » ni J-1 à sa place)")
+    check([j["id"] for j in feed_store.jalons_dus(a365["cible"])] == ["a365"] and feed_store.jalons_dus(a365["cible"], ["a365"]) == [],
+          "un an : dû à sa cible, et une seule fois")
+    check(feed_store.jalon_precedent(a100)[1] == "la sortie" and feed_store.jalon_precedent(a365)[1] == "J+100"
+          and feed_store.jalon_precedent(a100)[0] == sortie and feed_store.jalon_precedent(a365)[0] == a100["cible"],
+          "le bilan de J+100 compte depuis la sortie, celui d'un an depuis J+100 (%s, %s)" % (feed_store.jalon_precedent(a100)[1], feed_store.jalon_precedent(a365)[1]))
+    check(feed_store.jalons_envoyes_lus({"jalons_envoyes": ["sorti", "a100", "a365", "a999"]}) == ["sorti", "a100", "a365"],
+          "l'état lu connaît les nouveaux identifiants et ignore les inconnus")
 
     j14 = cal[0]
     juste = j14["cible"]
@@ -611,6 +635,12 @@ def test_jalons_du_compte_a_rebours():
           "prepare_jalons rend le jalon dû et retient son identifiant (%s)" % retenus)
     a2, retenus2 = fetch_feeds.prepare_jalons({"jalons_envoyes": ["j14"]}, items, j14["cible"] + timedelta(minutes=3))
     check(a2 == [] and retenus2 == ["j14"], "relancé dans la même heure : rien à annoncer, l'état est conservé")
+    apres_items = [dict(art(7, 0), date=(a100["cible"] - timedelta(days=3)).isoformat()), dict(art(8, 0), date=(a100["cible"] - timedelta(hours=2)).isoformat(), official=True),
+                   dict(art(9, 0), date=(sortie - timedelta(days=1)).isoformat())]
+    pa, retenus_a = fetch_feeds.prepare_jalons({"jalons_envoyes": ["sorti"]}, apres_items, a100["cible"] + timedelta(minutes=3))
+    check([x["id"] for x in pa] == ["a100"] and retenus_a == ["sorti", "a100"] and pa[0]["depuis"] == "la sortie"
+          and pa[0]["articles"] == 2 and pa[0]["officiels"] == 1 and "derniers" not in pa[0],
+          "prepare_jalons annonce J+100 avec le bilan depuis la sortie, sans les cartes de « sorti » (%s)" % [(x["id"], x.get("articles"), x.get("depuis")) for x in pa])
     # Les trois cartes du message « sorti » : le dernier de chaque type sur les 24 dernières heures, None sans article de ce type.
     sort = feed_store.SORTIE_GTA6
     def at(titre, heures, **kw):
@@ -647,9 +677,17 @@ def test_jalons_du_compte_a_rebours():
         jalon = dict(a_annoncer[0], articles=1, officiels=0, sujets=[{"title": "Sujet - Média", "link": "https://m.example/s", "source": "S", "sources": 3, "official": False}])
         discord_notify.send_jalons([jalon, {"id": "sorti", "libelle": "GTA VI est sorti", "type": "sortie",
                                             "depuis": "H-1", "articles": 12, "officiels": 2, "sujets": []}])
+        envoyes_apres = []
+        discord_notify.send_discord_with_retry = lambda embed, label, *a, **k: envoyes_apres.append((embed, label)) or True
+        discord_notify.send_jalons(pa)
     finally:
         discord_notify.send_discord_with_retry = vrai_envoi
         discord_notify.DISCORD_WEBHOOK_URL = vrai_url
+    ea = envoyes_apres[0][0] if envoyes_apres else {}
+    check(len(envoyes_apres) == 1 and envoyes_apres[0][1] == "jalon a100" and ea.get("title") == "🎮 GTA VI : J+100"
+          and "GTA VI est sorti" in ea.get("description", "") and "GTA VI sort " not in ea.get("description", "")
+          and "Depuis la sortie : 2 articles, dont 1 officiel Rockstar" in ea.get("description", "") and "⏳" not in ea.get("title", ""),
+          "le message de J+100 dit que GTA VI est sorti, le bilan depuis la sortie, sans le sablier (%s)" % (ea.get("title"), ))
     check(len(envoyes) == 3 and [l for _, l in envoyes] == ["jalon j14", "jalon sorti (ping)", "jalon sorti (V2)"],
           "un message par jalon, et « sorti » en deux messages : le ping, puis le principal en V2 (%s)" % [l for _, l in envoyes])
     e1, ping, v2 = envoyes[0][0], envoyes[1][0], envoyes[2][0]
