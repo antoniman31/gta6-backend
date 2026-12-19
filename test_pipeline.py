@@ -12071,6 +12071,47 @@ def test_le_bilan_des_decodages_dit_ce_que_l_elagage_retire():
           "main() prend l'instantané du cache AVANT l'élagage et imprime le bilan")
 
 
+def test_le_cache_de_decodage_garde_les_vieux_liens_que_google_resert():
+    """Le cache de décodage garde un lien refusé pour son âge tant que Google le resert (19/12/2026).
+
+    Mesuré le 19/12/2026 sur cinq passages (journal du robot, #369) : 534 à 650 liens décodés par passage, 530 à 647 retirés aussitôt du cache, et « 604 article(s)
+    refusé(s) à l'entrée : plus anciens que le plancher » dans le même journal. Le plancher refuse l'article APRÈS le décodage (le statut officiel, qui protège du plancher,
+    dépend du lien décodé) ; l'élagage ne gardait que les articles du fil ; le lendemain d'heure, le même lien était redécodé. Le contrôle rejoue la boucle avec un faux
+    décodeur : un vieux lien vu ce passage doit rester en cache, un lien que plus aucun flux ne montre doit partir.
+    """
+    import ast
+    import fetch_feeds
+    print("\n[cache de décodage] les vieux liens que Google resert restent en cache")
+    appels = []
+    vrai_decodeur = fetch_feeds.decode_google_news_link
+    fetch_feeds.decode_google_news_link = lambda lien: (appels.append(lien), "https://media.test/" + lien[-3:])[1]
+    try:
+        fetch_feeds.reinitialise_liens_vus()
+        cache = {"https://news.google.com/rss/articles/CBMdisparu": "https://media.test/disparu"}
+        fetch_feeds.predecode_links(["https://news.google.com/rss/articles/CBMvieux", "https://news.google.com/rss/articles/CBMfil"], cache)
+        fil = [{"link": "https://media.test/fil", "date": "2026-12-18T10:00:00+00:00"}]   # le vieux article a été refusé : il n'est pas dans le fil
+        check(len(appels) == 2, "premier passage : les deux liens neufs sont décodés (%s)" % len(appels))
+        reste = feed_store.elague_cache_decodage(dict(cache), fil, fetch_feeds._LIENS_VUS)
+        check("https://news.google.com/rss/articles/CBMvieux" in reste,
+              "le vieux lien, refusé après son décodage mais encore servi par le flux, reste en cache")
+        check("https://news.google.com/rss/articles/CBMdisparu" not in reste,
+              "un lien que plus aucun flux ne montre et dont l'article n'est plus au fil part, lui : le cache reste borné")
+        # Le passage suivant : le robot repart du cache gardé, le flux resert le même lien.
+        appels.clear(); fetch_feeds.reinitialise_liens_vus()
+        fetch_feeds.predecode_links(["https://news.google.com/rss/articles/CBMvieux"], dict(reste))
+        check(appels == [], "passage suivant : le vieux lien n'est plus redécodé (%s appel(s))" % len(appels))
+        check(set(feed_store.elague_cache_decodage(dict(cache), fil)) == {"https://news.google.com/rss/articles/CBMfil"},
+              "sans la liste des liens vus, l'ancien comportement subsiste (compatibilité des appels à deux arguments)")
+    finally:
+        fetch_feeds.decode_google_news_link = vrai_decodeur
+        fetch_feeds.reinitialise_liens_vus()
+    src = open("fetch_feeds.py", encoding="utf-8").read()
+    main = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.FunctionDef) and n.name == "main")
+    corps = ast.get_source_segment(src, main)
+    check("elague_cache_decodage(decoded_cache, all_items, _LIENS_VUS)" in corps and "reinitialise_liens_vus()" in corps,
+          "main() remet la liste à zéro au départ et la donne à l'élagage")
+
+
 def test_manifeste_identite_et_metadonnees():
     """L'identifiant du manifeste est celui que l'app installée a déjà (03/12/2026, audit UI/UX d'Antoni).
 
@@ -12507,6 +12548,7 @@ for fn in (test_parse_date_key, test_sort_and_cap, test_normalize_stored_dates,
            test_agenda_est_valide,
            test_meta_description,
            test_le_bilan_des_decodages_dit_ce_que_l_elagage_retire,
+           test_le_cache_de_decodage_garde_les_vieux_liens_que_google_resert,
            test_la_publication_du_robot_reconnait_un_envoi_arrive,
            test_manifeste_identite_et_metadonnees,
            test_tailles_de_texte_en_rem,

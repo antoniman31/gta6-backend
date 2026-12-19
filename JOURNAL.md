@@ -13604,3 +13604,13 @@ Contrôle ajouté : `test_l_heure_de_paris_partout` (41 vérifications, navigate
 
 Non vérifié sur l'appareil réel : l'écran du S26 n'a pas changé (le texte est identique quand l'appareil est à Paris, c'est ce que le test compare), mais je n'ai pas regardé l'appli installée avec un autre fuseau.
 
+### Cache de décodage : on garde les vieux liens que Google resert — 19/12/2026
+
+Constat (journal du robot, #369) : sur cinq passages du 19/12 (3 h à 7 h, Paris), 534 à 650 liens Google décodés par passage, dont 530 à 647 retirés aussitôt du cache par l'élagage ; passages de 385 à 436 s (177 s le 03/12 pour 0 à 170 liens). Le même journal dit « 604 article(s) refusé(s) à l'entrée : plus anciens que le plancher » : c'est la même masse. Mécanisme : Google resert chaque heure de vieux articles, le robot les décode (le statut officiel, qui protège du plancher, dépend du lien décodé), le plancher de rétention les refuse ensuite, l'élagage les oublie, et ça recommence.
+
+Erreur de ma part, corrigée : le commentaire d'`elague_cache_decodage` affirmait que le refus du plancher tombe AVANT le décodage ; c'est l'inverse. J'avais aussi soupçonné un écart entre le lien décodé brut et sa forme canonique : faux (les liens écartés sont déjà canoniques, 0 des 8068 entrées du cache ne l'est pas).
+
+Changement : `elague_cache_decodage(cache, items, vus=())` garde aussi les entrées dont le lien brut a été montré par un flux ce passage ; `fetch_feeds` tient la liste (`_LIENS_VUS`, remplie par `predecode_links`, remise à zéro au départ de `main`). Le cache reste borné par ce que les flux renvoient réellement. Le commentaire faux est réécrit.
+
+Contrôle ajouté : `test_le_cache_de_decodage_garde_les_vieux_liens_que_google_resert` (6 vérifications : faux décodeur, vieux lien gardé, lien disparu retiré, aucun redécodage au passage suivant, compatibilité à deux arguments, câblage de `main`). Gain non mesuré : à lire sur les premiers passages après la fusion (« Décodages de ce passage » et la durée « Terminé en … »).
+

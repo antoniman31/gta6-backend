@@ -203,6 +203,19 @@ def reinitialise_echecs_decodage():
         _DECODE_CAUSES.clear()
 
 
+# Les liens bruts que les flux ont montrés CE passage, décodés ou déjà en cache.
+# Sert à l'élagage du cache de décodage (voir feed_store.elague_cache_decodage) :
+# un vieux lien que le plancher de rétention refuse après décodage doit rester en
+# cache, sinon il est redécodé à chaque passage (19/12/2026, ~530 par passage).
+_LIENS_VUS = set()
+_LIENS_VUS_LOCK = threading.Lock()
+
+
+def reinitialise_liens_vus():
+    with _LIENS_VUS_LOCK:
+        _LIENS_VUS.clear()
+
+
 def causes_decodage():
     """Copie triée des raisons d'échec du passage : {catégorie -> nombre}."""
     with _DECODE_ECHECS_LOCK:
@@ -1792,6 +1805,8 @@ def predecode_links(liens, decoded_cache=None, journal=None):
     News de résoudre deux fois le même article.
     """
     cache = decoded_cache if decoded_cache is not None else {}
+    with _LIENS_VUS_LOCK:
+        _LIENS_VUS.update(lien for lien in liens if lien)
     a_faire = [lien for lien in dict.fromkeys(liens) if lien and lien not in cache]
     if not a_faire:
         return {}
@@ -4283,6 +4298,7 @@ def main():
     # l'historique : c'est la durée du passage tel que l'app l'annoncera.
     debut_passage = time.monotonic()
     reinitialise_echecs_decodage()
+    reinitialise_liens_vus()
     stored = feed_store.load_feed()
     existing_items = stored.get("items", [])
     # Validateurs HTTP du passage précédent, par source.
@@ -4754,7 +4770,7 @@ def main():
             decoded_cache.setdefault(item["source_link"], item["link"])
     avant_elagage = len(decoded_cache)
     cache_avant_elagage = dict(decoded_cache)
-    decoded_cache = feed_store.elague_cache_decodage(decoded_cache, all_items)
+    decoded_cache = feed_store.elague_cache_decodage(decoded_cache, all_items, _LIENS_VUS)
     elagues_recents = feed_store.elague_memoire_elagues(elagues_recents)
     feed_store.ecrire_elagues_recents(elagues_recents)
     feed_store.ecrire_cache_decodage(decoded_cache)
