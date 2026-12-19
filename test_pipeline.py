@@ -12109,6 +12109,31 @@ def test_le_bilan_des_decodages_dit_ce_que_l_elagage_retire():
           "main() prend l'instantané du cache AVANT l'élagage et imprime le bilan")
 
 
+def test_la_ligne_d_echec_dit_ce_que_le_serveur_a_repondu():
+    """19/12/2026 : « not well-formed » 17 fois par passage sans dire ce que le serveur avait répondu (code HTTP, type et taille du contenu)."""
+    print("\n[journal] la ligne « échec : » d'un flux malformé porte le code HTTP et les en-têtes")
+    import types
+    import fetch_feeds as ff
+    d = ff.detail_reponse(types.SimpleNamespace(status=429, headers={"content-type": "text/html; charset=utf-8", "content-length": "312"}))
+    check(d == " (HTTP 429, text/html; charset=utf-8, 312 octets)", "code, type et taille de la réponse (%r)" % d)
+    check(ff.detail_reponse(types.SimpleNamespace(status=200, headers={})) == " (HTTP 200)", "sans en-têtes : seulement le code")
+    check(ff.detail_reponse(types.SimpleNamespace()) == "" and ff.detail_reponse(types.SimpleNamespace(status="x", headers=[1])) == "",
+          "entrée inutilisable (rien, code non entier, en-têtes qui ne sont pas un dictionnaire) : chaîne vide, aucune exception")
+    check(len(ff.detail_reponse(types.SimpleNamespace(status=200, headers={"content-type": "x" * 500}))) < 120, "une valeur d'en-tête démesurée est coupée")
+    flux = types.SimpleNamespace(status=429, bozo=True, bozo_exception=Exception("not well-formed (invalid token)"), entries=[], version="",
+                                 href=None, etag=None, modified=None, headers={"content-type": "text/html"})
+    vrai = ff.feedparser.parse
+    ff.feedparser.parse = lambda *a, **k: flux
+    try:
+        _, info, journal = ff.collect_feed_items({"id": "t", "name": "Flux de test", "url": "https://example.org/rss", "lang": "en"}, {}, {})
+    finally:
+        ff.feedparser.parse = vrai
+    ligne = next((l for l in journal if "échec :" in l), "")
+    check("not well-formed (invalid token) (HTTP 429, text/html)" in ligne and journal[0] == "[Flux de test] récupération...",
+          "la ligne d'échec du journal porte le code HTTP et le type, sous l'en-tête du flux (%r)" % ligne)
+    check(info.get("panne_serveur") is True and info.get("raw_count") == 0, "le comportement du robot ne change pas : un 429 reste une panne de serveur (%s)" % {k: info.get(k) for k in ("panne_serveur", "raw_count")})
+
+
 def test_le_cache_de_decodage_garde_les_vieux_liens_que_google_resert():
     """Le cache de décodage garde un lien refusé pour son âge tant que Google le resert (19/12/2026).
 
@@ -12586,6 +12611,7 @@ for fn in (test_parse_date_key, test_sort_and_cap, test_normalize_stored_dates,
            test_agenda_est_valide,
            test_meta_description,
            test_le_bilan_des_decodages_dit_ce_que_l_elagage_retire,
+           test_la_ligne_d_echec_dit_ce_que_le_serveur_a_repondu,
            test_le_cache_de_decodage_garde_les_vieux_liens_que_google_resert,
            test_la_publication_du_robot_reconnait_un_envoi_arrive,
            test_manifeste_identite_et_metadonnees,

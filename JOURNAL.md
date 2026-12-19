@@ -13647,3 +13647,13 @@ Deux défauts de ma frise en chapelet (#372), vus par Antoni sur son S26 : « po
 Mon erreur : les contrôles de #372 mesuraient les étiquettes, pas le centre de la ligne de texte ni l'alignement vertical du trait. Deux contrôles ajoutés, de 320 à 430 px et aux cinq étapes : centre du texte à 1,5 px au plus du centre de la frise, trait à 0,5 px au plus du centre des pastilles. Rejoués sur l'ancien code : ils échouent (écarts mesurés 31 à 45 px et 1,50 px), et passent sur le nouveau.
 
 Non vérifié sur l'appareil réel : le rendu sur le S26. `sw.js` passe à v169.
+
+### La ligne d'échec d'un flux dit ce que le serveur a répondu — 19/12/2026
+
+Lecture du journal du robot de 19 h (heure de Paris, premier passage avec httpx 0.29.0, certifi 2026.11.20 et charset-normalizer 3.5.3) : passage vert, 99 s de traitement, 11 nouveaux articles, publication réussie à la première tentative, aucune erreur SSL ni exception. 17 flux affichent à chaque passage « échec : not well-formed (invalid token) » à la même position (ligne 2, colonne 252) ; 14 sont repris dans le même passage et 12 rattrapés.
+
+Erreur de ma part : j'avais annoncé qu'il fallait « ajouter le nom du flux » à cette ligne. Faux : le nom figure déjà dans l'en-tête `[Nom du flux] récupération...` qui la précède. Ce qui manquait, c'était ce que le serveur avait répondu.
+
+Changement (journal seulement, comportement du robot inchangé) : `detail_reponse` ajoute à la ligne « échec : » le code HTTP, le type et la taille du contenu, par exemple « (HTTP 429, text/html, 312 octets) ». feedparser ne garde pas le corps de la réponse : pas d'extrait du texte reçu, contrairement à ce que j'avais proposé. Nouveau contrôle : `test_la_ligne_d_echec_dit_ce_que_le_serveur_a_repondu`.
+
+Non vérifié en vrai : la ligne telle qu'elle apparaîtra dans le journal du prochain passage.

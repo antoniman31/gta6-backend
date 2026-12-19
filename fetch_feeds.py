@@ -1933,7 +1933,7 @@ def collect_feed_items(feed, decoded_cache=None, http_state=None):
                     "modified": precedent.get("modified")}, journal
 
     if parsed.bozo and not parsed.entries:
-        journal.append(f"  échec : {parsed.bozo_exception}")
+        journal.append(f"  échec : {parsed.bozo_exception}{detail_reponse(parsed)}")
         # Même test de `version` que plus bas : une réponse que feedparser
         # refuse ET qui ne s'annonce comme aucun format de flux n'est pas un
         # flux du tout (page HTML servie en text/html, le plus souvent). Un
@@ -2280,6 +2280,27 @@ def resultat_en_attente(feed):
     """
     return ([], {"raw_count": 0, "not_modified": False, "non_interrogee": True},
             [f"[{feed['name']}] pas son tour ce passage — voir ROTATION_REDDIT"])
+
+
+def detail_reponse(parsed):
+    """Ce que le serveur a répondu, en une courte parenthèse pour la ligne « échec : » du journal.
+
+    19/12/2026 : 17 flux échouaient à chaque passage avec la même erreur « not well-formed (invalid token) » à la même position (ligne 2, colonne 252), et le
+    journal ne disait pas ce que le serveur avait répondu : code HTTP, type et taille du contenu. feedparser ne garde pas le corps de la réponse, donc pas
+    d'extrait du texte reçu : seulement ce que les en-têtes disent. Une entrée inutilisable (rien lu, ou pas un dictionnaire) donne une chaîne vide : cette ligne
+    ne doit jamais faire échouer la récupération d'un flux.
+    """
+    morceaux = []
+    statut = getattr(parsed, "status", None)
+    if isinstance(statut, int):
+        morceaux.append(f"HTTP {statut}")
+    entetes = getattr(parsed, "headers", None)
+    if isinstance(entetes, dict):
+        for cle, libelle in (("content-type", "{}"), ("content-length", "{} octets")):
+            valeur = str(entetes.get(cle) or "").strip()[:80]
+            if valeur:
+                morceaux.append(libelle.format(valeur))
+    return f" ({', '.join(morceaux)})" if morceaux else ""
 
 
 def panne_de_serveur(statut):
