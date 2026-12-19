@@ -693,7 +693,7 @@ def envoie_sortie(j):
 
 
 def send_jalons(jalons):
-    """Un message par jalon du compte à rebours : J-14, J-7, J-3, J-1, H-12, H-1, sorti.
+    """Un message par jalon du compte à rebours : J-14, J-7, J-3, J-1, H-12, H-1, sorti, puis J+100 et un an.
 
     Rares, et chacun ne part qu'une fois : c'est fetch_feeds qui décide et qui
     retient l'état dans feed.json. Le décompte est une balise de temps de
@@ -713,7 +713,9 @@ def send_jalons(jalons):
             continue
         n = int(j.get("articles") or 0)
         off = int(j.get("officiels") or 0)
-        lignes = [f"GTA VI sort <t:{sortie}:F> · <t:{sortie}:R>"]
+        apres = j.get("type") == "apres"
+        # Après la sortie, « GTA VI sort » serait faux : le décompte devient « sorti » (la balise <t:…:R> dit « il y a 100 jours »).
+        lignes = [f"GTA VI est sorti <t:{sortie}:F> · <t:{sortie}:R>" if apres else f"GTA VI sort <t:{sortie}:F> · <t:{sortie}:R>"]
         bilan = f"Depuis {j.get('depuis')} : {n} article{'s' if n > 1 else ''}"
         bilan += f", dont {off} officiel{'s' if off > 1 else ''} Rockstar" if off else ""
         lignes.append(bilan + ".")
@@ -723,7 +725,7 @@ def send_jalons(jalons):
             lignes.extend(sujets)
         lignes.append(f"[Ouvrir GTA6_WATCH]({SITE_URL})")
         embed = {
-            "title": f"⏳ {j.get('libelle')}",
+            "title": f"🎮 GTA VI : {j.get('libelle')}" if apres else f"⏳ {j.get('libelle')}",
             "url": SITE_URL,
             "description": "\n".join(lignes)[:DESCRIPTION_MAX_CARACTERES],
             "color": feed_store.couleur_compteur(),
