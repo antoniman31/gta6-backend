@@ -2130,27 +2130,30 @@
   .fete-final .ff-logo{width:min(34vw, 170px); margin-top:10px; position:relative; z-index:2; background:var(--accent); animation:cycle-accent var(--cycle-duree) var(--cycle-pas) infinite;}
   @keyframes fete-final-in{from{opacity:0;} to{opacity:1;}}
   @media (prefers-reduced-motion: reduce){ html .cadre-ecran{animation:none !important;} .halo-j.vif, .fete, .fete-final{display:none;} }
-  /* LA FRISE DES JALONS (Antoni, 10/11/2026, maquette B) : après la sortie, une barre de J+0 à J+30 sous le compteur,
-     remplie en continu, avec les jalons J+1, J+7 et J+30 posés À LEUR PLACE (3 %, 23 % et 100 % de la barre : la
-     position dit la durée). Les étiquettes sont ancrées sur leur repère, la dernière alignée à droite : aucune ne
-     peut sortir de l'écran ni toucher sa voisine à 320 px. Le remplissage et les jalons passés suivent l'accent, donc
-     le cycle ; le prochain jalon est en texte plein, les autres en gris. Une ligne de texte dit le prochain jalon. */
+  /* LA FRISE DES JALONS, EN CHAPELET (Antoni, 19/12/2026, maquette C2 ; avant : une barre de J+0 à J+30, maquette B du 10/11/2026). Cinq pastilles à intervalles ÉGAUX
+     (J+1, J+7, J+30, J+100, 1 an : sur une barre à l'échelle, J+1, J+7 et J+30 auraient tenu dans 21 px alors que leurs étiquettes en font 34 à 44, mesuré le 19/12/2026 à
+     320 px), reliées par un trait qui avance chaque jour entre deux pastilles. Passées : pleines, à l'accent (donc au cycle) ; la prochaine : cerclée de texte. La frise est un
+     VRAI BOUTON (règle du dépôt) de 48 px au moins : il ouvre la feuille « Jalons ». */
+  .frise-jalons{display:block; width:calc(100% - 4px); min-height:48px; margin:10px 2px 2px; padding:0; border:0; border-radius:var(--r-sm); background:none; color:inherit; font:inherit;
+    font-size:var(--fs-xs); line-height:1.2; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .frise-jalons[hidden]{display:none;}
+  .frise-jalons:focus-visible{outline:2px solid var(--text); outline-offset:2px;}
+  .frise-jalons .fj-chap{position:relative; display:flex; justify-content:space-between; padding-top:2px;}
+  .frise-jalons .fj-rail, .frise-jalons .fj-plein{position:absolute; left:10%; top:9px; height:3px; border-radius:var(--r-full);}
+  .frise-jalons .fj-rail{right:10%; background:color-mix(in srgb, var(--text-dim) 35%, transparent);}
+  .frise-jalons .fj-plein{background:var(--c-fond);}
+  /* 17/11/2026 : sans le cycle, le trait est un dégradé du bleu au rose du logo ; AVEC le cycle il garde sa couleur qui suit l'accent (un contrôle l'exige depuis le 11/11). */
+  html:not(.cycle-couleur) .frise-jalons .fj-plein{background:linear-gradient(90deg, var(--cycle-a), var(--cycle-b));}
+  .frise-jalons .fj-pt{position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; width:20%; text-align:center;}
+  .frise-jalons .fj-pastille{width:14px; height:14px; box-sizing:border-box; border-radius:var(--r-full); border:2px solid var(--text-dim); background:var(--bg-panel);}
+  .frise-jalons .fj-pt.passe .fj-pastille{background:var(--c-fond); border-color:var(--c-fond);}
+  .frise-jalons .fj-pt.prochain .fj-pastille{border-color:var(--text);}
+  .frise-jalons .fj-nom{font-weight:400; color:var(--text-dim); white-space:nowrap;}
+  .frise-jalons .fj-pt.passe .fj-nom{color:var(--c-texte); font-weight:700;}
+  .frise-jalons .fj-pt.prochain .fj-nom{color:var(--text); font-weight:700;}
+  .frise-jalons .fj-texte{display:block; margin-top:6px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   /* 12 px, pas 11 (21/11/2026) : la règle du dépôt est « aucun texte sous 12 px » ; depuis la sortie, la frise est visible et le contrôle « texte 12 px » l'a relevée (20 éléments à 11 px,
      à 320 comme à 390 px). La ligne des repères passe de 14 à 15 px pour garder la même marge sous le texte plus haut. */
-  .frise-jalons{margin:10px 2px 2px; font-size:var(--fs-xs); line-height:1.2;}
-  .frise-jalons[hidden]{display:none;}
-  .frise-jalons .fj-barre{position:relative; height:6px; border-radius:var(--r-full); background:color-mix(in srgb, var(--text-dim) 28%, transparent);}
-  .frise-jalons .fj-plein{position:absolute; left:0; top:0; bottom:0; border-radius:var(--r-full); background:var(--c-fond);}
-  /* 17/11/2026 : sans le cycle, la frise est un dégradé du bleu au rose du logo ; AVEC le cycle elle garde sa couleur qui suit l'accent (un contrôle l'exige depuis le 11/11). */
-  html:not(.cycle-couleur) .frise-jalons .fj-plein{background:linear-gradient(90deg, var(--cycle-a), var(--cycle-b));}
-  .frise-jalons .fj-repere{position:absolute; top:-3px; width:2px; height:12px; margin-left:-1px; border-radius:var(--r-full); background:var(--text-dim);}
-  .frise-jalons .fj-repere.passe{background:var(--c-fond);}
-  .frise-jalons .fj-reperes{position:relative; height:15px; margin-top:4px;}
-  .frise-jalons .fj-nom{position:absolute; top:0; white-space:nowrap; color:var(--text-dim);}
-  .frise-jalons .fj-nom.passe{color:var(--c-texte); font-weight:700;}
-  .frise-jalons .fj-nom.prochain{color:var(--text); font-weight:700;}
-  .frise-jalons .fj-nom.dernier{transform:translateX(-100%);}
-  .frise-jalons .fj-texte{margin-top:4px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   /* LES BORDURES DES TUILES ET DES CARTES (Antoni, 11/11/2026 : « fais pareil sur la bordure des cartes et des
      tuiles », 2 px, « même les tuiles grisées, les bordures pas le texte »). Même dégradé conique que le cadre de
      l'écran, et la MÊME horloge : l'angle --bord-ang est animé par cycle-bord (24 pas en 4 s, comme cycle-cadre),
@@ -2429,6 +2432,28 @@
     border:1px solid var(--line); border-radius:var(--r-md); padding:20px;
     max-height:calc(100vh - 32px);
   }
+  /* La feuille « Jalons » (19/12/2026) a le même gabarit que celle du compteur. */
+  #jalonsOverlay{align-items:center;}
+  #jalonsOverlay .sheet-panel{
+    border:1px solid var(--line); border-radius:var(--r-md); padding:20px;
+    max-height:calc(100vh - 32px);
+  }
+  /* LA FEUILLE « JALONS » (19/12/2026) : le jour en cours, le compte à rebours du prochain jalon, puis une ligne par jalon avec sa date et son heure exactes (heure de Paris). */
+  .jalons-jour{margin:0 0 2px; font-size:var(--fs-m); color:var(--text-dim);}
+  .jalons-prochain{margin:0 0 14px; font-size:var(--fs-l); font-weight:700;}
+  .jalons-liste{list-style:none; margin:0; padding:0;}
+  .jalon-ligne{position:relative; display:grid; grid-template-columns:20px 1fr auto; column-gap:8px; padding-bottom:12px; font-size:var(--fs-m);}
+  .jalon-ligne:last-child{padding-bottom:0;}
+  .jalon-ligne:not(:last-child)::before{content:""; position:absolute; left:8px; top:18px; bottom:0; width:2px; background:color-mix(in srgb, var(--text-dim) 35%, transparent);}
+  .jalon-pastille{grid-row:1; width:14px; height:14px; margin-top:2px; box-sizing:border-box; border-radius:var(--r-full); border:2px solid var(--text-dim); background:var(--bg-panel); position:relative;}
+  .jalon-ligne.passe .jalon-pastille{background:var(--c-fond); border-color:var(--c-fond);}
+  .jalon-ligne.prochain .jalon-pastille{border-color:var(--text);}
+  .jalon-nom{font-weight:400; color:var(--text-dim);}
+  .jalon-ligne.passe .jalon-nom{color:var(--c-texte); font-weight:700;}
+  .jalon-ligne.prochain .jalon-nom{color:var(--text); font-weight:700;}
+  .jalon-etat{color:var(--text-dim); text-align:right;}
+  .jalon-ligne.prochain .jalon-etat{color:var(--text); font-weight:700;}
+  .jalon-date{grid-column:2 / 4; color:var(--text-dim); font-size:var(--fs-s);}
   .sheet-handle{
     width:36px; height:4px; border-radius:var(--r-xs); background:var(--line);
     margin:0 auto 16px;
@@ -3018,13 +3043,16 @@
   .compteur-tuiles{grid-auto-columns:minmax(34px, max(52px, min(2.6rem, 21vw)));}
   .compteur-tuiles span{font-size:min(var(--fs-xs), 4.2vw);}
   .frise-jalons{font-size:min(var(--fs-xs), 3.8vw);}   /* 3,8 vw = 12,2 px à 320 px : jamais sous la taille normale */
-  .frise-jalons .fj-reperes{height:calc(var(--fs-xs) * 1.25);}
   /* Ces trois textes gardent leur comportement d'origine (une ligne, points de suspension : le test « chevron » l'exige pour « 500 affichés · 500 non lus · 142 masqués » de 320 à 430 px) et ne
      passent à la ligne que si le texte est agrandi : la condition est en em DU CONTENEUR, dont la police fait 12 px à la taille normale (la boîte fait 24 à 27 em à 320-390 px) et 24 px à 200 % (12 à 13,7 em) : le seuil de 15 em sépare les deux. */
   .comptage-ligne, .frise-jalons, .card-src-row{container-type:inline-size;}
   @container (max-width:15em){
     .comptage-ligne #countLine{white-space:normal; overflow:visible; text-overflow:clip;}
     .frise-jalons .fj-texte{white-space:normal; overflow:visible; text-overflow:clip;}
+    /* Texte agrandi (la boîte fait moins de 15 em) : cinq étiquettes de 20 % ne tiennent plus côte à côte. Seule celle du PROCHAIN jalon reste, sous sa pastille ; la ligne de texte
+       dit déjà tout le reste. */
+    .frise-jalons .fj-pt:not(.prochain) .fj-nom{display:none;}
+    .frise-jalons .fj-pt.prochain .fj-nom{overflow:visible;}
     .card-src{white-space:normal; overflow-wrap:anywhere;}
   }
   .stats-onglets{flex-wrap:wrap;}
@@ -3258,8 +3286,8 @@
       </button>
       <span class="compteur-sous"></span>
     </div>
-    <!-- La frise des jalons J+1, J+7, J+30 : seulement après la sortie, remplie par friseJalons(). -->
-    <div id="friseJalons" class="frise-jalons" hidden></div>
+    <!-- La frise des jalons (chapelet) : seulement après la sortie, remplie par friseJalons() ; un vrai bouton, il ouvre la feuille « Jalons ». -->
+    <button type="button" id="friseJalons" class="frise-jalons" onclick="ouvreJalons()" hidden></button>
     <!-- Ce que le robot a fait à son dernier passage. Placé SOUS la tuile
          du compteur : au-dessus, il séparait le nombre d'articles des actions
          qui le modifient, alors que ce bloc existe justement pour les tenir
@@ -3424,6 +3452,17 @@
       <button class="icon-btn" onclick="fermeCompteur()" aria-label="Fermer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
     </div>
     <div id="compteurContenu"></div>
+  </div>
+</div>
+
+<!-- ---------- La feuille « Jalons » (19/12/2026) : ouverte en touchant la frise sous le compteur ---------- -->
+<div class="overlay" id="jalonsOverlay" onclick="fermeJalonsSurFond(event)">
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="titreJalons">
+    <div class="settings-title">
+      <span id="titreJalons">Jalons après la sortie</span>
+      <button class="icon-btn" onclick="fermeJalons()" aria-label="Fermer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="jalonsContenu"></div>
   </div>
 </div>
 
@@ -3672,8 +3711,8 @@
         <input type="checkbox" id="friseJalonsCase" onchange="basculeFriseJalons(this.checked)">
       </div>
       <div class="setting-desc" hidden>
-        Après la sortie, une frise sous le compteur marque J+1, J+7 et J+30 : les jalons passés sont pleins, le
-        prochain dit dans combien de jours il arrive. Rien n'apparaît avant la sortie.
+        Après la sortie, une frise sous le compteur marque J+1, J+7, J+30, J+100 et 1 an : les jalons passés sont pleins, le
+        prochain dit dans combien de jours il arrive, et un appui ouvre le détail avec les dates. Rien n'apparaît avant la sortie ; la frise disparaît d'elle-même une semaine après le premier anniversaire.
       </div>
       <div class="setting-desc" hidden>
         Le rayon des coins arrondis du BAS de ton écran : le cadre les suit (ceux du haut restent droits). Tire le curseur : le cadre
@@ -10442,35 +10481,102 @@ function palierCompteur(diff){
   return "";
 }
 
-// LA FRISE DES JALONS (10/11/2026). Les jalons sont des jours civils à Paris depuis la sortie, comme « J+N » ;
-// la barre se remplit en continu sur 30 jours (la durée écoulée en millisecondes). Rien avant la sortie, rien si la
-// case des Réglages est décochée.
-const JALONS_APRES = [1, 7, 30];
+// LA FRISE DES JALONS (10/11/2026 ; chapelet depuis le 19/12/2026). Les jalons sont des jours civils à Paris depuis la sortie, comme « J+N ». Cinq pastilles à intervalles
+// égaux, reliées par un trait qui avance entre deux pastilles à mesure que le temps passe : l'échelle réelle ne tenait pas (voir le CSS). Rien avant la sortie, rien si la case
+// des Réglages est décochée, et plus rien une semaine après le dernier jalon (la frise ne reste pas sous le compteur pour toujours).
+const JALONS_APRES = [1, 7, 30, 100, 365];
+const JALONS_FIN_DE_VIE = 7;
+function nomJalon(j){ return j === 365 ? "1 an" : "J+" + j; }
+function jourDepuisSortie(now){ return -ecartJoursCivils(jourParis(now), jourParis(GTA6_RELEASE)); }
+// Minuit de Paris du jour J+N : composantes de la sortie en heure de Paris, jour décalé de N (Date.UTC absorbe le dépassement de mois), puis retour à l'instant UTC.
+function instantJalon(j){ const c = composantesParis(GTA6_RELEASE); return instantParis(c.an, c.mois, c.jour + j, 0, 0, 0, 0); }
+function textProchainJalon(jourN){
+  const prochain = JALONS_APRES.find(j => jourN < j);
+  if(prochain === undefined) return "1 an déjà passé";
+  return "Prochain jalon : " + nomJalon(prochain) + (prochain - jourN === 1 ? ", demain" : ", dans " + (prochain - jourN) + " j");
+}
 function friseJalons(now, diff){
   const el = document.getElementById("friseJalons");
   if(!el) return;
-  if(diff > 0 || settings.friseJalons === false){ el.hidden = true; if(el.firstChild) el.textContent = ""; delete el.dataset.etat; return; }
   const dernier = JALONS_APRES[JALONS_APRES.length - 1];
-  const jourN = -ecartJoursCivils(jourParis(now), jourParis(GTA6_RELEASE));
-  const part = Math.min(1, Math.max(0, (now - GTA6_RELEASE) / (dernier * 86400000)));
+  const jourN = diff > 0 ? -1 : jourDepuisSortie(now);
+  if(diff > 0 || settings.friseJalons === false || jourN >= dernier + JALONS_FIN_DE_VIE){ el.hidden = true; if(el.firstChild) el.textContent = ""; delete el.dataset.etat; return; }
+  const n = JALONS_APRES.length;
+  const passes = JALONS_APRES.filter(j => jourN >= j).length;
   const prochain = JALONS_APRES.find(j => jourN < j);
-  const pc = x => (Math.round(x * 1000) / 10) + "%";
-  let reperes = "", noms = "";
-  for(const j of JALONS_APRES){
-    const passe = jourN >= j, fin = j === dernier;
-    const cls = (passe ? " passe" : "") + (j === prochain ? " prochain" : "");
-    reperes += '<i class="fj-repere' + (passe ? " passe" : "") + '" style="left:' + pc(j / dernier) + '"></i>';
-    noms += '<span class="fj-nom' + cls + (fin ? " dernier" : "") + '" style="left:' + pc(j / dernier) + '">J+' + j + (passe ? " \u2713" : "") + '</span>';
+  // Le trait part du centre de la 1re pastille (10 % de la largeur) ; une largeur en % de la boîte entière. Il avance en continu dans l'étape en cours, arrondi au dixième de pour
+  // cent : sur 100 jours c'est une réécriture toutes les quelques heures, pas toutes les secondes.
+  const centre = k => (k + 0.5) / n * 100;
+  let plein = 0;
+  if(prochain === undefined) plein = centre(n - 1) - centre(0);
+  else if(passes > 0){
+    const prec = JALONS_APRES[passes - 1];
+    const frac = Math.min(1, Math.max(0, ((now - GTA6_RELEASE) / 86400000 - prec) / (prochain - prec)));
+    plein = centre(passes - 1) - centre(0) + (centre(passes) - centre(passes - 1)) * frac;
   }
-  const texte = prochain === undefined ? "Les 30 premiers jours sont passés"
-    : "Prochain jalon : J+" + prochain + (prochain - jourN === 1 ? ", demain" : ", dans " + (prochain - jourN) + " j");
-  const html = '<div class="fj-barre" aria-hidden="true"><i class="fj-plein" style="width:' + pc(part) + '"></i>' + reperes + '</div>'
-    + '<div class="fj-reperes" aria-hidden="true">' + noms + '</div>'
-    + '<div class="fj-texte">' + texte + '</div>';
-  el.setAttribute("role", "img");
-  el.setAttribute("aria-label", "Jalons après la sortie : " + texte + ". Jour " + jourN + ".");
-  if(el.dataset.etat !== html){ el.innerHTML = html; el.dataset.etat = html; }
+  plein = Math.round(plein * 10) / 10;
+  let pastilles = "", visible = "";
+  for(const j of JALONS_APRES){
+    const passe = jourN >= j;
+    // Pas de « \u2713 » dans l'étiquette : à 320 px, « J+100 \u2713 » et « 1 an \u2713 » se touchaient (2 px mesurés). Passé = pastille pleine + étiquette grasse, jamais la couleur seule.
+    const nom = nomJalon(j);
+    pastilles += '<span class="fj-pt' + (passe ? " passe" : "") + (j === prochain ? " prochain" : "") + '"><i class="fj-pastille"></i><b class="fj-nom">' + nom + '</b></span>';
+    visible += nom + " ";
+  }
+  const texte = textProchainJalon(jourN);
+  const html = '<span class="fj-chap" aria-hidden="true"><i class="fj-rail"></i><i class="fj-plein" style="width:' + plein + '%"></i>' + pastilles + '</span>'
+    + '<span class="fj-texte" aria-hidden="true">' + texte + '</span>';
+  // Le nom reprend TOUT le texte affiché (étiquette dans le nom, WCAG 2.5.3), puis dit ce que fait l'appui.
+  // Tout dans le même « si » : réécrire le nom à chaque seconde, même identique, compte comme une mutation du DOM pour les lecteurs d'écran et les observateurs.
+  if(el.dataset.etat !== html){
+    el.setAttribute("aria-label", visible + texte + " \u2014 " + passes + " jalon" + (passes > 1 ? "s" : "") + " sur " + n + " pass\u00e9" + (passes > 1 ? "s" : "") + " \u2014 ouvrir le d\u00e9tail");
+    el.innerHTML = html; el.dataset.etat = html;
+  }
   el.hidden = false;
+}
+
+// LA FEUILLE « JALONS » (19/12/2026) : le jour en cours, le compte à rebours du prochain jalon (chaque seconde, comme le détail du compteur), puis une ligne par jalon avec sa date et
+// son heure exacte en heure de Paris. Même gabarit et même gestion du clavier que la feuille du compteur.
+let battementJalons = null;
+function majPanneauJalons(){
+  const el = document.getElementById("jalonsContenu");
+  if(!el) return;
+  const now = new Date();
+  const jourN = jourDepuisSortie(now);
+  const prochain = JALONS_APRES.find(j => jourN < j);
+  const p2 = x => String(x).padStart(2, "0");
+  let tete = '<p class="jalons-jour">Aujourd\u2019hui : J+' + jourN + '</p>';
+  if(prochain === undefined) tete += '<p class="jalons-prochain">1 an déjà passé</p>';
+  else {
+    const d = decoupe(instantJalon(prochain) - now);
+    tete += '<p class="jalons-prochain">' + escapeHtml(nomJalon(prochain)) + " dans " + d.j + " j " + p2(d.h) + " h " + p2(d.m) + " min " + p2(d.s) + " s</p>";
+  }
+  let lignes = "";
+  for(const j of JALONS_APRES){
+    const passe = jourN >= j, t = instantJalon(j);
+    const etat = passe ? "passé" : (j - jourN === 1 ? "demain" : "dans " + (j - jourN) + " j");
+    const date = dateParis(t, "jalon", {day: "numeric", month: "short", year: "numeric"}) + " à " + heureMinuteParis(t);
+    lignes += '<li class="jalon-ligne' + (passe ? " passe" : "") + (j === prochain ? " prochain" : "") + '"><i class="jalon-pastille" aria-hidden="true"></i>'
+      + '<b class="jalon-nom">' + escapeHtml(j === 365 ? "1 an (J+365)" : "J+" + j) + '</b><span class="jalon-etat">' + etat + '</span>'
+      + '<span class="jalon-date">' + escapeHtml(date) + '</span></li>';
+  }
+  const html = tete + '<ul class="jalons-liste">' + lignes + '</ul>';
+  if(el.dataset.etat !== html){ el.innerHTML = html; el.dataset.etat = html; }
+}
+function ouvreJalons(){
+  majPanneauJalons();
+  document.getElementById("jalonsOverlay").classList.add("open");
+  debutDialogue("jalonsOverlay", { fermer: fermeJalons });
+  if(battementJalons) clearInterval(battementJalons);
+  battementJalons = setInterval(majPanneauJalons, 1000);
+}
+function fermeJalons(){
+  if(battementJalons){ clearInterval(battementJalons); battementJalons = null; }
+  document.getElementById("jalonsOverlay").classList.remove("open");
+  finDialogue("jalonsOverlay");
+}
+function fermeJalonsSurFond(e){
+  if(e.target.id === "jalonsOverlay") fermeJalons();
 }
 // LA PHOTO DE FOND. Une classe sur <html> (photo-fond) et une variable (--photo-voile) : tout le reste est dans la feuille de style. Le voile
 // vient d'un réglage sauvegardé, donc d'une entrée non fiable : il est ramené entre 30 et 85, et n'importe quoi d'autre qu'un vrai « true »

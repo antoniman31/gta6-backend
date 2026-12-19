@@ -13614,3 +13614,15 @@ Changement : `elague_cache_decodage(cache, items, vus=())` garde aussi les entr�
 
 Contrôle ajouté : `test_le_cache_de_decodage_garde_les_vieux_liens_que_google_resert` (6 vérifications : faux décodeur, vieux lien gardé, lien disparu retiré, aucun redécodage au passage suivant, compatibilité à deux arguments, câblage de `main`). Gain non mesuré : à lire sur les premiers passages après la fusion (« Décodages de ce passage » et la durée « Terminé en … »).
 
+### Frise des jalons jusqu'à un an, en chapelet, et feuille « Jalons » — 19/12/2026
+
+Demandé par Antoni (« augmenter les jalons de sortie jusqu'à 1 an, propose des visuels »), puis visuel choisi : **C2** (chapelet, trait continu) ; « quand on appuie dessus, une fenêtre s'ouvre, c'est C4 » ; jalons J+1, J+7, J+30, J+100 et 1 an ; plus un message Discord par jalon (à part, une autre PR).
+
+Mesure qui a imposé la forme : la barre fait 254 px à 320 px d'écran ; sur une échelle linéaire d'un an, J+1, J+7 et J+30 tiendraient dans 21 px pour des étiquettes de 34 à 44 px. D'où cinq pastilles à intervalles égaux. Erreur de ma part, mesurée puis corrigée dans les maquettes : j'avais annoncé que cinq jalons tenaient avec « J+365 ✓ » ; à 320 px « J+100 ✓ » et le dernier se touchaient (2 px dans l'app réelle). Le dernier jalon s'écrit « 1 an » et le « ✓ » est retiré des étiquettes (pastille pleine + étiquette grasse : jamais la couleur seule) ; écart minimal mesuré ensuite : 16 px à 320 px, 30 px à 390 px.
+
+Changement (`docs/index.html`, `sw.js` v168) : `JALONS_APRES = [1, 7, 30, 100, 365]` ; `friseJalons` produit un chapelet dans un vrai `<button>` de 48 px au moins (55 px mesurés, 43 avant) dont le nom reprend tout le texte affiché, dit combien de jalons sont passés et ce que fait l'appui ; le trait avance dans l'étape en cours (arrondi au dixième de pour cent, aucune réécriture pendant cinq secondes de compteur : mesuré avec un observateur de mutations) ; la frise se retire d'elle-même une semaine après J+365. Texte agrandi : sous 15 em de boîte, seule l'étiquette du prochain jalon reste. La feuille « Jalons » reprend le gabarit et la gestion du clavier de la feuille du compteur : jour en cours, compte à rebours du prochain jalon à la seconde, une ligne par jalon avec date et heure exacte en heure de Paris. Le texte de la case des Réglages est mis à jour.
+
+Contrôle réécrit : `test_frise_des_jalons` (de l'ancienne frise : positions à 3, 23 et 100 % qui n'ont plus de sens, volontairement). Nouveaux contrôles : vrai bouton, zone tactile, cinq pastilles, trait attendu à huit dates, fin de vie, pastille pleine ou anneau, cycle, zéro mutation, feuille (ouverture, texte, dates, compte à rebours, trois façons de fermer, focus rendu), géométrie de 320 à 430 px (étiquettes séparées de 8 px au moins). Rejoué contre le code d'avant : les contrôles du bouton, des pastilles, de la zone tactile et du nom échouent.
+
+Non vérifié sur l'appareil réel : le rendu sur le S26 (320 et 390 px), l'appui qui ouvre la feuille, le texte agrandi au maximum.
+
