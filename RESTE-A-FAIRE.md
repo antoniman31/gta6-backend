@@ -177,3 +177,8 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 - Après la fusion de la PR « cache des vieux liens », lire sur 3 passages « Décodages de ce passage » et « Terminé en … s » : le nombre de liens décodés doit tomber très en dessous de 500, et la durée sous les ~430 s d'avant. Si non, rouvrir.
 - Vérification de l'heure de Paris (#370) sur l'appareil réel : non faite (Antoni a choisi de ne pas la tester).
 
+## Frise des jalons en chapelet (19/12/2026)
+
+- **À regarder sur le S26** : la frise sous le compteur (cinq pastilles, trait qui avance, étiquettes qui ne se touchent pas à 320 et 390 px), l'appui qui ouvre la feuille « Jalons » (jour en cours, compte à rebours, dates), sa fermeture (bouton, fond, geste retour), le texte agrandi au maximum (seule l'étiquette du prochain jalon reste).
+- **Reste, une autre PR** : un message Discord à chaque jalon (J+100, 1 an) ; le robot a déjà `JALONS_JOURS` et `JALONS_HEURES` pour le compte à rebours avant la sortie.
+

@@ -9711,19 +9711,37 @@ def test_grand_moment_de_minuit(nav, url):
 
 
 def test_frise_des_jalons(nav, url):
-    """La frise des jalons J+1, J+7, J+30 après la sortie (Antoni, 10/11/2026, maquette B)."""
-    print("\n[jalons] la frise : cachée avant la sortie, remplie en continu, jalons à leur place, 320 et 390 px, case des Réglages")
+    """La frise des jalons en chapelet (Antoni, 19/12/2026, maquette C2) et la feuille « Jalons » qu'elle ouvre.
+
+    Avant : une barre de J+0 à J+30 avec J+1, J+7 et J+30 posés à leur place (maquette B du 10/11/2026). Depuis le 19/12/2026 : cinq pastilles à intervalles égaux
+    (J+1, J+7, J+30, J+100, 1 an), reliées par un trait qui avance entre deux pastilles ; un vrai bouton de 48 px au moins, qui ouvre une feuille avec le jour en cours, le
+    compte à rebours du prochain jalon et une ligne par jalon (date et heure de Paris). La frise disparaît une semaine après le premier anniversaire.
+    """
+    print("\n[jalons] le chapelet : caché avant la sortie, bouton de 48 px, trait continu, cinq pastilles, feuille, fin de vie, 320 à 430 px")
     from datetime import datetime, timezone
     SORTIE = datetime(2026, 11, 18, 23, 0, tzinfo=timezone.utc)   # 19/11/2026 00:00 à Paris
+    JALONS = [1, 7, 30, 100, 365]
     LIT = """() => { const f = document.getElementById('friseJalons'); const r = f.getBoundingClientRect();
-        const noms = Array.from(f.querySelectorAll('.fj-nom')).map(n => { const b = n.getBoundingClientRect();
-            return {t: n.textContent, l: b.left, r: b.right, cls: n.className}; });
+        const noms = Array.from(f.querySelectorAll('.fj-pt')).map(n => { const b = n.querySelector('.fj-nom').getBoundingClientRect();
+            return {t: n.querySelector('.fj-nom').textContent, l: b.left, r: b.right, cls: n.className}; });
         const pl = f.querySelector('.fj-plein'), tx = f.querySelector('.fj-texte');
-        return {attr: f.hidden, cache: f.hidden || r.height === 0, vide: f.children.length === 0, h: r.height, l: r.left, r: r.right, iw: innerWidth,
+        return {tag: f.tagName, attr: f.hidden, cache: f.hidden || r.height === 0, vide: f.children.length === 0, h: r.height, w: r.width, l: r.left, r: r.right, iw: innerWidth,
                 largeur: pl ? parseFloat(pl.style.width) : null, texte: tx ? tx.textContent : null,
                 debord: tx ? tx.scrollWidth > tx.clientWidth : null, noms,
-                repPasses: f.querySelectorAll('.fj-repere.passe').length, aria: f.getAttribute('aria-label'),
+                passes: f.querySelectorAll('.fj-pt.passe').length, prochains: f.querySelectorAll('.fj-pt.prochain').length, aria: f.getAttribute('aria-label'),
                 fond: pl ? getComputedStyle(pl).backgroundColor : null}; }"""
+    def trait_attendu(t, jalons_passes):
+        """Largeur du trait en % de la boîte : du centre de la 1re pastille jusqu'au point atteint dans l'étape en cours (même formule que l'app)."""
+        n = len(JALONS)
+        centre = lambda k: (k + 0.5) / n * 100
+        if jalons_passes == 0:
+            return 0.0
+        if jalons_passes == n:
+            return centre(n - 1) - centre(0)
+        prec, prochain = JALONS[jalons_passes - 1], JALONS[jalons_passes]
+        ecoule = (t - SORTIE).total_seconds() / 86400
+        frac = min(1.0, max(0.0, (ecoule - prec) / (prochain - prec)))
+        return centre(jalons_passes - 1) - centre(0) + (centre(jalons_passes) - centre(jalons_passes - 1)) * frac
     # Avant la sortie : rien.
     ctx, page, erreurs = _ouvre_effets(nav, url, VEILLE, {})
     e = page.evaluate(LIT)
@@ -9734,39 +9752,100 @@ def test_frise_des_jalons(nav, url):
            ("2026-11-19T23:30:00Z", 1, 1, "Prochain jalon : J+7, dans 6 j"),
            ("2026-11-21T12:00:00Z", 2, 1, "Prochain jalon : J+7, dans 5 j"),
            ("2026-11-26T12:00:00Z", 7, 2, "Prochain jalon : J+30, dans 23 j"),
-           ("2026-12-19T12:00:00Z", 30, 3, "Les 30 premiers jours sont passés"),
-           ("2027-02-01T12:00:00Z", 74, 3, "Les 30 premiers jours sont passés")]
+           ("2026-12-19T12:00:00Z", 30, 3, "Prochain jalon : J+100, dans 70 j"),
+           ("2027-02-27T12:00:00Z", 100, 4, "Prochain jalon : 1 an, dans 265 j"),
+           ("2027-11-20T12:00:00Z", 366, 5, "1 an déjà passé"),
+           ("2027-11-25T12:00:00Z", 371, 5, "1 an déjà passé")]
     for instant, jour, passes, texte in cas:
         ctx, page, erreurs = _ouvre_effets(nav, url, instant, {})
         e = page.evaluate(LIT)
         t = datetime.strptime(instant, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-        attendu = min(100.0, max(0.0, (t - SORTIE).total_seconds() / (30 * 86400) * 100))
+        attendu = trait_attendu(t, passes)
         etiq = "J+%d" % jour
         check(not e["cache"], "[jalons %s] la frise est visible après la sortie" % etiq)
+        check(e["tag"] == "BUTTON", "[jalons %s] c'est un vrai bouton (%s)" % (etiq, e["tag"]))
+        check(len(e["noms"]) == 5 and [n["t"] for n in e["noms"]] == ["J+1", "J+7", "J+30", "J+100", "1 an"],
+              "[jalons %s] cinq pastilles : J+1, J+7, J+30, J+100, 1 an (%s)" % (etiq, [n["t"] for n in e["noms"]]))
         check(e["largeur"] is not None and abs(e["largeur"] - attendu) < 0.2,
-              "[jalons %s] le remplissage suit le temps écoulé (%s %% pour %.2f %%)" % (etiq, e["largeur"], attendu))
-        check(e["repPasses"] == passes, "[jalons %s] %d jalon(s) passé(s) (%d)" % (etiq, passes, e["repPasses"]))
+              "[jalons %s] le trait suit le temps écoulé dans l'étape (%s %% pour %.2f %%)" % (etiq, e["largeur"], attendu))
+        check(e["passes"] == passes, "[jalons %s] %d jalon(s) passé(s) (%d)" % (etiq, passes, e["passes"]))
+        check(e["prochains"] == (0 if passes == 5 else 1), "[jalons %s] une seule pastille « prochaine » tant qu'il en reste (%d)" % (etiq, e["prochains"]))
         check(e["texte"] == texte, "[jalons %s] le texte dit « %s » (%s)" % (etiq, texte, e["texte"]))
         check(not e["debord"], "[jalons %s] le texte tient sur sa ligne" % etiq)
-        check(e["aria"] and texte in e["aria"], "[jalons %s] le lecteur d'écran reçoit la même phrase (%s)" % (etiq, e["aria"]))
+        check(e["aria"] and texte in e["aria"] and "ouvrir le détail" in e["aria"] and ("%d jalon" % passes) in e["aria"],
+              "[jalons %s] le nom du bouton reprend le texte, dit combien de jalons sont passés et ce que fait l'appui (%s)" % (etiq, e["aria"]))
+        check(e["h"] >= 48 and e["w"] >= 48, "[jalons %s] zone tactile d'au moins 48 px (%.0f × %.0f)" % (etiq, e["w"], e["h"]))
         check(not erreurs, "[jalons %s] aucune erreur JavaScript (%s)" % (etiq, erreurs[:1]))
         ctx.close()
-    # Les jalons passés sont cochés, les trois sont à leur place sur la barre (3 %, 23 %, 100 %).
+    # Fin de vie : une semaine après le jour du dernier jalon (J+365 = 19/11/2027), la frise se retire d'elle-même.
+    for instant, visible in (("2027-11-25T12:00:00Z", True), ("2027-11-26T12:00:00Z", False), ("2028-03-01T12:00:00Z", False)):
+        ctx, page, _ = _ouvre_effets(nav, url, instant, {})
+        e = page.evaluate(LIT)
+        check(e["cache"] != visible, "[jalons fin de vie %s] la frise est %s" % (instant[:10], "encore là" if visible else "retirée"))
+        ctx.close()
+    # Les repères passés sont à l'accent, le prochain a le contour du texte : la pastille PLEINE dit « passé » sans la couleur.
     ctx, page, _ = _ouvre_effets(nav, url, "2026-11-26T12:00:00Z", {})
     e = page.evaluate(LIT)
-    check([n["t"] for n in e["noms"]] == ["J+1 \u2713", "J+7 \u2713", "J+30"], "[jalons] J+1 et J+7 cochés, J+30 non (%s)" % [n["t"] for n in e["noms"]])
-    pos = page.evaluate("() => Array.from(document.querySelectorAll('#friseJalons .fj-repere')).map(r => parseFloat(r.style.left))")
-    check(len(pos) == 3 and abs(pos[0] - 100 / 30) < 0.2 and abs(pos[1] - 700 / 30) < 0.2 and abs(pos[2] - 100) < 0.2,
-          "[jalons] les repères sont à leur place sur la barre (%s)" % pos)
+    check([n["cls"].replace("fj-pt", "").strip() for n in e["noms"]] == ["passe", "passe", "prochain", "", ""], "[jalons] J+1 et J+7 passés, J+30 prochain (%s)" % [n["cls"] for n in e["noms"]])
+    pastilles = page.evaluate("() => Array.from(document.querySelectorAll('#friseJalons .fj-pt')).map(p => { const cs = getComputedStyle(p.querySelector('.fj-pastille')); return [cs.backgroundColor, cs.borderTopColor]; })")
+    check(pastilles[0][0] == pastilles[0][1] and pastilles[2][0] != pastilles[2][1],
+          "[jalons] une pastille passée est PLEINE (fond = bord), une à venir est un anneau (%s, %s)" % (pastilles[0], pastilles[2]))
     ctx.close()
-    # Le cycle : le remplissage change de couleur avec l'accent (cycle allumé de force : on est au huitième jour).
+    # Le cycle : le trait change de couleur avec l'accent (cycle allumé de force : on est au huitième jour).
     ctx, page, _ = _ouvre_effets(nav, url, "2026-11-26T12:00:00Z", {"cycleCouleurs": True})
     couleurs = []
     for t in (0, 2000):
         page.evaluate("(t) => { for(const a of document.getAnimations()){ if((a.animationName || '').startsWith('cycle-')){ a.pause(); a.currentTime = t; } } }", t)
         page.wait_for_timeout(150)
         couleurs.append(page.evaluate(LIT)["fond"])
-    check(couleurs[0] != couleurs[1], "[jalons] le remplissage suit le cycle de couleur (%s, %s)" % tuple(couleurs))
+    check(couleurs[0] != couleurs[1], "[jalons] le trait suit le cycle de couleur (%s, %s)" % tuple(couleurs))
+    ctx.close()
+    # Un seul repaint par changement de texte : le trait est arrondi au dixième de pour cent, donc rien ne bouge pendant des secondes.
+    ctx, page, _ = _ouvre_effets(nav, url, "2026-12-19T12:00:00Z", {})
+    page.evaluate("() => { window.__n = 0; new MutationObserver(m => { window.__n += m.length; }).observe(document.getElementById('friseJalons'), {childList: true, subtree: true, attributes: true}); }")
+    page.clock.run_for(5000)
+    check(page.evaluate("() => window.__n") == 0, "[jalons] cinq secondes de compteur ne réécrivent pas la frise (%s mutation(s))" % page.evaluate("() => window.__n"))
+    ctx.close()
+    # La feuille : s'ouvre au toucher, jour en cours, compte à rebours, cinq lignes avec date et heure de Paris, se ferme de trois façons, le focus revient sur la frise.
+    ctx, page, _ = _ouvre_effets(nav, url, "2026-12-19T12:00:00Z", {})
+    check(page.evaluate("() => !document.getElementById('jalonsOverlay').classList.contains('open')"), "[jalons feuille] fermée au départ")
+    page.click("#friseJalons")
+    page.wait_for_timeout(250)
+    f = page.evaluate("""() => { const o = document.getElementById('jalonsOverlay'), d = o.querySelector('[role=dialog]');
+        return {ouverte: o.classList.contains('open'), aria: d.getAttribute('aria-modal'), titre: document.getElementById('titreJalons').textContent,
+                jour: o.querySelector('.jalons-jour').textContent, prochain: o.querySelector('.jalons-prochain').textContent,
+                lignes: Array.from(o.querySelectorAll('.jalon-ligne')).map(l => [l.querySelector('.jalon-nom').textContent, l.querySelector('.jalon-etat').textContent,
+                    l.querySelector('.jalon-date').textContent, l.className]),
+                focus: document.activeElement && (document.activeElement.className || document.activeElement.id)}; }""")
+    check(f["ouverte"] and f["aria"] == "true", "[jalons feuille] un appui sur la frise l'ouvre, en dialogue modal")
+    check(f["titre"] == "Jalons après la sortie" and f["jour"] == "Aujourd’hui : J+30", "[jalons feuille] titre et jour en cours (%s, %s)" % (f["titre"], f["jour"]))
+    import re as _re
+    def secondes_restantes(txt):
+        m = _re.fullmatch(r"J\+100 dans (\d+) j (\d\d) h (\d\d) min (\d\d) s", txt)
+        return None if not m else ((int(m.group(1)) * 24 + int(m.group(2))) * 60 + int(m.group(3))) * 60 + int(m.group(4))
+    depart = secondes_restantes(f["prochain"])
+    # 12:00 UTC = 13:00 à Paris, 69 j 11 h avant minuit du 27/02/2027 ; l'horloge de test peut avoir avancé d'une ou deux secondes depuis l'installation.
+    check(depart is not None and 69 * 86400 + 11 * 3600 - 5 <= depart <= 69 * 86400 + 11 * 3600, "[jalons feuille] compte à rebours du prochain jalon, à la seconde (%s)" % f["prochain"])
+    attendu = [["J+1", "passé", "20 nov. 2026 à 00:00"], ["J+7", "passé", "26 nov. 2026 à 00:00"], ["J+30", "passé", "19 déc. 2026 à 00:00"],
+               ["J+100", "dans 70 j", "27 févr. 2027 à 00:00"], ["1 an (J+365)", "dans 335 j", "19 nov. 2027 à 00:00"]]
+    check([l[:3] for l in f["lignes"]] == attendu, "[jalons feuille] cinq lignes : jalon, état, date et heure de Paris (%s)" % [l[:3] for l in f["lignes"]])
+    check("prochain" in f["lignes"][3][3] and sum("passe" in l[3] for l in f["lignes"]) == 3, "[jalons feuille] trois passés, le prochain mis en avant")
+    page.clock.run_for(2000)
+    apres = secondes_restantes(page.evaluate("() => document.querySelector('#jalonsOverlay .jalons-prochain').textContent"))
+    check(apres is not None and 2 <= depart - apres <= 4, "[jalons feuille] le compte à rebours avance chaque seconde (%s s de moins)" % (None if apres is None else depart - apres))
+    for facon in ("bouton", "echap", "fond"):
+        if facon == "bouton":
+            page.click("#jalonsOverlay .icon-btn")
+        elif facon == "echap":
+            page.keyboard.press("Escape")
+        else:
+            page.mouse.click(5, 5)
+        page.wait_for_timeout(250)
+        etat = page.evaluate("() => ({ferme: !document.getElementById('jalonsOverlay').classList.contains('open'), focus: document.activeElement.id, intervalle: battementJalons})")
+        check(etat["ferme"] and etat["focus"] == "friseJalons" and etat["intervalle"] is None,
+              "[jalons feuille] fermée par %s, le focus revient sur la frise, le compte à rebours s'arrête (%s)" % (facon, etat))
+        if facon != "fond":
+            page.click("#friseJalons"); page.wait_for_timeout(250)
     ctx.close()
     # Les réglages : décocher cache la frise, recocher la remet.
     ctx, page, _ = _ouvre_effets(nav, url, "2026-11-26T12:00:00Z", {})
@@ -9781,9 +9860,9 @@ def test_frise_des_jalons(nav, url):
     page.wait_for_timeout(200)
     check(page.evaluate(LIT)["attr"] is False and not page.evaluate(LIT)["cache"], "[jalons] recochée, la frise revient")
     ctx.close()
-    # La géométrie à 320, 360, 390 et 430 px : tout tient, rien ne se touche.
-    for larg in (320, 360, 390, 430):
-        for instant in ("2026-11-18T23:30:00Z", "2026-11-26T12:00:00Z", "2026-12-19T12:00:00Z"):
+    # La géométrie de 320 à 430 px, à chaque étape : tout tient, les étiquettes sont dans la frise et ne se touchent pas.
+    for larg in (320, 360, 390, 412, 430):
+        for instant in ("2026-11-18T23:30:00Z", "2026-11-26T12:00:00Z", "2026-12-19T12:00:00Z", "2027-02-27T12:00:00Z", "2027-11-20T12:00:00Z"):
             ctx = nav.new_context(viewport={"width": larg, "height": 800}, timezone_id="Europe/Paris", reduced_motion="reduce")
             ctx.add_init_script("try{localStorage.setItem('gta6watch:settings-v1', JSON.stringify({splashActif:false}));}catch(e){}")
             ctx.clock.install(time=instant)
@@ -9794,12 +9873,11 @@ def test_frise_des_jalons(nav, url):
             e = page.evaluate(LIT)
             n = e["noms"]
             dedans = all(x["l"] >= e["l"] - 0.5 and x["r"] <= e["r"] + 0.5 for x in n)
-            separes = all(n[i]["r"] + 4 <= n[i + 1]["l"] for i in range(len(n) - 1))
-            check(dedans and separes and e["h"] < 70 and not e["debord"],
-                  "[jalons %d px, %s] étiquettes dans la frise (%s), séparées (%s), hauteur %.0f px, texte entier (%s)"
+            separes = all(n[i]["r"] + 8 <= n[i + 1]["l"] for i in range(len(n) - 1))
+            check(dedans and separes and e["h"] < 70 and e["h"] >= 48 and not e["debord"],
+                  "[jalons %d px, %s] étiquettes dans la frise (%s), séparées de 8 px au moins (%s), hauteur %.0f px, texte entier (%s)"
                   % (larg, instant[:10], dedans, separes, e["h"], not e["debord"]))
             ctx.close()
-
 
 def test_aucun_texte_oublie_du_cycle(nav, url):
     """Tout texte, sauf les titres d'articles, change de couleur avec le cycle (Antoni, 10/11/2026 : « on en a oublié »)."""
