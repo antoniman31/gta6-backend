@@ -8157,7 +8157,7 @@ def test_un_seul_juge_de_lactu_majeure():
 
 
 def test_icones_material():
-    """Les icônes sont des Material Design Icons en SVG, plus aucun emoji.
+    """Les icônes sont des Material Symbols arrondies en SVG, plus aucun emoji.
 
     Demandé par Antoni le 07/11/2026 (« supprime-moi les émoticônes et mets-moi
     les icônes Material Design de Google »), ce qui renverse le choix d'emojis
@@ -8165,7 +8165,7 @@ def test_icones_material():
     la page et vérifie qu'aucun pictogramme n'est resté, que chaque icône
     référencée existe dans le sprite, et que la coche de copie se teinte.
     """
-    print("\n[app] les icônes sont des Material Design Icons en SVG, sans emoji")
+    print("\n[app] les icônes sont des Material Symbols arrondies en SVG, sans emoji")
     import re, os
     html = open("docs/index.html", encoding="utf-8").read()
 
@@ -8188,6 +8188,12 @@ def test_icones_material():
           % (len(symboles), sorted(utilises - symboles) or "aucune"))
     check(not (symboles - utilises),
           "et le sprite ne porte aucune icône inutilisée (%s)" % (sorted(symboles - utilises) or "aucune"))
+
+    # Les Material Symbols se dessinent dans « 0 -960 960 960 », les anciennes Material Icons dans « 0 0 24 24 » : ce cadre
+    # dit d'un coup d'œil si une icône de l'ancien jeu est revenue au milieu des autres (règle commune « Design »).
+    cadres = dict(re.findall(r'<symbol id="i-([a-z_]+)" viewBox="([^"]+)"', html))
+    anciens = sorted(n for n, c in cadres.items() if c != "0 -960 960 960")
+    check(cadres and not anciens, "toutes viennent des Material Symbols (de l'ancien jeu : %s)" % (anciens or "aucune"))
 
     roles = {"settings": "réglages", "bar_chart": "statistiques", "local_fire_department": "actu majeure", "info": "informations",
              "visibility": "aperçu", "visibility_off": "spoiler", "link": "copier le lien",
