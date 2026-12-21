@@ -3,6 +3,18 @@
 Mis à jour le 16/11/2026. **Rien n'est cassé.** Ce fichier ne garde que ce qui reste ; l'historique (audits, lots faits, anciennes notes) est dans `JOURNAL.md`,
 sous « Ancien RESTE-A-FAIRE.md ». GTA VI sort le **19/11/2026 à 00:00, heure de Paris**. Tous les chiffres ci-dessous ont été mesurés le 04/11/2026.
 
+## À faire par Antoni (liste du 21/12/2026)
+
+L'essentiel d'abord ; le détail et les points plus anciens restent dans les sections suivantes. Dis à Claude ce qui est vu : la ligne part.
+
+- [ ] **S26, icônes** arrondies : barre du bas et Réglages (#380).
+- [ ] **S26, statistiques** : le bouton « Voir les chiffres ».
+- [ ] **S26, Réglages › Données** : la version affiche un commit et une date, pas « inconnue » (#379).
+- [ ] **S26, frise des jalons** : cinq pastilles sans chevauchement ; la feuille « Jalons » s'ouvre et se ferme.
+- [ ] **S26 couché**, des deux côtés : rien sous l'encoche (section 5 nonies).
+- [ ] **PC** : Tab depuis le haut de la page fait apparaître « Aller au contenu ».
+- [ ] **AI Scan** : vérifier que les cinq options sont sur Off dans les réglages de sécurité du dépôt.
+
 ## 1. Le calendrier jusqu'au 24/11
 
 | Quand (Paris) | Quoi | Qui |
