@@ -9449,14 +9449,16 @@ def test_rose_deuxieme_accent_et_vi_de_l_app(nav, url):
 def test_mention_et_version(nav, url):
     """Règle commune « Interface » (25/11/2026) : À propos porte « Fait par AntoniMan31/Claude Code · version … du … ».
 
-    Le site est publié depuis main, sans étape de build : la version est le dernier commit de docs/index.html, lu sur
-    l'API publique de GitHub à l'ouverture de l'onglet Données, sans jeton. Hors ligne : « version inconnue »."""
-    print("\n[mention] À propos : mention exacte, commit et date de Paris lus sur GitHub, « inconnue » hors ligne")
+    Le site est publié depuis main, sans étape de build : Jekyll remplit docs/version.json à la publication, lu à
+    l'ouverture de l'onglet Données. Aucune requête vers GitHub. Fichier absent ou non rempli : « version inconnue »."""
+    print("\n[mention] À propos : mention exacte, commit et date de Paris lus dans version.json, « inconnue » sinon")
     import json as _json
     for reponse, attendu in (
-        ({"status": 200, "body": _json.dumps([{"sha": "a1b2c3d4e5f60718", "commit": {"committer": {"date": "2026-12-31T23:30:00Z"}}}])},
+        ({"status": 200, "body": _json.dumps({"commit": "a1b2c3d4e5f60718", "date": "2026-12-31T23:30:00+00:00"})},
          "version a1b2c3d · 01/01/2027"),
-        ({"status": 503, "body": "{}"}, "version inconnue"),
+        ({"status": 404, "body": "{}"}, "version inconnue"),
+        # Le fichier du dépôt, servi sans passer par Jekyll (le serveur local de cette suite, par exemple).
+        ({"status": 200, "body": '---\n---\n{"commit":"{{ site.github.build_revision }}"}'}, "version inconnue"),
     ):
         ctx = nav.new_context(viewport={"width": 390, "height": 800}, timezone_id="America/New_York")
         page = ctx.new_page()
@@ -9466,7 +9468,8 @@ def test_mention_et_version(nav, url):
                 demandes.append((route.request.url, route.request.headers.get("authorization")))
                 route.fulfill(status=r["status"], content_type="application/json", body=r["body"])
             return repond
-        page.route("https://api.github.com/**", fabrique(reponse))
+        page.route("**/version.json*", fabrique(reponse))
+        page.route("https://api.github.com/**", fabrique({"status": 200, "body": "[]"}))
         page.goto(url, wait_until="load")
         page.wait_for_selector(".header-haut")
         page.evaluate("() => { storageSet(TOKEN_STORAGE_KEY, 'jeton-de-test'); openSettings(); ongletParam('adv'); }")
@@ -9494,10 +9497,9 @@ def test_mention_et_version(nav, url):
             page.wait_for_timeout(450)
             logo.dblclick()
             check(logo.get_attribute("data-couleur") == "app", "[mention] un second double clic revient à la couleur de l'appli")
-        lus = [d for d in demandes if "/commits" in d[0]]
-        check(len(lus) == 1 and ("path=docs/index.html" in lus[0][0] or "path=docs%2Findex.html" in lus[0][0]),
-              "[mention] une seule demande, sur le dernier commit de docs/index.html (%s)" % lus)
-        check(all(d[1] is None for d in lus), "[mention] la demande de version part sans jeton (%s)" % lus)
+        lus = [d for d in demandes if "version.json" in d[0]]
+        check(len(lus) == 1 and lus[0][1] is None, "[mention] une seule lecture de version.json, sans jeton (%s)" % lus)
+        check(not [d for d in demandes if "/commits" in d[0]], "[mention] la version ne demande rien à GitHub (%s)" % [d[0] for d in demandes])
         ctx.close()
 
 
