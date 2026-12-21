@@ -9449,14 +9449,16 @@ def test_rose_deuxieme_accent_et_vi_de_l_app(nav, url):
 def test_mention_et_version(nav, url):
     """Règle commune « Interface » (25/11/2026) : À propos porte « Fait par AntoniMan31/Claude Code · version … du … ».
 
-    Le site est publié depuis main, sans étape de build : la version est le dernier commit de docs/index.html, lu sur
-    l'API publique de GitHub à l'ouverture de l'onglet Données, sans jeton. Hors ligne : « version inconnue »."""
-    print("\n[mention] À propos : mention exacte, commit et date de Paris lus sur GitHub, « inconnue » hors ligne")
+    Le site est publié depuis main, sans étape de build : Jekyll remplit docs/version.json à la publication, lu à
+    l'ouverture de l'onglet Données. Aucune requête vers GitHub. Fichier absent ou non rempli : « version inconnue »."""
+    print("\n[mention] À propos : mention exacte, commit et date de Paris lus dans version.json, « inconnue » sinon")
     import json as _json
     for reponse, attendu in (
-        ({"status": 200, "body": _json.dumps([{"sha": "a1b2c3d4e5f60718", "commit": {"committer": {"date": "2026-12-31T23:30:00Z"}}}])},
+        ({"status": 200, "body": _json.dumps({"commit": "a1b2c3d4e5f60718", "date": "2026-12-31T23:30:00+00:00"})},
          "version a1b2c3d · 01/01/2027"),
-        ({"status": 503, "body": "{}"}, "version inconnue"),
+        ({"status": 404, "body": "{}"}, "version inconnue"),
+        # Le fichier du dépôt, servi sans passer par Jekyll (le serveur local de cette suite, par exemple).
+        ({"status": 200, "body": '---\n---\n{"commit":"{{ site.github.build_revision }}"}'}, "version inconnue"),
     ):
         ctx = nav.new_context(viewport={"width": 390, "height": 800}, timezone_id="America/New_York")
         page = ctx.new_page()
@@ -9466,7 +9468,8 @@ def test_mention_et_version(nav, url):
                 demandes.append((route.request.url, route.request.headers.get("authorization")))
                 route.fulfill(status=r["status"], content_type="application/json", body=r["body"])
             return repond
-        page.route("https://api.github.com/**", fabrique(reponse))
+        page.route("**/version.json*", fabrique(reponse))
+        page.route("https://api.github.com/**", fabrique({"status": 200, "body": "[]"}))
         page.goto(url, wait_until="load")
         page.wait_for_selector(".header-haut")
         page.evaluate("() => { storageSet(TOKEN_STORAGE_KEY, 'jeton-de-test'); openSettings(); ongletParam('adv'); }")
@@ -9494,10 +9497,39 @@ def test_mention_et_version(nav, url):
             page.wait_for_timeout(450)
             logo.dblclick()
             check(logo.get_attribute("data-couleur") == "app", "[mention] un second double clic revient à la couleur de l'appli")
-        lus = [d for d in demandes if "/commits" in d[0]]
-        check(len(lus) == 1 and ("path=docs/index.html" in lus[0][0] or "path=docs%2Findex.html" in lus[0][0]),
-              "[mention] une seule demande, sur le dernier commit de docs/index.html (%s)" % lus)
-        check(all(d[1] is None for d in lus), "[mention] la demande de version part sans jeton (%s)" % lus)
+        lus = [d for d in demandes if "version.json" in d[0]]
+        check(len(lus) == 1 and lus[0][1] is None, "[mention] une seule lecture de version.json, sans jeton (%s)" % lus)
+        check(not [d for d in demandes if "/commits" in d[0]], "[mention] la version ne demande rien à GitHub (%s)" % [d[0] for d in demandes])
+        ctx.close()
+
+
+def test_petites_cibles_de_laudit(nav, url):
+    """Audit du 21/12/2026 : « Voir les chiffres » des stats (32 px), légende des puces (9 px).
+
+    Le bouton du bandeau de mise à jour, annoncé à 30 px, en fait déjà 48 : la feuille lui écrit height:30px, une règle générale l'agrandit."""
+    print("\n[audit 21/12] cibles de 48 px et textes de 11 px au moins")
+    for largeur in (320, 390):
+        ctx = nav.new_context(viewport={"width": largeur, "height": 800}, reduced_motion="reduce")
+        page = ctx.new_page()
+        page.goto(url, wait_until="load")
+        page.wait_for_selector(".header-haut")
+        m = page.evaluate("""() => {
+          const pose = html => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;right:0;top:200px;z-index:99999'; d.innerHTML = html; document.body.appendChild(d); return d; };
+          // La zone cliquable se mesure au point touché, pas à la boîte : un ::after qui agrandit la cible n'agrandit pas le bouton.
+          const zone = (e) => { const r = e.getBoundingClientRect(), x = r.left + r.width / 2; let h = 0;
+            for(let y = r.top - 30; y < r.bottom + 30; y++) if(e.contains(document.elementFromPoint(x, y))) h++; return h; };
+          const a = pose('<div class="update-banner"><span>Nouvelle version</span><button>Recharger</button></div>'); const bandeau = zone(a.querySelector('button')); a.remove();
+          const b = pose('<details class="stats-tableau"><summary>Voir les chiffres</summary></details>'); const resume = zone(b.querySelector('summary')); b.remove();
+          const c = pose('<label class="chip"><span class="chip-corps">3<small>jours</small></span></label>'); const legende = parseFloat(getComputedStyle(c.querySelector('small')).fontSize); c.remove();
+          return {bandeau, resume, legende}; }""")
+        check(m["bandeau"] >= 47, "[%d px] « Recharger » du bandeau se touche sur 48 px (%d)" % (largeur, m["bandeau"]))
+        check(m["resume"] >= 47, "[%d px] « Voir les chiffres » se touche sur 48 px (%d)" % (largeur, m["resume"]))
+        check(m["legende"] >= 11, "[%d px] la légende d'une puce fait 11 px au moins (%s)" % (largeur, m["legende"]))
+        # Agrandir cette légende ne doit pas la tronquer : on mesure les vraies puces du panneau.
+        coupees = page.evaluate("""() => { openSettings(); const r = [];
+          document.querySelectorAll('#settingsOverlay .panneau-onglet').forEach(o => { o.hidden = false;
+            o.querySelectorAll('.chip-corps small').forEach(e => { if(e.clientWidth && e.scrollWidth > e.clientWidth) r.push(e.textContent); }); }); return r; }""")
+        check(not coupees, "[%d px] aucune légende de puce tronquée (%s)" % (largeur, coupees or "aucune"))
         ctx.close()
 
 
@@ -11716,6 +11748,7 @@ def _controles_par_largeur(nav, url):
 # largeurs : ils ne regardent pas une géométrie et branchent leurs interceptions avant le chargement.
 CONTROLES = [
     test_mention_et_version,
+    test_petites_cibles_de_laudit,
     test_repli_backend,
     test_vignette_ouvre_larticle,
     test_archive_dans_lapp,
