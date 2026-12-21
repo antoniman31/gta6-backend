@@ -13663,3 +13663,11 @@ Non vérifié en vrai : la ligne telle qu'elle apparaîtra dans le journal du pr
 Audit du 21/12/2026 : l'onglet Données demandait le dernier commit à api.github.com. GitHub Pages publie `docs/` par Jekyll (lu dans le journal du dernier build) : `docs/version.json`, avec son en-tête vide, y est rempli à chaque publication avec le commit publié et la date du build. La page lit ce fichier et rien d'autre ; s'il manque ou n'est pas rempli, « version inconnue ».
 
 Ce que ça change : le commit affiché est celui de la publication, donc souvent celui du robot, et non plus le dernier commit qui a touché la page. Essayé en local avec Jekyll 3.10.0, la version de GitHub Pages : le fichier est rempli, tous les autres fichiers de `docs/` sortent identiques. À confirmer sur le site publié.
+
+### Icônes arrondies, dernières petites cibles et texte de 9 px — 21/12/2026
+
+Audit du 21/12/2026, points 2 à 5.
+- Les 33 icônes passent des Material Icons « Outlined » aux Material Symbols arrondies (règle commune). Graisse 500 : comparées côte à côte, les 400 paraissaient nettement plus maigres que les anciennes. L'étoile « mis de côté » et le triangle d'alerte restent pleins.
+- « Voir les chiffres » des statistiques : 32 px, passe à 48 px.
+- La légende des puces des Réglages passe de 9 à 11 px ; aucune n'est tronquée à 320 ni à 390 px. Le jeton `--fs-3xs` disparaît : plus rien ne descend sous 11 px.
+- Erreur de l'audit : le bouton « Recharger » du bandeau était annoncé à 30 px d'après la feuille de style ; mesuré, il en fait déjà 48. Rien à corriger, un contrôle le garde.

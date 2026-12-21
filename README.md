@@ -7,7 +7,7 @@ web installable (PWA, un seul fichier HTML) l'affiche. Les nouveautés arrivent 
 
 **App en ligne :** https://antoniman31.github.io/gta6-backend/
 
-Quatre suites de contrôle gardent le tout. La principale compte **2509 vérifications** (nombre tenu à jour par un test, voir *Tests*).
+Quatre suites de contrôle gardent le tout. La principale compte **2510 vérifications** (nombre tenu à jour par un test, voir *Tests*).
 
 - Le contenu historique, daté lot par lot, est dans **`JOURNAL.md`**.
 - Ce qui reste à faire est dans **`RESTE-A-FAIRE.md`**.
@@ -150,7 +150,7 @@ Une PWA dans `docs/index.html`, pensée pour le téléphone (rendu vérifié à 
 - **Le rose du logo, deuxième accent** (17/11/2026) : hors jour J, le badge et le cadre des cartes NOUVEAU, le trait « nouveaux », l'étoile « mis de côté » et le compteur d'« Actu majeure » sont roses (`--accent-2`, `#f87db7` en sombre, `#c01f6e` en clair ; jetons `--c-fond-2`, `--c-bord-2`, `--c-texte-2`, qui reprennent les jetons d'avant avec le cycle ou après la sortie). Le ↻ prend un anneau bleu-rose qui tourne le temps de la vérification (classe `en-cours`, posée par `checkNow`, immobile si les animations sont réduites). L'état vide porte le VI en filigrane, la frise des jalons est en dégradé, « À propos » montre le VI, et la paire français / anglais des statistiques est bleu et rose.
 - **Écran de chargement** : blanc en thème clair, noir en thème sombre (« système » suit le téléphone), avec le logo, GTA6_WATCH et le décompte du jour (« J-12 »). Il reste `SPLASH_DUREE_MIN_MS` après le premier
   affichage (1,5 s), bloque les touches, et un appui ou une touche le ferme. Le réglage « Écran de chargement » (Réglages › Apparence) le coupe ; piloté par un test, il est coupé tant que le réglage n'est pas allumé. Le petit script d'avant l'affichage, dans l'en-tête de la page, pose le thème pour que cet écran ne passe jamais par le sombre en thème clair.
-- **Icônes** : Material Design Icons de Google (style Outlined, licence Apache-2.0, texte dans `LICENSE-material-icons`), en SVG embarqués dans la page (sprite après `<body>`, aide `ic()`), plus aucun emoji dans l'interface.
+- **Icônes** : Material Symbols de Google (variante arrondie, graisse 500, licence Apache-2.0, texte dans `LICENSE-material-icons`), en SVG embarqués dans la page (sprite après `<body>`, aide `ic()`), plus aucun emoji dans l'interface.
 - **PWA** : installable, utilisable hors ligne pour la coque (avec les articles mémorisés dans `localStorage`) ; `docs/sw.js` ne gère que l'installation, l'activation et le cache. Depuis le 16/11/2026 il ne traite que la navigation vers la page de l'APP (la racine de la portée ou `index.html`) : `repetition.html` et `essai-confettis.html` passent sans qu'il y touche, et une erreur serveur 5xx sur l'app retombe sur la copie en cache comme un échec réseau (les 4xx non). Depuis le 21/11/2026 il précache aussi les deux polices de `docs/fonts/` et les sert depuis le cache : rien n'est chargé d'un autre site (règle « rien qui piste »). **Le nom du cache de `docs/sw.js` se bumpe à chaque changement de `docs/index.html`.**
 
 L'heure de sortie est la constante `GTA6_RELEASE` de l'app ; un test vérifie qu'elle ne diverge pas du workflow.

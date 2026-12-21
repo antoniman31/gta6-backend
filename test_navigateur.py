@@ -9503,6 +9503,36 @@ def test_mention_et_version(nav, url):
         ctx.close()
 
 
+def test_petites_cibles_de_laudit(nav, url):
+    """Audit du 21/12/2026 : « Voir les chiffres » des stats (32 px), légende des puces (9 px).
+
+    Le bouton du bandeau de mise à jour, annoncé à 30 px, en fait déjà 48 : la feuille lui écrit height:30px, une règle générale l'agrandit."""
+    print("\n[audit 21/12] cibles de 48 px et textes de 11 px au moins")
+    for largeur in (320, 390):
+        ctx = nav.new_context(viewport={"width": largeur, "height": 800}, reduced_motion="reduce")
+        page = ctx.new_page()
+        page.goto(url, wait_until="load")
+        page.wait_for_selector(".header-haut")
+        m = page.evaluate("""() => {
+          const pose = html => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;right:0;top:200px;z-index:99999'; d.innerHTML = html; document.body.appendChild(d); return d; };
+          // La zone cliquable se mesure au point touché, pas à la boîte : un ::after qui agrandit la cible n'agrandit pas le bouton.
+          const zone = (e) => { const r = e.getBoundingClientRect(), x = r.left + r.width / 2; let h = 0;
+            for(let y = r.top - 30; y < r.bottom + 30; y++) if(e.contains(document.elementFromPoint(x, y))) h++; return h; };
+          const a = pose('<div class="update-banner"><span>Nouvelle version</span><button>Recharger</button></div>'); const bandeau = zone(a.querySelector('button')); a.remove();
+          const b = pose('<details class="stats-tableau"><summary>Voir les chiffres</summary></details>'); const resume = zone(b.querySelector('summary')); b.remove();
+          const c = pose('<label class="chip"><span class="chip-corps">3<small>jours</small></span></label>'); const legende = parseFloat(getComputedStyle(c.querySelector('small')).fontSize); c.remove();
+          return {bandeau, resume, legende}; }""")
+        check(m["bandeau"] >= 47, "[%d px] « Recharger » du bandeau se touche sur 48 px (%d)" % (largeur, m["bandeau"]))
+        check(m["resume"] >= 47, "[%d px] « Voir les chiffres » se touche sur 48 px (%d)" % (largeur, m["resume"]))
+        check(m["legende"] >= 11, "[%d px] la légende d'une puce fait 11 px au moins (%s)" % (largeur, m["legende"]))
+        # Agrandir cette légende ne doit pas la tronquer : on mesure les vraies puces du panneau.
+        coupees = page.evaluate("""() => { openSettings(); const r = [];
+          document.querySelectorAll('#settingsOverlay .panneau-onglet').forEach(o => { o.hidden = false;
+            o.querySelectorAll('.chip-corps small').forEach(e => { if(e.clientWidth && e.scrollWidth > e.clientWidth) r.push(e.textContent); }); }); return r; }""")
+        check(not coupees, "[%d px] aucune légende de puce tronquée (%s)" % (largeur, coupees or "aucune"))
+        ctx.close()
+
+
 def test_grand_moment_de_minuit(nav, url):
     """Le grand moment de minuit (11/11/2026) : flash, deux ondes, halo qui respire, confettis, vibration, six secondes."""
     print("\n[minuit] le grand moment : flash, ondes, halo qui respire, confettis, vibration, 6 s, sans gêner les appuis")
@@ -11718,6 +11748,7 @@ def _controles_par_largeur(nav, url):
 # largeurs : ils ne regardent pas une géométrie et branchent leurs interceptions avant le chargement.
 CONTROLES = [
     test_mention_et_version,
+    test_petites_cibles_de_laudit,
     test_repli_backend,
     test_vignette_ouvre_larticle,
     test_archive_dans_lapp,
