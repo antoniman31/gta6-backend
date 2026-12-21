@@ -22,6 +22,8 @@ import time
 import types
 from datetime import datetime, timedelta, timezone
 
+from pathlib import Path
+
 import feed_store
 import merge_feed
 
@@ -8155,7 +8157,7 @@ def test_un_seul_juge_de_lactu_majeure():
 
 
 def test_icones_material():
-    """Les icônes sont des Material Design Icons en SVG, plus aucun emoji.
+    """Les icônes sont des Material Symbols arrondies en SVG, plus aucun emoji.
 
     Demandé par Antoni le 07/11/2026 (« supprime-moi les émoticônes et mets-moi
     les icônes Material Design de Google »), ce qui renverse le choix d'emojis
@@ -8163,7 +8165,7 @@ def test_icones_material():
     la page et vérifie qu'aucun pictogramme n'est resté, que chaque icône
     référencée existe dans le sprite, et que la coche de copie se teinte.
     """
-    print("\n[app] les icônes sont des Material Design Icons en SVG, sans emoji")
+    print("\n[app] les icônes sont des Material Symbols arrondies en SVG, sans emoji")
     import re, os
     html = open("docs/index.html", encoding="utf-8").read()
 
@@ -8186,6 +8188,12 @@ def test_icones_material():
           % (len(symboles), sorted(utilises - symboles) or "aucune"))
     check(not (symboles - utilises),
           "et le sprite ne porte aucune icône inutilisée (%s)" % (sorted(symboles - utilises) or "aucune"))
+
+    # Les Material Symbols se dessinent dans « 0 -960 960 960 », les anciennes Material Icons dans « 0 0 24 24 » : ce cadre
+    # dit d'un coup d'œil si une icône de l'ancien jeu est revenue au milieu des autres (règle commune « Design »).
+    cadres = dict(re.findall(r'<symbol id="i-([a-z_]+)" viewBox="([^"]+)"', html))
+    anciens = sorted(n for n, c in cadres.items() if c != "0 -960 960 960")
+    check(cadres and not anciens, "toutes viennent des Material Symbols (de l'ancien jeu : %s)" % (anciens or "aucune"))
 
     roles = {"settings": "réglages", "bar_chart": "statistiques", "local_fire_department": "actu majeure", "info": "informations",
              "visibility": "aperçu", "visibility_off": "spoiler", "link": "copier le lien",
@@ -12461,6 +12469,20 @@ def test_aucune_ressource_tierce_ni_police_distante():
     check(re.search(r"<link[^>]+rel=\"preload\"[^>]+href=\"" + re.escape(familles.get("JetBrains Mono", "?")) + r"\"[^>]+crossorigin", page) is not None,
           "la police du compteur est préchargée, avec crossorigin (sans lui le préchargement est jeté et refait)")
 
+def test_version_remplie_a_la_publication():
+    """La version affichée dans À propos vient de docs/version.json, rempli par Jekyll quand GitHub Pages publie docs/ (21/12/2026).
+
+    Sans en-tête vide (---), Jekyll recopie le fichier tel quel ; avec un .nojekyll, il ne passe plus du tout : dans les
+    deux cas la page dirait « version inconnue » pour toujours, sans que rien d'autre ne casse."""
+    print("\n[version] docs/version.json est rempli par Jekyll à la publication")
+    texte = Path("docs/version.json").read_text(encoding="utf-8") if Path("docs/version.json").exists() else ""
+    check(texte.startswith("---\n---\n") and "site.github.build_revision" in texte and "site.time" in texte,
+          "version.json a l'en-tête vide et les deux valeurs que Jekyll remplit")
+    check(not Path("docs/.nojekyll").exists(), "pas de .nojekyll : la publication passe bien par Jekyll")
+    check("/commits?path=" not in Path("docs/index.html").read_text(encoding="utf-8"),
+          "la page ne demande plus sa version à l'API de GitHub")
+
+
 def test_readme_annonce_le_bon_nombre():
     print("\n[doc] le README annonce le vrai nombre de vérifications")
     import re
@@ -12634,6 +12656,7 @@ for fn in (test_parse_date_key, test_sort_and_cap, test_normalize_stored_dates,
            test_aucune_ressource_tierce_ni_police_distante,
            test_aucune_couleur_en_dur_dans_la_page,
            test_les_messages_derreur_disent_quoi_faire,
+           test_version_remplie_a_la_publication,
            test_readme_annonce_le_bon_nombre):
     fn()
 
