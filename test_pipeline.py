@@ -22,6 +22,8 @@ import time
 import types
 from datetime import datetime, timedelta, timezone
 
+from pathlib import Path
+
 import feed_store
 import merge_feed
 
@@ -12461,6 +12463,20 @@ def test_aucune_ressource_tierce_ni_police_distante():
     check(re.search(r"<link[^>]+rel=\"preload\"[^>]+href=\"" + re.escape(familles.get("JetBrains Mono", "?")) + r"\"[^>]+crossorigin", page) is not None,
           "la police du compteur est préchargée, avec crossorigin (sans lui le préchargement est jeté et refait)")
 
+def test_version_remplie_a_la_publication():
+    """La version affichée dans À propos vient de docs/version.json, rempli par Jekyll quand GitHub Pages publie docs/ (21/12/2026).
+
+    Sans en-tête vide (---), Jekyll recopie le fichier tel quel ; avec un .nojekyll, il ne passe plus du tout : dans les
+    deux cas la page dirait « version inconnue » pour toujours, sans que rien d'autre ne casse."""
+    print("\n[version] docs/version.json est rempli par Jekyll à la publication")
+    texte = Path("docs/version.json").read_text(encoding="utf-8") if Path("docs/version.json").exists() else ""
+    check(texte.startswith("---\n---\n") and "site.github.build_revision" in texte and "site.time" in texte,
+          "version.json a l'en-tête vide et les deux valeurs que Jekyll remplit")
+    check(not Path("docs/.nojekyll").exists(), "pas de .nojekyll : la publication passe bien par Jekyll")
+    check("/commits?path=" not in Path("docs/index.html").read_text(encoding="utf-8"),
+          "la page ne demande plus sa version à l'API de GitHub")
+
+
 def test_readme_annonce_le_bon_nombre():
     print("\n[doc] le README annonce le vrai nombre de vérifications")
     import re
@@ -12634,6 +12650,7 @@ for fn in (test_parse_date_key, test_sort_and_cap, test_normalize_stored_dates,
            test_aucune_ressource_tierce_ni_police_distante,
            test_aucune_couleur_en_dur_dans_la_page,
            test_les_messages_derreur_disent_quoi_faire,
+           test_version_remplie_a_la_publication,
            test_readme_annonce_le_bon_nombre):
     fn()
 

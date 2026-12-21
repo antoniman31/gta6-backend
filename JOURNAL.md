@@ -13657,3 +13657,9 @@ Erreur de ma part : j'avais annoncé qu'il fallait « ajouter le nom du flux » 
 Changement (journal seulement, comportement du robot inchangé) : `detail_reponse` ajoute à la ligne « échec : » le code HTTP, le type et la taille du contenu, par exemple « (HTTP 429, text/html, 312 octets) ». feedparser ne garde pas le corps de la réponse : pas d'extrait du texte reçu, contrairement à ce que j'avais proposé. Nouveau contrôle : `test_la_ligne_d_echec_dit_ce_que_le_serveur_a_repondu`.
 
 Non vérifié en vrai : la ligne telle qu'elle apparaîtra dans le journal du prochain passage.
+
+### La version affichée ne vient plus de GitHub — 21/12/2026
+
+Audit du 21/12/2026 : l'onglet Données demandait le dernier commit à api.github.com. GitHub Pages publie `docs/` par Jekyll (lu dans le journal du dernier build) : `docs/version.json`, avec son en-tête vide, y est rempli à chaque publication avec le commit publié et la date du build. La page lit ce fichier et rien d'autre ; s'il manque ou n'est pas rempli, « version inconnue ».
+
+Ce que ça change : le commit affiché est celui de la publication, donc souvent celui du robot, et non plus le dernier commit qui a touché la page. Essayé en local avec Jekyll 3.10.0, la version de GitHub Pages : le fichier est rempli, tous les autres fichiers de `docs/` sortent identiques. À confirmer sur le site publié.

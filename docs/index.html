@@ -3926,7 +3926,7 @@
     <div class="setting-group">
       <span class="setting-label">À propos</span>
       <div class="apropos-marque"><span class="logo-vi" aria-hidden="true"></span><div><b>GTA6<span>_WATCH</span></b><small>Veille de GTA VI · heure de Paris</small></div></div>
-      <!-- Règle commune « Interface » (25/11/2026) : le logo AM.31, la mention et la version publiée, lue sur GitHub (voir chargerVersion). -->
+      <!-- Règle commune « Interface » (25/11/2026) : le logo AM.31, la mention et la version publiée, lue dans version.json (voir chargerVersion). -->
       <div class="signature">
         <button type="button" class="am31" data-couleur="app" onclick="appuiLogoAm31()" aria-label="Logo AM.31. Double appui : alterner la couleur de l'appli et le bleu d'origine."><span class="am31__logo" aria-hidden="true"><i class="am31__c"></i><i class="am31__r"></i><i class="am31__l"></i></span></button>
         <p class="signature__texte">Fait par <b>AntoniMan31/Claude Code</b></p>
@@ -11703,10 +11703,9 @@ function rechargerApp(){
 // seule liste des sources. Les réglages qu'on touche souvent étaient derrière
 // ceux qu'on ne touche jamais, et les boutons Appliquer / Réinitialiser
 // n'étaient atteignables qu'après avoir tout défilé.
-// Mention et version (règle commune « Interface », 25/11/2026). Le site est publié depuis main sans étape de build :
-// rien ne peut écrire le commit dans la page au déploiement. La version est donc le dernier commit de docs/index.html,
-// demandé à l'API publique de GitHub, sans jeton (le dépôt est public), une seule fois et seulement à l'ouverture de
-// l'onglet Données. Le robot, qui pousse toutes les heures, ne touche pas ce fichier. Hors ligne : « version inconnue ».
+// Mention et version (règle commune « Interface », 25/11/2026). GitHub Pages publie docs/ par Jekyll, qui remplit docs/version.json à chaque
+// publication : commit publié et date du build. Aucune requête ne part donc vers GitHub, contrairement à la première façon de faire (audit du
+// 21/12/2026). Le robot pousse toutes les heures : ce commit est souvent le sien. Lu à l'ouverture de l'onglet Données ; sinon « version inconnue ».
 const JOUR_PARIS_VERSION = new Intl.DateTimeFormat("fr-FR", {timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", year: "numeric"});
 function versionTexte(commit, dateIso){
   const v = (typeof commit === "string" && commit.trim()) ? commit.trim() : "inconnue";
@@ -11731,14 +11730,12 @@ async function chargerVersion(){
   const el = document.getElementById("mentionVersion");
   if(!el) return;
   try{
-    const r = await fetch("https://api.github.com/repos/antoniman31/gta6-backend/commits?path=docs/index.html&per_page=1",
-      {headers: {"Accept": "application/vnd.github+json"}, cache: "no-store"});
+    const r = await fetch("./version.json", {cache: "no-store"});
     if(!r.ok) throw new Error("HTTP " + r.status);
-    const liste = await r.json();
     // Réponse du réseau : entrée non fiable, on ne garde qu'un identifiant hexadécimal et une date.
-    const c = Array.isArray(liste) ? liste[0] : null;
-    const sha = c && typeof c.sha === "string" && /^[0-9a-f]{7,40}$/.test(c.sha) ? c.sha.slice(0, 7) : "";
-    const date = c && c.commit && c.commit.committer && typeof c.commit.committer.date === "string" ? c.commit.committer.date : "";
+    const v = await r.json();
+    const sha = v && typeof v.commit === "string" && /^[0-9a-f]{7,40}$/.test(v.commit) ? v.commit.slice(0, 7) : "";
+    const date = v && typeof v.date === "string" ? v.date : "";
     el.textContent = versionTexte(sha, date);
   }catch(e){
     el.textContent = versionTexte("", "");
