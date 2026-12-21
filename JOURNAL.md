@@ -13671,3 +13671,7 @@ Audit du 21/12/2026, points 2 à 5.
 - « Voir les chiffres » des statistiques : 32 px, passe à 48 px.
 - La légende des puces des Réglages passe de 9 à 11 px ; aucune n'est tronquée à 320 ni à 390 px. Le jeton `--fs-3xs` disparaît : plus rien ne descend sous 11 px.
 - Erreur de l'audit : le bouton « Recharger » du bandeau était annoncé à 30 px d'après la feuille de style ; mesuré, il en fait déjà 48. Rien à corriger, un contrôle le garde.
+
+### Liste « À faire par Antoni » — 21/12/2026
+
+Demandée par Antoni : ses actions étaient éparpillées dans `RESTE-A-FAIRE.md`. Elles sont en tête du fichier, les plus utiles d'abord.
