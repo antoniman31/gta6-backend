@@ -13,7 +13,6 @@ L'essentiel d'abord ; le détail et les points plus anciens restent dans les sec
 - [ ] **S26, frise des jalons** : cinq pastilles sans chevauchement ; la feuille « Jalons » s'ouvre et se ferme.
 - [ ] **S26 couché**, des deux côtés : rien sous l'encoche (section 5 nonies).
 - [ ] **PC** : Tab depuis le haut de la page fait apparaître « Aller au contenu ».
-- [ ] **AI Scan** : vérifier que les cinq options sont sur Off dans les réglages de sécurité du dépôt.
 
 ## 1. Le calendrier jusqu'au 24/11
 
