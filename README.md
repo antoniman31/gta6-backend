@@ -23,23 +23,17 @@ Quatre suites de contrôle gardent le tout. La principale compte **2510 vérific
 
 Aucun serveur à gérer, aucune base de données : un robot sur GitHub Actions, un fichier statique, GitHub Pages.
 
-```
-cron-job.org (toutes les heures)           ← horloge principale
-        │  POST /dispatches
-        ▼
-GitHub Actions  ◄── cron GitHub « 37 */3 »  ← filet de secours, best-effort
-        │
-        ├─ Fenêtre de veille : 00h–05h Paris → tourne et publie, mais ne notifie
-        │                      que les annonces officielles Rockstar
-        ▼
-  fetch_feeds.py ──► docs/feed.json, docs/feed-recent.json, docs/archives/*.json
-        │                      │
-        │                      └─► GitHub Pages ──► docs/index.html (PWA)
-        │              merge_feed.py : fusion des données si deux passages se chevauchent
-        ▼
-  attente de la page en ligne → discord_notify.py → tableau_discord.py
-        ▼
-  healthchecks.io (signal de vie : son absence déclenche l'alerte)
+```mermaid
+flowchart TB
+  A["cron-job.org, toutes les heures<br/>horloge principale"] -->|POST /dispatches| G["GitHub Actions"]
+  S["cron GitHub « 37 */3 »<br/>filet de secours, best-effort"] --> G
+  G --> V["Fenêtre de veille 00h–05h Paris : tourne et publie,<br/>mais ne notifie que les annonces officielles Rockstar"]
+  V --> F["fetch_feeds.py"]
+  F --> J["docs/feed.json, docs/feed-recent.json,<br/>docs/archives/*.json"]
+  J --> P["GitHub Pages : docs/index.html (PWA)"]
+  M["merge_feed.py : fusion des données<br/>si deux passages se chevauchent"] -.- J
+  J --> D["attente de la page en ligne,<br/>puis discord_notify.py, puis tableau_discord.py"]
+  D --> H["healthchecks.io : signal de vie,<br/>son absence déclenche l'alerte"]
 ```
 
 Un passage notifie **par passage ayant trouvé du neuf**, jamais par article. Un déclenchement manuel (onglet Actions, ou bouton de l'app) passe à toute heure,

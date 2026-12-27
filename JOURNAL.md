@@ -13675,3 +13675,7 @@ Audit du 21/12/2026, points 2 à 5.
 ### Liste « À faire par Antoni » — 21/12/2026
 
 Demandée par Antoni : ses actions étaient éparpillées dans `RESTE-A-FAIRE.md`. Elles sont en tête du fichier, les plus utiles d'abord.
+
+### Plus de dessins en caractères dans les documents — 27/12/2026
+
+Demande d'Antoni (règle commune : jamais d'ASCII). Les schémas sont en Mermaid, que GitHub affiche en image, les arborescences en listes. Les anciennes entrées de ce journal restent telles quelles.
