@@ -2846,6 +2846,17 @@ def test_dedup_meme_passage():
           "le seuil d'actu majeure reste atteignable par le comptage réel")
 
 
+def test_les_flux_directs_journal_du_geek_sont_rebranches():
+    print("\n[sources] les articles des deux flux Journal du Geek retirés sont rebranchés")
+    import fetch_feeds
+    items = [{"source": nom, "link": "https://www.journaldugeek.com/x",
+              "extraSources": [{"source": nom, "link": "https://www.journaldugeek.com/y"}]}
+             for nom in ("Journal du Geek (tag)", "Journal du Geek (flux natif)")]
+    fetch_feeds.repare_noms_de_sources(items)
+    noms = {i["source"] for i in items} | {i["extraSources"][0]["source"] for i in items}
+    check(noms == {"Journal du Geek"}, "les quatre étiquettes passent à « Journal du Geek » (%s)" % sorted(noms))
+
+
 def test_retirer_une_source_ne_laisse_pas_ses_articles():
     print("\n[données réelles] une source retirée ne laisse rien derrière elle")
     import json, collections, fetch_feeds
@@ -2920,7 +2931,12 @@ def _verifie_flux_sans_source_fantome(chemin, fetch_feeds):
     # dans sources_health se compterait dans le « 48/48 » du bandeau, et
     # afficherait éternellement une ligne tarie pour une source qui n'est
     # plus interrogée.
+    # SOURCES_RETIREES : le robot n'a pas encore réécrit le fichier au moment de
+    # la PR qui retire une source, et on ne l'édite jamais à la main.
     ids = {f["id"] for f in fetch_feeds.FEEDS}
+    check(not (ids & fetch_feeds.SOURCES_RETIREES),
+          "aucune source déclarée retirée n'est encore dans FEEDS")
+    ids |= fetch_feeds.SOURCES_RETIREES
     # Le suivi des sources muettes est un DICTIONNAIRE : `true` publié par la PR M (panne du 21/11/2026) faisait planter ce contrôle sans dire pourquoi, puis le robot.
     check(isinstance(d.get("sources_silence", {}), dict),
           "%s : sources_silence est un dictionnaire (valeur lue : %r)" % (nom, d.get("sources_silence")))
@@ -2953,7 +2969,8 @@ def _verifie_flux_sans_source_fantome(chemin, fetch_feeds):
     # fantômes ci-dessus le nomment déjà source par source — cette ligne
     # n'est que le filet.
     compteur = d.get("sources_count")
-    check(isinstance(compteur, int) and compteur <= len(fetch_feeds.FEEDS),
+    # `ids` compte en plus les sources retirées pas encore purgées par le robot.
+    check(isinstance(compteur, int) and compteur <= len(ids),
           "%s : le compteur du bandeau annonce %s sources, FEEDS en déclare "
           "%d — un retard est normal (le robot n'a pas encore tourné), une "
           "avance signalerait une source fantôme"
@@ -12539,6 +12556,7 @@ for fn in (test_parse_date_key, test_sort_and_cap, test_normalize_stored_dates,
            test_dedup_meme_passage,
            test_libelle_actu_majeure, test_promotion_entre_passages,
            test_suivi_sources_muettes,
+           test_les_flux_directs_journal_du_geek_sont_rebranches,
            test_retirer_une_source_ne_laisse_pas_ses_articles,
            test_identifiants_de_sources_uniques,
            test_chaines_par_hote,

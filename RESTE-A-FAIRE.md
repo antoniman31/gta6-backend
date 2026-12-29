@@ -198,3 +198,5 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 ## Journal des flux malformés (19/12/2026)
 
 - **À lire au prochain passage** : la ligne « échec : not well-formed » porte maintenant le code HTTP et le type de contenu. Si c'est toujours le même code (429, 503, 403), on saura s'il faut espacer les requêtes ou changer l'agent ; rien n'est décidé avant d'avoir lu ces lignes.
+
+- **Après le passage du robot qui suit le retrait des flux « Journal du Geek »** (29/12) : vider `SOURCES_RETIREES` et les deux lignes de `SOURCES_RENOMMEES` devenues inutiles une fois `feed.json` et les archives rebranchés.

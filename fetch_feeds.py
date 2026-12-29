@@ -557,7 +557,10 @@ FEEDS = [
     # C'est le seul moyen propre d'atteindre Reddit, et le seul angle
     # « leak-tracking » de toute la liste.
     # ------------------------------------------------------------------
-    {"id": "jdg-natif", "name": "Journal du Geek (tag)", "url": "https://www.journaldugeek.com/tag/gta-6/feed/", "official": False, "lang": "fr"},
+    # Journal du Geek : ses deux flux directs (tag « gta-6 », ajouté ici, et
+    # flux natif, ajouté le 22/09) ont été retirés le 29/12/2026 à la demande
+    # d'Antoni : HTTP 403 sur les 30 passages lus. La recherche Google News
+    # « Journal du Geek » reste.
     {"id": "frandroid-natif", "name": "Frandroid (tag)", "url": "https://www.frandroid.com/tag/gta-6/feed", "official": False, "lang": "fr"},
     {"id": "reddit-leaks", "name": "Reddit — fuites et rumeurs", "url": "https://www.reddit.com/r/GamingLeaksAndRumours/search.rss?q=%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22&restrict_sr=on", "official": False, "lang": "en"},
 
@@ -625,7 +628,6 @@ FEEDS = [
     #     annoncé plus haut, pris sur le fait.
     # ------------------------------------------------------------------
     {"id": "xboxygen-natif", "name": "Xboxygen (flux natif)", "url": "https://www.xboxygen.com/feed", "official": False, "lang": "fr"},
-    {"id": "jdg-site", "name": "Journal du Geek (flux natif)", "url": "https://www.journaldugeek.com/feed/", "official": False, "lang": "fr"},
 
     # ------------------------------------------------------------------
     # Sondée le 22/09/2026, en préparation de l'APRÈS-SORTIE. Toute la
@@ -3447,6 +3449,10 @@ def repare_vignettes_stockees(items):
 # Le domaine peut valoir None : voir juste en dessous pourquoi, et quand.
 SOURCES_RENOMMEES = {
     "RockstarMag.fr": ("RockstarMag", "rockstarmag.fr"),
+    # Flux directs retirés le 29/12/2026 (403) : leurs articles passent sous
+    # la recherche « Journal du Geek », qui couvre le même média.
+    "Journal du Geek (tag)": ("Journal du Geek", "journaldugeek.com"),
+    "Journal du Geek (flux natif)": ("Journal du Geek", "journaldugeek.com"),
     # Rebaptisées le 16/09/2026. Elles s'annonçaient comme des flux ciblés
     # — un fil d'annonces Rockstar, un fil Netflix — alors que Google News
     # ne traite ni « Netflix » ni « (announce OR reveals OR confirms) »
@@ -3466,6 +3472,12 @@ SOURCES_RENOMMEES = {
     "Rockstar Games (annonces)": ("Google News (annonces Rockstar)", None),
     "GTA 6 x Netflix": ("Google News (Netflix)", None),
 }
+
+
+# Identifiants retirés de FEEDS. Les journaux de santé publiés les citent encore
+# entre la fusion du retrait et le passage suivant du robot, qui les reconstruit
+# depuis FEEDS : le contrôle des données tolère ceux-là, et ceux-là seulement.
+SOURCES_RETIREES = {"jdg-natif", "jdg-site"}
 
 
 def _nom_actuel(nom, lien, connus):
