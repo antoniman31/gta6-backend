@@ -2901,7 +2901,8 @@ def _verifie_flux_sans_source_fantome(chemin, fetch_feeds):
     rebranchables = set(fetch_feeds.SOURCES_RENOMMEES)
     orphelins = collections.Counter(
         i["source"] for i in d["items"]
-        if i["source"] not in connus and i["source"] not in rebranchables)
+        if i["source"] not in connus and i["source"] not in rebranchables
+        and i["source"] not in fetch_feeds.NOMS_CONSERVES)
     check(not orphelins,
           "%s : aucun article ne vient d'une source absente de FEEDS%s"
           % (nom, "" if not orphelins
@@ -2922,7 +2923,8 @@ def _verifie_flux_sans_source_fantome(chemin, fetch_feeds):
     reprises = collections.Counter(
         a["source"] for i in d["items"] for a in (i.get("extraSources") or [])
         if a.get("source") and a["source"] not in connus
-        and a["source"] not in rebranchables)
+        and a["source"] not in rebranchables
+        and a["source"] not in fetch_feeds.NOMS_CONSERVES)
     check(not reprises,
           "%s : aucune reprise ne cite une source absente de FEEDS%s"
           % (nom, "" if not reprises else " — %s" % dict(reprises.most_common(3))))

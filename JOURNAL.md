@@ -13691,3 +13691,7 @@ Demande d'Antoni. `jdg-natif` (tag « gta-6 ») et `jdg-site` (flux natif) répo
 ### Décodage Google News : un coupe-circuit sur les 429 — 29/12/2026
 
 Au passage de 23 h, 74 liens sur 74 ont reçu un 429, seconde tentative comprise. Après 10 liens d'affilée en 429, le robot ne décode plus jusqu'au passage suivant. Dans le test, 74 liens en 429 donnent 20 requêtes au lieu de 148. Les 29 passages lus avant la panne avaient 5 échecs au plus. Les liens sautés ne comptent ni comme tentatives ni comme échecs, l'alerte Discord part toujours à partir de 10. Rien ne prouve que Google débloque plus vite ; on évite d'insister.
+
+### GTA6 Times et les deux flux Reddit retirés — 29/12/2026
+
+Demande d'Antoni. `gta6times` : adresse introuvable (DNS) depuis le 28/12 à 01 h 02. `reddit-leaks` et `reddit-gta6-suivi` : muettes depuis le 21/11, aucun passage réussi sur les 190 des 7 derniers jours. Il ne reste aucune source Reddit. Les articles de GTA6 Times déjà publiés restent sous leur nom (`NOMS_CONSERVES`), sans doute avec des liens morts. Le code de rotation Reddit reste en place, inactif.

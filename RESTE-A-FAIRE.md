@@ -201,3 +201,4 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 
 - **Après le passage du robot qui suit le retrait des flux « Journal du Geek »** (29/12) : vider `SOURCES_RETIREES` et les deux lignes de `SOURCES_RENOMMEES` devenues inutiles une fois `feed.json` et les archives rebranchés.
 - **Coupe-circuit 429** (29/12) : chercher la ligne « Coupe-circuit » dans le journal du robot après la prochaine panne Google, et voir si le passage d'après décode normalement.
+- **Plus de source Reddit** (29/12) : le code de rotation et d'agent Reddit est inactif ; à retirer dans un lot à part si aucune source Reddit ne revient.

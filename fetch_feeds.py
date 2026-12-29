@@ -466,7 +466,7 @@ FEEDS = [
     # d'un jour. Doublé et non remplacé — le flux natif reste plus rapide.
     {"id": "gamerant-gnews", "name": "Google News (Game Rant)", "url": "https://news.google.com/rss/search?q=site:gamerant.com+(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)&hl=en&gl=US&ceid=US:en", "official": False, "max_entrees": 100, "lang": "en"},
     {"id": "dualshockers", "name": "DualShockers", "url": "https://www.dualshockers.com/feed", "official": False, "lang": "en"},
-    {"id": "gta6times", "name": "GTA6 Times", "url": "https://gta6times.com/rss.xml", "official": False, "specialist_source": True, "lang": "en"},
+    # GTA6 Times retirée le 29/12/2026 : domaine introuvable depuis le 28/12.
     {"id": "gameinformer", "name": "Game Informer", "url": "https://gameinformer.com/news.xml", "official": False, "lang": "en"},
     {"id": "pcgamesn", "name": "PCGamesN", "url": "https://www.pcgamesn.com/mainrss.xml", "official": False, "lang": "en"},
     {"id": "vgc", "name": "VGC", "url": "https://www.videogameschronicle.com/category/news/feed/", "official": False, "lang": "en"},
@@ -579,7 +579,7 @@ FEEDS = [
     # d'Antoni : HTTP 403 sur les 30 passages lus. La recherche Google News
     # « Journal du Geek » reste.
     {"id": "frandroid-natif", "name": "Frandroid (tag)", "url": "https://www.frandroid.com/tag/gta-6/feed", "official": False, "lang": "fr"},
-    {"id": "reddit-leaks", "name": "Reddit — fuites et rumeurs", "url": "https://www.reddit.com/r/GamingLeaksAndRumours/search.rss?q=%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22&restrict_sr=on", "official": False, "lang": "en"},
+    # Reddit « fuites et rumeurs » retirée le 29/12/2026 : muette depuis le 21/11.
 
     # ------------------------------------------------------------------
     # Sondées le 15/09/2026. Trois ajouts sur quatre candidates, et les
@@ -689,7 +689,7 @@ FEEDS = [
     # navigateur. Un 429 laisse toujours la source « muette » et jamais
     # « cassée », donc elle revient seule sans fausse alerte.
     # ------------------------------------------------------------------
-    {"id": "reddit-gta6-suivi", "name": "Reddit — mises à jour et DLC", "url": "https://www.reddit.com/r/GTA6/search.rss?q=update+OR+patch+OR+DLC+OR+online&restrict_sr=on", "official": False, "lang": "en"},
+    # Reddit « mises à jour et DLC » retirée le 29/12/2026 : muette depuis le 21/11.
     # ------------------------------------------------------------------
     # SIX SOURCES POUR L'APRÈS-SORTIE, ajoutées le 20/10/2026 — et qui ne
     # ramèneront rien avant le 19 novembre.
@@ -3515,7 +3515,10 @@ SOURCES_RENOMMEES = {
 # Identifiants retirés de FEEDS. Les journaux de santé publiés les citent encore
 # entre la fusion du retrait et le passage suivant du robot, qui les reconstruit
 # depuis FEEDS : le contrôle des données tolère ceux-là, et ceux-là seulement.
-SOURCES_RETIREES = {"jdg-natif", "jdg-site"}
+SOURCES_RETIREES = {"jdg-natif", "jdg-site", "gta6times", "reddit-leaks", "reddit-gta6-suivi"}
+# Noms sans successeur dont les articles déjà publiés restent dans le fil, sous
+# leur nom : les effacer serait une perte, et ce sont bien eux qui les ont écrits.
+NOMS_CONSERVES = {"GTA6 Times"}
 
 
 def _nom_actuel(nom, lien, connus):
