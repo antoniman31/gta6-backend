@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T07:39:15.138911+00:00",
+  "generated_at": "2026-12-29T08:10:01.034871+00:00",
   "attente_recap": {
     "articles": 0,
     "officiels": 0,
@@ -70,11 +70,13 @@
   ],
   "bilan_envoye_le": "2026-12-28",
   "couverture_depuis": "2026-09-08",
-  "duration_seconds": 185.8,
-  "decode_failures": 0,
-  "decode_causes": {},
-  "total_articles": 6210,
-  "new_this_run": 0,
+  "duration_seconds": 531.7,
+  "decode_failures": 5,
+  "decode_causes": {
+    "429": 5
+  },
+  "total_articles": 6240,
+  "new_this_run": 13,
   "hot_count": 451,
   "hot_threshold": 3,
   "sources_count": 74,
@@ -528,65 +530,65 @@
     {
       "id": "rockstar-en",
       "name": "Rockstar Games (officiel EN)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 13423,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 5042,
+      "redirect": "https://news.google.com/rss/search?q=site:rockstargames.com&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 42,
       "last_article": "2026-12-11T14:58:13+00:00",
       "days_since_last_article": 17,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "rockstar-fr",
       "name": "Rockstar Games (officiel FR)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 17703,
+      "entries_fetched": 100,
+      "http_status": 200,
+      "duree_ms": 5869,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 30,
       "last_article": "2026-12-11T14:58:13+00:00",
       "days_since_last_article": 17,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "rockstar-announce",
       "name": "Google News (annonces Rockstar)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 17801,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 55181,
+      "redirect": "https://news.google.com/rss/search?q=%22Rockstar+Games%22+(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)+(announce+OR+announces+OR+reveals+OR+confirms)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
-      "articles_exclusifs": 48,
+      "articles_exclusifs": 49,
       "last_article": "2026-12-28T00:10:32+00:00",
       "days_since_last_article": 1,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "gta6-netflix",
       "name": "Google News (Netflix)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 12660,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 90947,
+      "redirect": "https://news.google.com/rss/search?q=(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)+Netflix&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 9,
       "last_article": "2026-12-24T15:07:06+00:00",
       "days_since_last_article": 4,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "take2-ir",
       "name": "Take-Two Investor Relations (officiel)",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 138,
+      "duree_ms": 327,
       "redirect": null,
       "not_modified": true,
       "new_this_run": 0,
@@ -598,79 +600,79 @@
     {
       "id": "rockstar-youtube",
       "name": "Rockstar Games (YouTube)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 253,
+      "entries_fetched": 15,
+      "http_status": 200,
+      "duree_ms": 381,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 5,
       "last_article": "2026-11-10T14:15:33+00:00",
       "days_since_last_article": 48,
-      "status": "muette"
+      "status": "tarie"
     },
     {
       "id": "gnews-fr",
       "name": "Google News (FR)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 14914,
+      "entries_fetched": 100,
+      "http_status": 200,
+      "duree_ms": 10419,
       "redirect": null,
       "not_modified": false,
-      "new_this_run": 0,
-      "articles_exclusifs": 1329,
-      "last_article": "2026-12-29T06:46:25+00:00",
+      "new_this_run": 3,
+      "articles_exclusifs": 1332,
+      "last_article": "2026-12-29T07:00:53+00:00",
       "days_since_last_article": 0,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "gnews-en",
       "name": "Google News (EN)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 10402,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 98338,
+      "redirect": "https://news.google.com/rss/search?q=(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
-      "new_this_run": 0,
-      "articles_exclusifs": 1753,
-      "last_article": "2026-12-29T03:47:22+00:00",
+      "new_this_run": 8,
+      "articles_exclusifs": 1760,
+      "last_article": "2026-12-29T07:53:11+00:00",
       "days_since_last_article": 0,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "gnews-fr-7j",
       "name": "Google News (FR, 7 jours)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 11619,
+      "entries_fetched": 100,
+      "http_status": 200,
+      "duree_ms": 574,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 35,
       "last_article": "2026-12-28T14:22:25+00:00",
       "days_since_last_article": 0,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "gnews-en-7j",
       "name": "Google News (EN, 7 jours)",
-      "entries_fetched": 0,
-      "http_status": 429,
-      "duree_ms": 9886,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 703,
+      "redirect": "https://news.google.com/rss/search?q=(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)+when:7d&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 30,
       "last_article": "2026-12-26T23:15:00+00:00",
       "days_since_last_article": 2,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "pcgamer",
       "name": "PC Gamer",
       "entries_fetched": 50,
       "http_status": 301,
-      "duree_ms": 1450,
+      "duree_ms": 2308,
       "redirect": "https://www.pcgamer.com/feeds.xml",
       "not_modified": false,
       "new_this_run": 0,
@@ -684,7 +686,7 @@
       "name": "Insider Gaming",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 49,
+      "duree_ms": 177,
       "redirect": null,
       "not_modified": true,
       "new_this_run": 0,
@@ -698,7 +700,7 @@
       "name": "Tom's Hardware",
       "entries_fetched": 50,
       "http_status": 301,
-      "duree_ms": 299,
+      "duree_ms": 1490,
       "redirect": "https://www.tomshardware.com/feeds.xml",
       "not_modified": false,
       "new_this_run": 0,
@@ -712,7 +714,7 @@
       "name": "Jeuxvideo.com",
       "entries_fetched": 20,
       "http_status": 200,
-      "duree_ms": 313,
+      "duree_ms": 941,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
@@ -724,9 +726,9 @@
     {
       "id": "gamekult",
       "name": "Gamekult",
-      "entries_fetched": 48,
+      "entries_fetched": 49,
       "http_status": 200,
-      "duree_ms": 1142,
+      "duree_ms": 1085,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
@@ -740,7 +742,7 @@
       "name": "IGN France",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 153,
+      "duree_ms": 258,
       "redirect": null,
       "not_modified": true,
       "new_this_run": 0,
@@ -754,7 +756,7 @@
       "name": "RockstarMag",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 844,
+      "duree_ms": 857,
       "redirect": null,
       "not_modified": true,
       "new_this_run": 0,
@@ -766,23 +768,23 @@
     {
       "id": "rockstarmag-youtube",
       "name": "RockstarMag (YouTube)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 344,
+      "entries_fetched": 15,
+      "http_status": 200,
+      "duree_ms": 473,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 225,
       "last_article": "2026-12-28T17:32:43+00:00",
       "days_since_last_article": 0,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "rockstarintel",
       "name": "RockstarINTEL",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 1688,
+      "duree_ms": 1897,
       "redirect": null,
       "not_modified": true,
       "new_this_run": 0,
@@ -796,11 +798,11 @@
       "name": "IGN",
       "entries_fetched": 20,
       "http_status": 302,
-      "duree_ms": 593,
+      "duree_ms": 1206,
       "redirect": "https://www.ign.com/rss/articles/feed?tags=games",
       "not_modified": false,
       "new_this_run": 0,
-      "articles_exclusifs": 11,
+      "articles_exclusifs": 10,
       "last_article": "2026-12-28T18:29:26+00:00",
       "days_since_last_article": 0,
       "status": "ok"
@@ -810,7 +812,7 @@
       "name": "GameSpot",
       "entries_fetched": 30,
       "http_status": 200,
-      "duree_ms": 646,
+      "duree_ms": 925,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
@@ -824,7 +826,7 @@
       "name": "Polygon",
       "entries_fetched": 10,
       "http_status": 301,
-      "duree_ms": 834,
+      "duree_ms": 1034,
       "redirect": "https://www.polygon.com/feed/",
       "not_modified": false,
       "new_this_run": 0,
@@ -838,7 +840,7 @@
       "name": "Kotaku",
       "entries_fetched": 20,
       "http_status": 200,
-      "duree_ms": 257,
+      "duree_ms": 245,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
@@ -852,7 +854,7 @@
       "name": "GamesRadar+",
       "entries_fetched": 50,
       "http_status": 301,
-      "duree_ms": 473,
+      "duree_ms": 1070,
       "redirect": "https://www.gamesradar.com/feeds.xml",
       "not_modified": false,
       "new_this_run": 0,
@@ -866,7 +868,7 @@
       "name": "Rock Paper Shotgun",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 47,
+      "duree_ms": 197,
       "redirect": null,
       "not_modified": true,
       "new_this_run": 0,
@@ -880,7 +882,7 @@
       "name": "Eurogamer",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 62,
+      "duree_ms": 154,
       "redirect": null,
       "not_modified": true,
       "new_this_run": 0,
@@ -894,7 +896,7 @@
       "name": "GTA BOOM",
       "entries_fetched": 30,
       "http_status": 200,
-      "duree_ms": 141,
+      "duree_ms": 194,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
@@ -908,11 +910,11 @@
       "name": "VGTimes",
       "entries_fetched": 40,
       "http_status": 200,
-      "duree_ms": 516,
+      "duree_ms": 724,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
-      "articles_exclusifs": 109,
+      "articles_exclusifs": 108,
       "last_article": "2026-12-29T05:28:30+00:00",
       "days_since_last_article": 0,
       "status": "ok"
@@ -922,7 +924,7 @@
       "name": "GinjFo",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 305,
+      "duree_ms": 555,
       "redirect": null,
       "not_modified": true,
       "new_this_run": 0,
@@ -936,23 +938,23 @@
       "name": "Gameblog.fr",
       "entries_fetched": 13,
       "http_status": 200,
-      "duree_ms": 396,
+      "duree_ms": 500,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 11,
       "last_article": "2026-12-28T08:02:10+00:00",
-      "days_since_last_article": 0,
+      "days_since_last_article": 1,
       "status": "ok"
     },
     {
       "id": "jeuxactu",
       "name": "JeuxActu",
-      "entries_fetched": 20,
-      "http_status": 200,
+      "entries_fetched": 0,
+      "http_status": null,
       "duree_ms": 218,
       "redirect": null,
-      "not_modified": false,
+      "not_modified": true,
       "new_this_run": 0,
       "articles_exclusifs": 0,
       "last_article": null,
@@ -964,7 +966,7 @@
       "name": "ActuGaming",
       "entries_fetched": 10,
       "http_status": 200,
-      "duree_ms": 899,
+      "duree_ms": 928,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
@@ -978,35 +980,35 @@
       "name": "Game Rant",
       "entries_fetched": 10,
       "http_status": 301,
-      "duree_ms": 548,
+      "duree_ms": 435,
       "redirect": "https://gamerant.com/feed/",
       "not_modified": false,
       "new_this_run": 0,
-      "articles_exclusifs": 137,
-      "last_article": "2026-12-29T04:03:26+00:00",
+      "articles_exclusifs": 136,
+      "last_article": "2026-12-29T07:53:11+00:00",
       "days_since_last_article": 0,
       "status": "ok"
     },
     {
       "id": "gamerant-gnews",
       "name": "Google News (Game Rant)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 15877,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 50538,
+      "redirect": "https://news.google.com/rss/search?q=site:gamerant.com+(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
-      "articles_exclusifs": 4,
+      "articles_exclusifs": 6,
       "last_article": "2026-12-24T17:41:49+00:00",
       "days_since_last_article": 4,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "dualshockers",
       "name": "DualShockers",
       "entries_fetched": 25,
       "http_status": 301,
-      "duree_ms": 745,
+      "duree_ms": 657,
       "redirect": "https://www.dualshockers.com/feed/",
       "not_modified": false,
       "new_this_run": 0,
@@ -1020,7 +1022,7 @@
       "name": "GTA6 Times",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 111,
+      "duree_ms": 370,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
@@ -1034,7 +1036,7 @@
       "name": "Game Informer",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 74,
+      "duree_ms": 167,
       "redirect": null,
       "not_modified": true,
       "new_this_run": 0,
@@ -1048,7 +1050,7 @@
       "name": "PCGamesN",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 94,
+      "duree_ms": 143,
       "redirect": null,
       "not_modified": true,
       "new_this_run": 0,
@@ -1062,7 +1064,7 @@
       "name": "VGC",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 239,
+      "duree_ms": 247,
       "redirect": null,
       "not_modified": true,
       "new_this_run": 0,
@@ -1074,163 +1076,163 @@
     {
       "id": "xboxygen",
       "name": "Xboxygen",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 17055,
+      "entries_fetched": 100,
+      "http_status": 200,
+      "duree_ms": 23152,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 12,
       "last_article": "2026-12-28T15:01:29.908435+00:00",
       "days_since_last_article": 0,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "purexbox",
       "name": "Pure Xbox",
       "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 13462,
-      "redirect": null,
+      "http_status": 302,
+      "duree_ms": 632,
+      "redirect": "https://news.google.com/rss/search?q=site:purexbox.com+(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 3,
       "last_article": "2026-12-23T10:47:20+00:00",
       "days_since_last_article": 5,
-      "status": "muette"
+      "status": "cassee"
     },
     {
       "id": "trueach",
       "name": "TrueAchievements",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 15579,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 32440,
+      "redirect": "https://news.google.com/rss/search?q=site:trueachievements.com+(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 8,
       "last_article": "2026-12-25T03:01:39.981088+00:00",
       "days_since_last_article": 4,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "jdg",
       "name": "Journal du Geek",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 13049,
+      "entries_fetched": 100,
+      "http_status": 200,
+      "duree_ms": 21994,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 15,
       "last_article": "2026-12-28T16:03:27+00:00",
       "days_since_last_article": 0,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "numerama",
       "name": "Numerama",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 15493,
+      "entries_fetched": 100,
+      "http_status": 200,
+      "duree_ms": 77170,
       "redirect": null,
       "not_modified": false,
-      "new_this_run": 0,
-      "articles_exclusifs": 10,
+      "new_this_run": 1,
+      "articles_exclusifs": 12,
       "last_article": "2026-12-28T08:00:59+00:00",
-      "days_since_last_article": 0,
-      "status": "muette"
+      "days_since_last_article": 1,
+      "status": "ok"
     },
     {
       "id": "gamergen",
       "name": "Gamergen",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 15041,
+      "entries_fetched": 100,
+      "http_status": 200,
+      "duree_ms": 16983,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 0,
       "last_article": "2026-12-11T10:31:37+00:00",
       "days_since_last_article": 17,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "frandroid",
       "name": "Frandroid",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 14589,
+      "entries_fetched": 100,
+      "http_status": 200,
+      "duree_ms": 20057,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
-      "articles_exclusifs": 7,
+      "articles_exclusifs": 9,
       "last_article": "2026-12-24T14:26:52+00:00",
       "days_since_last_article": 4,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "theverge",
       "name": "The Verge",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 16781,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 19904,
+      "redirect": "https://news.google.com/rss/search?q=site:theverge.com+(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 6,
       "last_article": "2026-12-26T18:00:00+00:00",
       "days_since_last_article": 2,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "engadget",
       "name": "Engadget",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 12594,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 104921,
+      "redirect": "https://news.google.com/rss/search?q=site:engadget.com+(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 1,
       "last_article": "2026-12-22T17:14:46+00:00",
       "days_since_last_article": 6,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "pushsquare",
       "name": "Push Square",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 15874,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 55998,
+      "redirect": "https://news.google.com/rss/search?q=site:pushsquare.com+(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 16,
       "last_article": "2026-12-26T16:01:49.630481+00:00",
       "days_since_last_article": 2,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "schreier",
       "name": "Jason Schreier",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 13051,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 29285,
+      "redirect": "https://news.google.com/rss/search?q=%22Jason+Schreier%22+(Rockstar+OR+%22Take-Two%22+OR+%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
-      "articles_exclusifs": 8,
+      "articles_exclusifs": 12,
       "last_article": "2026-12-22T21:02:33.913734+00:00",
       "days_since_last_article": 6,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "rockstaractu",
       "name": "Rockstar Actu",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 606,
+      "duree_ms": 846,
       "redirect": null,
       "not_modified": true,
       "new_this_run": 0,
@@ -1244,7 +1246,7 @@
       "name": "Dexerto FR",
       "entries_fetched": 50,
       "http_status": 200,
-      "duree_ms": 301,
+      "duree_ms": 442,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
@@ -1258,7 +1260,7 @@
       "name": "TweakTown",
       "entries_fetched": 20,
       "http_status": 200,
-      "duree_ms": 124,
+      "duree_ms": 243,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
@@ -1272,7 +1274,7 @@
       "name": "GamesIndustry.biz",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 102,
+      "duree_ms": 209,
       "redirect": null,
       "not_modified": true,
       "new_this_run": 0,
@@ -1286,7 +1288,7 @@
       "name": "Journal du Geek (tag)",
       "entries_fetched": 0,
       "http_status": 403,
-      "duree_ms": 107,
+      "duree_ms": 317,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
@@ -1298,11 +1300,11 @@
     {
       "id": "frandroid-natif",
       "name": "Frandroid (tag)",
-      "entries_fetched": 15,
-      "http_status": 200,
-      "duree_ms": 602,
+      "entries_fetched": 0,
+      "http_status": null,
+      "duree_ms": 393,
       "redirect": null,
-      "not_modified": false,
+      "not_modified": true,
       "new_this_run": 0,
       "articles_exclusifs": 2,
       "last_article": "2026-12-24T11:58:12+00:00",
@@ -1313,24 +1315,24 @@
       "id": "reddit-leaks",
       "name": "Reddit — fuites et rumeurs",
       "entries_fetched": 0,
-      "http_status": null,
-      "duree_ms": null,
+      "http_status": 404,
+      "duree_ms": 313,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 0,
       "last_article": null,
       "days_since_last_article": null,
-      "status": "en_attente"
+      "status": "muette"
     },
     {
       "id": "destructoid",
       "name": "Destructoid",
-      "entries_fetched": 0,
-      "http_status": null,
-      "duree_ms": 47,
+      "entries_fetched": 30,
+      "http_status": 200,
+      "duree_ms": 319,
       "redirect": null,
-      "not_modified": true,
+      "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 7,
       "last_article": "2026-12-28T17:57:36+00:00",
@@ -1340,37 +1342,37 @@
     {
       "id": "dexerto",
       "name": "Dexerto",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 13053,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 7261,
+      "redirect": "https://news.google.com/rss/search?q=site:dexerto.com+(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 186,
       "last_article": "2026-12-28T00:32:53+00:00",
       "days_since_last_article": 1,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "mgg",
       "name": "MGG (Millenium)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 17115,
+      "entries_fetched": 100,
+      "http_status": 200,
+      "duree_ms": 497,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 2,
       "last_article": "2026-12-11T16:23:00+00:00",
       "days_since_last_article": 17,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "xboxygen-natif",
       "name": "Xboxygen (flux natif)",
       "entries_fetched": 0,
       "http_status": null,
-      "duree_ms": 47,
+      "duree_ms": 1175,
       "redirect": null,
       "not_modified": true,
       "new_this_run": 0,
@@ -1384,238 +1386,238 @@
       "name": "Journal du Geek (flux natif)",
       "entries_fetched": 0,
       "http_status": 403,
-      "duree_ms": 115,
+      "duree_ms": 274,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 2,
       "last_article": "2026-12-21T07:39:40+00:00",
-      "days_since_last_article": 7,
+      "days_since_last_article": 8,
       "status": "cassee"
     },
     {
       "id": "reddit-gta6-suivi",
       "name": "Reddit — mises à jour et DLC",
       "entries_fetched": 0,
-      "http_status": 404,
-      "duree_ms": 209,
+      "http_status": null,
+      "duree_ms": null,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 0,
       "last_article": null,
       "days_since_last_article": null,
-      "status": "muette"
+      "status": "en_attente"
     },
     {
       "id": "gta6-tests-fr",
       "name": "Google News (tests FR)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 8714,
+      "entries_fetched": 100,
+      "http_status": 200,
+      "duree_ms": 55711,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 33,
       "last_article": "2026-12-28T21:07:38+00:00",
       "days_since_last_article": 0,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "gta6-tests-en",
       "name": "Google News (reviews EN)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 12267,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 35958,
+      "redirect": "https://news.google.com/rss/search?q=(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)+(review+OR+reviewed+OR+verdict+OR+%22review+score%22)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
-      "articles_exclusifs": 82,
+      "articles_exclusifs": 86,
       "last_article": "2026-12-27T12:06:54+00:00",
       "days_since_last_article": 1,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "gta6-guides-fr",
       "name": "Google News (soluces FR)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 12830,
+      "entries_fetched": 100,
+      "http_status": 200,
+      "duree_ms": 38496,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 102,
       "last_article": "2026-12-28T09:45:00+00:00",
       "days_since_last_article": 0,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "gta6-guides-en",
       "name": "Google News (guides EN)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 15611,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 20352,
+      "redirect": "https://news.google.com/rss/search?q=(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)+(guide+OR+walkthrough+OR+%22how+to%22+OR+tips)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
-      "articles_exclusifs": 321,
+      "articles_exclusifs": 320,
       "last_article": "2026-12-29T06:09:54+00:00",
       "days_since_last_article": 0,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "gta6-patch-fr",
       "name": "Google News (mises à jour)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 13267,
+      "entries_fetched": 100,
+      "http_status": 200,
+      "duree_ms": 36755,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 36,
       "last_article": "2026-12-28T10:33:38+00:00",
       "days_since_last_article": 0,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "rockstar-support",
       "name": "Rockstar Assistance (officiel)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 15061,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 540,
+      "redirect": "https://news.google.com/rss/search?q=site:support.rockstargames.com&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 14,
       "last_article": "2026-12-03T08:00:00+00:00",
-      "days_since_last_article": 25,
-      "status": "muette"
+      "days_since_last_article": 26,
+      "status": "ok"
     },
     {
       "id": "gta6-online-en",
       "name": "Google News (GTA Online 6)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 12841,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 21706,
+      "redirect": "https://news.google.com/rss/search?q=(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)+(online+OR+multiplayer+OR+servers+OR+%22game+mode%22)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
-      "new_this_run": 0,
-      "articles_exclusifs": 152,
+      "new_this_run": 1,
+      "articles_exclusifs": 153,
       "last_article": "2026-12-28T18:27:57+00:00",
       "days_since_last_article": 0,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "gta6-patch-en",
       "name": "Google News (patchs EN)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 15360,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 22722,
+      "redirect": "https://news.google.com/rss/search?q=(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)+(patch+OR+%22patch+notes%22+OR+%22title+update%22+OR+hotfix)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
-      "articles_exclusifs": 60,
+      "articles_exclusifs": 61,
       "last_article": "2026-12-29T06:07:29+00:00",
       "days_since_last_article": 0,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "gta6-serveurs-en",
       "name": "Google News (serveurs EN)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 18097,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 95625,
+      "redirect": "https://news.google.com/rss/search?q=(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)+(outage+OR+%22servers+down%22+OR+%22server+status%22+OR+maintenance+OR+%22server+issues%22)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 27,
       "last_article": "2026-12-23T03:30:18+00:00",
       "days_since_last_article": 6,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "gta6-serveurs-fr",
       "name": "Google News (serveurs FR)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 14207,
+      "entries_fetched": 100,
+      "http_status": 200,
+      "duree_ms": 123271,
       "redirect": null,
       "not_modified": false,
       "new_this_run": 0,
       "articles_exclusifs": 7,
       "last_article": "2026-12-26T00:05:15+00:00",
       "days_since_last_article": 3,
-      "status": "muette"
+      "status": "ok"
     },
     {
       "id": "gta6-streamers-en",
       "name": "Google News (streamers EN)",
-      "entries_fetched": 0,
-      "http_status": 503,
-      "duree_ms": 17669,
-      "redirect": null,
+      "entries_fetched": 100,
+      "http_status": 302,
+      "duree_ms": 53283,
+      "redirect": "https://news.google.com/rss/search?q=(%22GTA+6%22+OR+%22GTA6%22+OR+%22GTA+VI%22+OR+%22GTAVI%22+OR+%22Grand+Theft+Auto+6%22+OR+%22Grand+Theft+Auto+VI%22)+(Twitch+OR+Kick+OR+streamer+OR+streamers)&hl=en-US&gl=US&ceid=US:en",
       "not_modified": false,
       "new_this_run": 0,
-      "articles_exclusifs": 34,
+      "articles_exclusifs": 36,
       "last_article": "2026-12-25T16:18:30+00:00",
       "days_since_last_article": 3,
-      "status": "muette"
+      "status": "ok"
     }
   ],
   "sources_silence": {
     "rockstar-en": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "rockstar-fr": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "rockstar-announce": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gta6-netflix": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "rockstar-youtube": {
       "depuis": "2026-12-29T04:02:30.190122+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gnews-fr": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gnews-en": {
       "depuis": "2026-12-29T05:02:52.963338+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gnews-fr-7j": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gnews-en-7j": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "rockstarmag-youtube": {
       "depuis": "2026-12-29T04:02:30.190122+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gamerant-gnews": {
       "depuis": "2026-12-29T07:02:40.813200+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gta6times": {
@@ -1625,7 +1627,7 @@
     },
     "xboxygen": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "purexbox": {
@@ -1635,47 +1637,47 @@
     },
     "trueach": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "jdg": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "numerama": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gamergen": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "frandroid": {
       "depuis": "2026-12-29T07:02:40.813200+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "theverge": {
       "depuis": "2026-12-29T07:02:40.813200+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "engadget": {
       "depuis": "2026-12-29T07:02:40.813200+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "pushsquare": {
       "depuis": "2026-12-29T07:02:40.813200+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "schreier": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "jdg-natif": {
@@ -1690,12 +1692,12 @@
     },
     "dexerto": {
       "depuis": "2026-12-29T07:02:40.813200+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "mgg": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "jdg-site": {
@@ -1710,80 +1712,80 @@
     },
     "gta6-tests-fr": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gta6-tests-en": {
       "depuis": "2026-12-29T07:02:40.813200+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gta6-guides-fr": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gta6-guides-en": {
       "depuis": "2026-12-29T06:02:19.713341+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gta6-patch-fr": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "rockstar-support": {
       "depuis": "2026-12-29T07:02:40.813200+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gta6-online-en": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gta6-patch-en": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gta6-serveurs-en": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gta6-serveurs-fr": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     },
     "gta6-streamers-en": {
       "depuis": "2026-12-29T07:39:15.134998+00:00",
-      "succes": 0,
+      "succes": 1,
       "alertee": false
     }
   },
   "decodage_etat": {},
   "sources_entries_history": {
-    "rockstar-en": "100,100,100,100,100,100,100,0,100,100,100,0",
-    "rockstar-fr": "100,100,100,100,100,100,100,100,100,100,100,0",
-    "rockstar-announce": "0,100,100,0,100,100,100,100,100,100,100,0",
-    "gta6-netflix": "0,100,100,100,100,0,100,100,100,100,100,0",
+    "rockstar-en": "100,100,100,100,100,100,0,100,100,100,0,100",
+    "rockstar-fr": "100,100,100,100,100,100,100,100,100,100,0,100",
+    "rockstar-announce": "100,100,0,100,100,100,100,100,100,100,0,100",
+    "gta6-netflix": "100,100,100,100,0,100,100,100,100,100,0,100",
     "take2-ir": "10,10,10,10,10,10,10,10,10,10,10,10",
-    "rockstar-youtube": "15,15,15,15,15,15,15,0,15,0,0,0",
-    "gnews-fr": "100,100,0,100,100,100,100,100,100,100,100,0",
-    "gnews-en": "100,100,100,0,100,100,100,100,0,0,0,0",
-    "gnews-fr-7j": "100,100,100,100,100,100,100,100,100,100,100,0",
-    "gnews-en-7j": "100,100,0,100,100,100,100,0,100,100,100,0",
+    "rockstar-youtube": "15,15,15,15,15,15,0,15,0,0,0,15",
+    "gnews-fr": "100,0,100,100,100,100,100,100,100,100,0,100",
+    "gnews-en": "100,100,0,100,100,100,100,0,0,0,0,100",
+    "gnews-fr-7j": "100,100,100,100,100,100,100,100,100,100,0,100",
+    "gnews-en-7j": "100,0,100,100,100,100,0,100,100,100,0,100",
     "pcgamer": "50,50,50,50,50,50,50,50,50,50,50,50",
     "insider": "10,10,10,10,10,10,10,10,10,10,10,10",
     "tomshw": "50,50,50,50,50,50,50,50,50,50,50,50",
     "jvcom": "20,20,20,20,20,20,20,20,20,20,20,20",
-    "gamekult": "48,48,48,48,48,48,48,48,48,48,48,48",
+    "gamekult": "48,48,48,48,48,48,48,48,48,48,48,49",
     "ignfr": "40,40,40,40,40,40,40,40,40,40,40,40",
     "rockstarmag": "10,10,10,10,10,10,10,10,10,10,10,10",
-    "rockstarmag-youtube": "15,15,15,15,15,15,15,0,15,0,15,0",
+    "rockstarmag-youtube": "15,15,15,15,15,15,0,15,0,15,0,15",
     "rockstarintel": "10,10,10,10,10,10,10,0,10,10,10,10",
     "ign": "20,20,20,20,20,20,20,20,20,20,20,20",
     "gamespot": "30,30,30,30,30,30,30,30,30,30,30,30",
@@ -1799,23 +1801,23 @@
     "jeuxactu": "20,20,20,20,20,20,20,20,20,20,20,20",
     "actugaming": "10,10,10,10,10,10,10,10,10,10,10,10",
     "gamerant": "10,10,10,10,10,10,10,10,10,10,10,10",
-    "gamerant-gnews": "100,100,0,100,100,100,0,100,100,100,0,0",
+    "gamerant-gnews": "100,0,100,100,100,0,100,100,100,0,0,100",
     "dualshockers": "25,25,25,25,25,25,25,25,25,25,25,25",
     "gta6times": "0,0,0,0,0,0,0,0,0,0,0,0",
     "gameinformer": "50,50,50,50,50,50,50,50,50,50,50,50",
     "pcgamesn": "75,75,75,75,75,75,75,75,75,75,75,75",
     "vgc": "0,10,10,10,10,10,10,10,10,10,10,10",
-    "xboxygen": "100,100,100,100,100,100,100,100,100,100,100,0",
-    "purexbox": "100,100,100,100,100,100,100,100,0,100,100,0",
-    "trueach": "100,100,100,0,100,100,100,100,100,100,100,0",
-    "jdg": "100,100,100,100,100,100,100,0,100,100,100,0",
-    "numerama": "100,100,100,100,100,100,100,100,100,100,100,0",
-    "gamergen": "100,100,100,100,100,100,100,100,100,100,100,0",
-    "frandroid": "100,100,100,100,100,100,100,100,100,100,0,0",
-    "theverge": "100,100,0,100,100,0,100,0,100,100,0,0",
-    "engadget": "0,100,100,100,100,0,100,0,100,100,0,0",
-    "pushsquare": "100,100,0,0,100,100,100,100,100,100,0,0",
-    "schreier": "100,100,100,0,100,0,0,100,100,100,100,0",
+    "xboxygen": "100,100,100,100,100,100,100,100,100,100,0,100",
+    "purexbox": "100,100,100,100,100,100,100,0,100,100,0,0",
+    "trueach": "100,100,0,100,100,100,100,100,100,100,0,100",
+    "jdg": "100,100,100,100,100,100,0,100,100,100,0,100",
+    "numerama": "100,100,100,100,100,100,100,100,100,100,0,100",
+    "gamergen": "100,100,100,100,100,100,100,100,100,100,0,100",
+    "frandroid": "100,100,100,100,100,100,100,100,100,0,0,100",
+    "theverge": "100,0,100,100,0,100,0,100,100,0,0,100",
+    "engadget": "100,100,100,100,0,100,0,100,100,0,0,100",
+    "pushsquare": "100,0,0,100,100,100,100,100,100,0,0,100",
+    "schreier": "100,100,0,100,0,0,100,100,100,100,0,100",
     "rockstaractu": "20,20,20,20,20,20,20,20,20,20,20,20",
     "dexerto-fr": "50,50,50,50,50,50,50,50,50,50,50,50",
     "tweaktown": "20,20,20,20,20,20,20,20,20,20,20,20",
@@ -1824,22 +1826,22 @@
     "frandroid-natif": "15,15,15,15,15,15,15,15,15,15,15,15",
     "reddit-leaks": "0,0,0,0,0,0,0,0,0,0,0,0",
     "destructoid": "30,30,30,30,30,30,30,30,30,30,30,30",
-    "dexerto": "100,100,100,100,100,0,100,0,100,100,0,0",
-    "mgg": "100,100,0,100,100,100,100,100,100,100,100,0",
+    "dexerto": "100,100,100,100,0,100,0,100,100,0,0,100",
+    "mgg": "100,0,100,100,100,100,100,100,100,100,0,100",
     "xboxygen-natif": "50,50,50,50,50,50,50,50,50,50,50,50",
     "jdg-site": "0,0,0,0,0,0,0,0,0,0,0,0",
     "reddit-gta6-suivi": "0,0,0,0,0,0,0,0,0,0,0,0",
-    "gta6-tests-fr": "100,100,100,100,100,100,100,100,100,100,100,0",
-    "gta6-tests-en": "0,100,100,100,100,100,100,100,100,100,0,0",
-    "gta6-guides-fr": "100,100,100,100,100,100,100,100,100,100,100,0",
-    "gta6-guides-en": "0,100,0,100,100,100,100,100,100,0,100,0",
-    "gta6-patch-fr": "100,100,100,100,100,100,100,100,100,100,100,0",
-    "rockstar-support": "0,100,100,0,100,100,100,100,100,100,0,0",
-    "gta6-online-en": "100,100,100,100,100,100,100,100,100,100,100,0",
-    "gta6-patch-en": "100,100,100,100,100,100,100,100,100,100,100,0",
-    "gta6-serveurs-en": "0,100,0,100,100,100,100,100,100,100,100,0",
-    "gta6-serveurs-fr": "100,100,100,100,100,100,100,100,100,100,100,0",
-    "gta6-streamers-en": "100,100,100,100,100,100,100,100,100,100,100,0"
+    "gta6-tests-fr": "100,100,100,100,100,100,100,100,100,100,0,100",
+    "gta6-tests-en": "100,100,100,100,100,100,100,100,100,0,0,100",
+    "gta6-guides-fr": "100,100,100,100,100,100,100,100,100,100,0,100",
+    "gta6-guides-en": "100,0,100,100,100,100,100,100,0,100,0,100",
+    "gta6-patch-fr": "100,100,100,100,100,100,100,100,100,100,0,100",
+    "rockstar-support": "100,100,0,100,100,100,100,100,100,0,0,100",
+    "gta6-online-en": "100,100,100,100,100,100,100,100,100,100,0,100",
+    "gta6-patch-en": "100,100,100,100,100,100,100,100,100,100,0,100",
+    "gta6-serveurs-en": "100,0,100,100,100,100,100,100,100,100,0,100",
+    "gta6-serveurs-fr": "100,100,100,100,100,100,100,100,100,100,0,100",
+    "gta6-streamers-en": "100,100,100,100,100,100,100,100,100,100,0,100"
   },
   "sources_declining": {},
   "feed_http_state": {
@@ -1875,8 +1877,8 @@
     },
     "kotaku": {
       "url": "https://kotaku.com/feed",
-      "etag": "W/\"db42e17d24db8068c1106e78548e63ee\"",
-      "modified": "Tue, 29 Dec 2026 07:35:40 GMT"
+      "etag": "W/\"a37f0e8da314d06cb9afa82b78b56d34\"",
+      "modified": "Tue, 29 Dec 2026 07:53:03 GMT"
     },
     "rps": {
       "url": "https://www.rockpapershotgun.com/feed",
@@ -1891,7 +1893,7 @@
     "gtaboom": {
       "url": "https://www.gtaboom.com/feed.xml",
       "etag": null,
-      "modified": "Tue, 29 Dec 2026 07:36:12 GMT"
+      "modified": "Tue, 29 Dec 2026 08:00:04 GMT"
     },
     "ginjfo": {
       "url": "https://www.ginjfo.com/feed",
@@ -1900,8 +1902,8 @@
     },
     "gameblog": {
       "url": "https://www.gameblog.fr/rssmap/rss_all.xml",
-      "etag": "W/\"6b336188-3064\"",
-      "modified": "Tue, 29 Dec 2026 07:30:16 GMT"
+      "etag": "W/\"6b336891-3039\"",
+      "modified": "Tue, 29 Dec 2026 08:00:17 GMT"
     },
     "jeuxactu": {
       "url": "https://www.jeuxactu.com/rss/ja.rss",
@@ -1936,7 +1938,7 @@
     "tweaktown": {
       "url": "https://www.tweaktown.com/feeds/news-mf.xml",
       "etag": null,
-      "modified": "Tue, 29 Dec 2026 07:36:05 GMT"
+      "modified": "Tue, 29 Dec 2026 08:01:15 GMT"
     },
     "gamesindustry": {
       "url": "https://www.gamesindustry.biz/feed",
@@ -1950,8 +1952,8 @@
     },
     "destructoid": {
       "url": "https://www.destructoid.com/feed/",
-      "etag": "W/\"017f747b1e6ecd621fb6d76314016b67\"",
-      "modified": "Tue, 29 Dec 2026 05:02:26 GMT"
+      "etag": "W/\"f229251061724f7f3f6d68a67a5c7859\"",
+      "modified": "Tue, 29 Dec 2026 07:59:32 GMT"
     },
     "xboxygen-natif": {
       "url": "https://www.xboxygen.com/feed",
@@ -3254,6 +3256,90 @@
   },
   "items": [
     {
+      "title": "GTA 6's Reduced Vignette Makes Huge Difference, New Video Shows - OpenCritic",
+      "link": "https://opencritic.com/news/42305/gta-6s-reduced-vignette-makes-huge-difference-new-video-shows",
+      "source_link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxORkFJTnRKdWY4bHgtX0ZwVWd1RDFKa0hidG1ydjRoMGdqVUUwN3FXRGVCNTBrUFd2MTRLR2hVSnRFeS1vaXAyOTVkdVRPRXBpQkVBRjktN3hYc0Z1NFY5YTVZRlVMYzNYVjFTdGZ3QnUyejB2UkpGa1NwSFhoSWZnTTFtZWhnVWFHUWI2ei1EZkw2cFZWZF9KVkNmOA?oc=5",
+      "date": "2026-12-29T07:53:11+00:00",
+      "source": "Google News (EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": "https://img.opencritic.com/article/o/eg2eNKj4Fsnc7gJHMBxgMHpFMaUVUNr9.jpg",
+      "description": "",
+      "extraSources": [
+        {
+          "source": "Game Rant",
+          "link": "https://gamerant.com/gta-6-reduce-vignetting-video-comparison/"
+        }
+      ]
+    },
+    {
+      "title": "Ambitious GTA VI PC mod lets players roll up everything from hydrants to hotels - Notebookcheck",
+      "link": "https://www.notebookcheck.net/Ambitious-GTA-VI-PC-mod-lets-players-roll-up-everything-from-hydrants-to-hotels.1490876.0.html",
+      "source_link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPb0pvTFZjOF9abWNiRjZpNllBLWpXYm1FYVNXNFJROUJQVEgzV3FLYTNDWmRsNkQ2Tmw5eU1hdEUyTWJlQXRFbVptNlNLanRaQzlhaFNoTmRiOFFjODNQUDdxN0JQa3NFTmU3WjZid0ZBb0RmLWtvNDBDVmxveEptTWpYS0FMcGxDNGk4eWNXTzVycmF3ZkRJdWItR1cxQzZKTjFWRk0tRUFjQ0E2YVNyb3c5UGdONEVMcGNVNXJLYUF5Zw?oc=5",
+      "date": "2026-12-29T07:50:00+00:00",
+      "source": "Google News (EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": "https://www.notebookcheck.net/fileadmin/Notebooks/News/_nc5/Katamari-Damacy-mod-for-GTA-VI-GTamari-Screengrab-Image-Source-StackOwOFlow-YouTube.jpg.jpeg",
+      "description": ""
+    },
+    {
+      "title": "Is a new GTA VI update coming? What Rockstar Games has confirmed so far - Türkiye Today",
+      "link": "https://www.turkiyetoday.com/lifestyle/is-a-new-gta-vi-update-coming-what-rockstar-games-has-confirmed-so-far-3235471",
+      "source_link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPSVpNRGtlVmpneFMzN0RrVmtsMl84dlJNUzl4SEtMTHltZnhmSmpwRVZ5VEQ2bXlVQ215c1A4bEN3MzF3dUh2ZFphZjhhQVFOU0Z4NUVKSnNndWZpM3VWdUFPRDhhN2NtOE9JalJMVDZtWXNrc0NMY1pXek95d0RfdWQtd0lEc1NzNlZmTzYyVlRJc1d0SWxieEh6TjhoVjBWYnlRZkNHTmo3MlJGcWRzYmJBZUNUS3F6?oc=5",
+      "date": "2026-12-29T07:30:28+00:00",
+      "source": "Google News (EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": "https://img.turkiyetoday.com/images/2026/12/29/is-a-new-gta-vi-update-coming-what-rockstar-games-has-confirmed-so-far-3235471_20261229101442.jpg",
+      "description": ""
+    },
+    {
+      "title": "GTA 6 : ce luxueux penthouse cache un message bien plus profond - Begeek",
+      "link": "https://www.begeek.fr/gta-6-ce-luxueux-penthouse-cache-un-message-bien-plus-profond-444785",
+      "source_link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNVE1EdThTZmJiSkt2UkxqR2k1WXNwNFNFSnZvSlR5UzRXQ2c0Ry1hNFptVEFRUVRiQUVtalY4Nm85am5wUzF5RmZKQnU2aWhfckJyejd4Mko3OTBldFlvWWdWRFhrbXVYbnBQdlRiQ2h2cW5OQmw2OXRYTHpQVFFHOGpHenp1Y1hYbmdZc1liQVZOMU83?oc=5",
+      "date": "2026-12-29T07:00:53+00:00",
+      "source": "Google News (FR)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "fr",
+      "image": "https://www.begeek.fr/wp-content/uploads/2026/12/gta-6-pegassi-towers.webp",
+      "description": ""
+    },
+    {
+      "title": "Un développeur a recompilé 100 % du code de GTA 6 pour le portage PC mais bute encore sur un point sensible - BuzzArena",
+      "link": "https://www.buzzarena.com/un-developpeur-a-recompile-100-du-code-de-gta-6-pour-le-portage-pc-mais-bute-encore-sur-un-point-sensible-4570487",
+      "source_link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPYXpiT2FtSU1uZkREakZZMDFSUHdEQ0pGaHRLcDNZX0R1RTZweG1SQUxSdHc2SnhNZHdDVnp6Nk1TUDFYRmxfSFZYNEwzZU5HZm1sMk1ZNWhqci1oSVB0cGVFN0t0eG41X0ZSNFFlWmlYdG9mNmZCazJGaERZeG9uQVBhVnB4QkhPZ2F2ZGNMUjFkU1NneGFUcjBLd2hQblpHM1hDOGJtMW9wamM5VWdsbTNRanNOeUFHT01nSnNKMjNJaVdFV29uakw1UWVDcWdGNzZCdHFn?oc=5",
+      "date": "2026-12-29T07:00:23+00:00",
+      "source": "Google News (FR)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "fr",
+      "image": "https://www.buzzarena.com/wp-content/uploads/2026/09/GTA-6-4.jpg",
+      "description": ""
+    },
+    {
+      "title": "Opinion: GTA VI lets women take the wheel - Winnipeg Free Press",
+      "link": "https://www.winnipegfreepress.com/opinion/analysis/2026/12/29/gta-vi-lets-women-take-the-wheel",
+      "source_link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNY3AzTzhTNVVhMXdabld5TkY2Ql9YNzhRamQzVmJMS2NqWWg4alk3ZUI3OEYwdXB4aXppYlRLbWFjN2Zud1JEZVV2cmhzczRPR0dTMWpacHJzcnJjMGZpV2wtU0lheHVYVWlYbk83NXBpZW03Qi1sRTR6ZWhsYnJGNVpScHZiZzhBd04yQ3ZnRmJrUU9Gd3d0d3F3?oc=5",
+      "date": "2026-12-29T07:00:11+00:00",
+      "source": "Google News (EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": "https://www.winnipegfreepress.com/wp-content/uploads/sites/2/2026/12/4829849_web1_CP177264785.jpg?w=1600",
+      "description": ""
+    },
+    {
       "title": "GTA 6 : un acteur attaque Rockstar et affirme que Boobie Ike lui ressemble trop - GeeksLands",
       "link": "https://geekslands.fr/gta-6-boobie-ike-acteur-plainte-rockstar-visage/",
       "source_link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9sSXBNdDhjNjBrWU5fdFRTYW5RLWY0UE5VWEtxUUxQSExBVmI0TkhDeGVTdzEwZGdQbDA3UXN2UzZoZ0szRE5UdTVjRm9xMV9ILWJrSkk3eV8tUVA0RHZIU2E1T3J4M1ZQRDlEWmRfRDhya0M1NHFSdU5n?oc=5",
@@ -3277,6 +3363,19 @@
       "specialist": false,
       "lang": "fr",
       "image": "https://pro-gamer.fr/wp-content/uploads/2026/12/fr-gta-6-meilleures-armes-furtives-une.webp",
+      "description": ""
+    },
+    {
+      "title": "GTA 6 sur PC : tout le code recompilé en C, mais 0 % GPU - pro-gamer.fr",
+      "link": "https://pro-gamer.fr/gta-6-pc-recompilation-code-c/",
+      "source_link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1Ub2E4eHpFSUExX0FTTE1wOG9MRlZZZmhucnJGc2RFOWtuT0RhQXJuRjRuQWxWVmRoeUp0eWNMQlJBTW5HTjFkREdZZklTSWJMbTV3akwxZlNLUkJVTzZFUw?oc=5",
+      "date": "2026-12-29T06:19:31+00:00",
+      "source": "Google News (FR)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "fr",
+      "image": "https://pro-gamer.fr/wp-content/uploads/2026/12/gta-6-pc-recompilation-code-c-fr.webp",
       "description": ""
     },
     {
@@ -3329,7 +3428,13 @@
       "specialist": false,
       "lang": "en",
       "image": "https://static0.thegamerimages.com/wordpress/wp-content/uploads/wm/2026/12/gta-6-gallivanter-baller-st-d-1.jpg?w=1600&h=900&fit=crop",
-      "description": ""
+      "description": "",
+      "extraSources": [
+        {
+          "source": "Google News (FR)",
+          "link": "https://pro-gamer.fr/gta-6-big-shot-baller-std/"
+        }
+      ]
     },
     {
       "title": "Best GTA 6 Unofficial PC Ports for 8GB GPUs: Tequila 0.8.1 Tops H4NK's Test at 43 FPS",
@@ -3343,6 +3448,32 @@
       "lang": "en",
       "image": "https://files.vgtimes.com/posts/2026-12/best-gta-6-unofficial-pc-ports-for-8gb-gpus-tequila-081-tops-h4nks-test-at-43-fps-178971.webp",
       "description": "Grand Theft Auto 6 players with 8GB graphics cards now have a new community benchmark to consult. Enthusiast H4NK has tested eight unofficial PC ports of the game and ranked them by performance, visual quality and memory usage. His top recommendation is Tequila v0.8.1, followed by Darner and Vodka Continued"
+    },
+    {
+      "title": "Rockstar Games and Take-Two Sued Over GTA 6 Character - Coinpaper",
+      "link": "https://coinpaper.com/41513/rockstar-games-and-take-two-sued-over-gta-6-character",
+      "source_link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPZG96NzBkXzNIWDNMcFotbjlzNWo0bExjLWxWZi11aS1xU2VvcGkzeUpXLTJIT3FQcndWdVJqbDdkUUZvbU9WcHZLS3hzeWd5SmZ4ZmpNTHJsVExsN1VNQTdHbXdlOHhOQ0RDd1R2UGl1SHlzazZ2VGlBVVhENURsSW1qb0I5TG9f?oc=5",
+      "date": "2026-12-29T05:20:33+00:00",
+      "source": "Google News (EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": "https://imagecodex.com/v1/coinpaper/media/b18614ca-d086-4b08-bc4b-a5a72ad723e4.jpg",
+      "description": ""
+    },
+    {
+      "title": "5 Trillion Won in Sales: ‘GTA 6’ Character Controversy... Lawsuit: ‘My Face Was Used Without Permission’ - 스포츠조선",
+      "link": "https://www.sportschosun.com/en/celebrity/2026-12-29/202612290100166630012444",
+      "source_link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPdzhoQ05wYmItcFAwaEZSTDhwTXZMNklYS2Vpd1VwaUNpQlNlR0JPbFNDT1d2Smp5MkZhLUI0bk0xakI1N1RHSWlxOWkybzFld3o4VDFROEZnbmRER0JvSlF4MFNhQ01jVUJPb2ppa3poY0thNGVWdFBMUzV2NnBkX3VTQQ?oc=5",
+      "date": "2026-12-29T05:05:21+00:00",
+      "source": "Google News (EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": "https://www.sportschosun.com/article/html/2026/12/29/2026122901001666300124441_w.jpg",
+      "description": ""
     },
     {
       "title": "GTA 6 Invisible or Merged Characters? Check the December 8 Update on PS5 and Xbox Series X|S - Windows Forum",
@@ -3394,7 +3525,13 @@
       "specialist": false,
       "lang": "en",
       "image": "https://static0.gamerantimages.com/wordpress/wp-content/uploads/2026/12/gta-6-lucia-jason-looking-right.jpg?w=1600&h=900&fit=crop",
-      "description": "An actor who worked behind the scenes on Grand Theft Auto 6 is now suing Rockstar Games, claiming they used their likeness without permission."
+      "description": "An actor who worked behind the scenes on Grand Theft Auto 6 is now suing Rockstar Games, claiming they used their likeness without permission.",
+      "extraSources": [
+        {
+          "source": "Google News (EN)",
+          "link": "https://opencritic.com/news/42298/grand-theft-auto-6-actor-sues-rockstar-games"
+        }
+      ]
     },
     {
       "title": "GTA 6 Mission: Ride or Die - DualShockers",
@@ -3592,6 +3729,19 @@
       "description": ""
     },
     {
+      "title": "GTA 6: The Fastest Motorcycles Ranked - HotCars",
+      "link": "https://www.hotcars.com/gta-6-fastest-motorcycles-ranked/",
+      "source_link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5xWDRTblQwb1l4czV4UGtKX05KQnAwSG9fZVNXZk4wLVUxaWM2OGhLcUlna3hxRVlFc2NidWFLeXlaM19felQzeUR1MTJvNzg5SFZ6NzY5SWlMaTZHVkVIVTJxOVdIQlJ1?oc=5",
+      "date": "2026-12-29T01:00:00+00:00",
+      "source": "Google News (EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": "https://static0.hotcarsimages.com/wordpress/wp-content/uploads/2026/12/principe-emilio-s-lectro-teaser-gta-6-1.jpg?w=1600&h=900&fit=crop",
+      "description": ""
+    },
+    {
       "title": "Actor Sues Rockstar, Claims GTA 6 Used His Likeness for Boobie Ike Without Permission",
       "link": "https://vgtimes.com/news/178966-gta-6-actor-sues-rockstar-alleging-boobie-ike-was-based-on-his-likeness.html",
       "source_link": null,
@@ -3602,7 +3752,13 @@
       "specialist": false,
       "lang": "en",
       "image": "https://files.vgtimes.com/posts/2026-12/gta-6-actor-sues-rockstar-alleging-boobie-ike-was-based-on-his-likeness-178966.webp",
-      "description": "Actor George Anthony Richardson has sued Rockstar Games, claiming that Boobie Ike in GTA 6 was built on his likeness and that it was used beyond what his contract allowed. TMZ first reported the lawsuit, filed in New York against Rockstar and other companies behind the game. Neither Rockstar nor Take-Two has commented so far"
+      "description": "Actor George Anthony Richardson has sued Rockstar Games, claiming that Boobie Ike in GTA 6 was built on his likeness and that it was used beyond what his contract allowed. TMZ first reported the lawsuit, filed in New York against Rockstar and other companies behind the game. Neither Rockstar nor Take-Two has commented so far",
+      "extraSources": [
+        {
+          "source": "Google News (EN)",
+          "link": "https://beebom.com/gta-6-actor-sues-rockstar-games-over-boobie-ike/"
+        }
+      ]
     },
     {
       "title": "Actor Sues Rockstar Games, Alleges Dev Used His Likeness for GTA 6 Character Boobie - IGN",
@@ -4194,6 +4350,19 @@
       "lang": "en",
       "image": "https://static0.gamerantimages.com/wordpress/wp-content/uploads/wm/2026/12/where-to-find-the-serial-killer-s-secret-4th-victim-zach-in-gta-6.jpg?w=1600&h=900&fit=crop",
       "description": "The Port Gellhorn serial killer has a secret fourth victim: the creepy Starlet Motel guest, Zach! Here's where to find him."
+    },
+    {
+      "title": "Developer Claims GTA VI Code Recompiled to C; Graphics Translation Still Pending - Windows Forum",
+      "link": "https://windowsforum.com/news/developer-claims-gta-vi-code-recompiled-to-c-graphics-translation-still-pending.458862/",
+      "source_link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNSG5DSXBHakVqanVvQ290S2NjbG04ZnlpZElPT1BIelRHZUMyRk45U3NKeVhNeWg4UGN6RGFiaXdBUkxtZk01MExNZ0pnVGhyWUUxTXM5RkRSWUhlMUxIOFF5a1dsUmMzRi1RajVseS03M0VpbUw2c1BnV0FBb1loNjBhNHdwcE5wd2xxb3JleEZVdktMTGJ4X2dwSVJBSHdOeXdEclJ5V1EwOVVtNF91VmtlVGdzVUZu?oc=5",
+      "date": "2026-12-28T18:37:09+00:00",
+      "source": "Google News (EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
     },
     {
       "title": "GTA 6 se transforme en véritable jeu de simulation de vie grâce à cet impressionnant mod inattendu - La Crème Du Gaming",
@@ -6446,7 +6615,13 @@
       "specialist": false,
       "lang": "en",
       "image": "https://assets-prd.ignimgs.com/2026/11/27/gta-6-jason-and-lucia-1795799950723.jpg",
-      "description": "The American College of Emergency Physicians (ACEP) has called on Rockstar Games to remove violent missions featuring health care workers from GTA 6 and designate hospitals in Vice City as \"protected environments.\""
+      "description": "The American College of Emergency Physicians (ACEP) has called on Rockstar Games to remove violent missions featuring health care workers from GTA 6 and designate hospitals in Vice City as \"protected environments.\"",
+      "extraSources": [
+        {
+          "source": "Google News (EN)",
+          "link": "https://me.ign.com/en/grand-theft-auto-vi/250885/emergency-doctors-say-they-want-violent-hospital-missions-removed-from-gta-6-in-letter-to-rockstar"
+        }
+      ]
     },
     {
       "title": "Les prix de GTA 6 sur PS5 s’envolent au Japon malgré l’absence de disque et la date d’expiration du code inclus dans la boîte - Notebookcheck.fr",
@@ -10773,7 +10948,6 @@
     {
       "title": "GTA 6 sur PC : VODKA jette l’éponge - GinjFo",
       "link": "https://www.ginjfo.com/actualites/logiciels/jeux-video-logiciels/gta-6-pc-vodka-abandon-portage-non-officiel-20261226",
-      "source_link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOaTdqMVNyLVB2OG5oTmNtenFXeEFCQXNkUzJoS09PcWRMQlFDY09DM0hhd2VqTm5famV3b1lsX25acTJ0QUhjQXNGVnBOc1BHd0hXNk0wNFRBVzBEa3BOaWhVX3lZWEp4bzhqWDlRNEYtcmFTbXNCaHpIemdNdHNNeHBuSlV3QmRWOHhqR1F2bzVzOEMxMHBYZHlyNE91OFZEU3NwLXFiYlRQMHNDcUxaUlNPZ3RhVFl5?oc=5",
       "date": "2026-12-26T07:57:11+00:00",
       "source": "Google News (FR)",
       "official": false,
@@ -70179,6 +70353,18 @@
       "description": ""
     },
     {
+      "title": "Mysterious Rockstar Steam Updates Spark GTA VI PC & GTA IV Remaster Rumors - RockstarINTEL",
+      "link": "https://rockstarintel.com/mysterious-rockstar-steam-updates-spark-gta-vi-pc-gta-iv-remaster-rumors/",
+      "date": "2026-12-09T08:00:00+00:00",
+      "source": "Google News (annonces Rockstar)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
       "title": "GTA 6 | La version PC évoquée dans un document juridique de Take Two",
       "link": "https://www.rockstarmag.fr/gta-6-la-version-pc-evoquee-dans-un-document-juridique-de-take-two/",
       "source_link": null,
@@ -71379,6 +71565,18 @@
       "description": ""
     },
     {
+      "title": "New GTA VI Update Released, 1.0.3.1 Rollout Details - RockstarINTEL",
+      "link": "https://rockstarintel.com/new-gta-vi-update-released-1-0-3-1-rollout-details/",
+      "date": "2026-12-08T08:00:00+00:00",
+      "source": "Google News (patchs EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
       "title": "Obsession Star Inde Navarrette Reveals She Played GTA 6 to 'Calm Down' Before Golden Globes Nomination",
       "link": "https://www.ign.com/articles/obsession-star-inde-navarrette-reveals-she-played-gta-6-to-calm-down-before-golden-globes-nomination",
       "source_link": null,
@@ -71764,6 +71962,30 @@
       "description": ""
     },
     {
+      "title": "All Unsolved Mysteries in GTA 6 - GameRant",
+      "link": "https://gamerant.com/gta-6-unsolved-mysteries-explained/",
+      "date": "2026-12-07T08:00:00+00:00",
+      "source": "Google News (Game Rant)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
+      "title": "Grand Theft Auto 6 and the Cave - Catholic Answers",
+      "link": "https://www.catholic.com/magazine/online-edition/grand-theft-auto-6-and-the-cave",
+      "date": "2026-12-07T08:00:00+00:00",
+      "source": "Google News (reviews EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
       "title": "Ou trouver les 18 cartes à collectionner de la boîte de striptease Delight dans #GTA6 #GTAVI ?",
       "link": "https://www.youtube.com/shorts/omjFqXhioOs",
       "source_link": null,
@@ -71942,6 +72164,42 @@
       "link": "https://sports.ndtv.com/us/us-streamers/f-k-rockstar-worth-the-wait-fanum-unlocks-gta-6-s-best-ending-as-he-calls-it-game-of-the-year-12425488",
       "date": "2026-12-06T08:00:00+00:00",
       "source": "Google News (streamers EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
+      "title": "All Combat Moves & How to Perform Them in GTA 6 - GameRant",
+      "link": "https://gamerant.com/gta-6-all-combat-moves-fighting-combos-melee-hidden/",
+      "date": "2026-12-06T08:00:00+00:00",
+      "source": "Google News (Game Rant)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
+      "title": "GTA 6 sur PC, Home Assistant débordé, Wero chez BoursoBank : les news de la semaine - Frandroid",
+      "link": "https://www.frandroid.com/actualites-generales/3354393_gta-6-sur-pc-home-assistant-deborde-wero-chez-boursobank-les-news-de-la-semaine",
+      "date": "2026-12-06T08:00:00+00:00",
+      "source": "Frandroid",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "fr",
+      "image": null,
+      "description": ""
+    },
+    {
+      "title": "Grand Theft Auto VI Review | Love And Crime In Leonida - The Otaku's Study",
+      "link": "https://www.otakustudy.com/video-game/2026/12/gta-vi-review/",
+      "date": "2026-12-06T03:01:51+00:00",
+      "source": "Google News (reviews EN)",
       "official": false,
       "rockstarmag": false,
       "specialist": false,
@@ -72161,6 +72419,30 @@
       "link": "https://fanboydestroy.com/games/princessunicorn-gta-6-refund-call-of-duty-debate/",
       "date": "2026-12-05T08:00:00+00:00",
       "source": "Google News (streamers EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
+      "title": "GTA 6 Review: Rockstar’s Real Heist Is a Love Story - 25YearsLaterSite.com",
+      "link": "https://25yearslatersite.com/gaming/reviews/gta-6-s-real-heist-is-a-love-story/",
+      "date": "2026-12-05T08:00:00+00:00",
+      "source": "Google News (reviews EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
+      "title": "These ‘GTA 6 Online’ Leaks Can’t Be Trusted But Do Raise A Key Question - Forbes",
+      "link": "https://www.forbes.com/sites/paultassi/2026/12/05/these-gta-6-online-leaks-cant-be-trusted-but-do-raise-a-key-question/",
+      "date": "2026-12-05T08:00:00+00:00",
+      "source": "Google News (GTA Online 6)",
       "official": false,
       "rockstarmag": false,
       "specialist": false,
@@ -72553,6 +72835,30 @@
       "description": ""
     },
     {
+      "title": "Grand Theft Auto VI Review - PlayStation 5 - Cubed3",
+      "link": "https://www.cubed3.com/games/reviews/playstation-5/grand-theft-auto-vi",
+      "date": "2026-12-04T08:00:00+00:00",
+      "source": "Google News (reviews EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
+      "title": "CoD Streamer Refunds GTA 6 Over Her “Morals”, Clips Show Her Struggling With Basic Controls - Gadget Review",
+      "link": "https://www.gadgetreview.com/cod-streamer-refunds-gta-6-over-her-morals-clips-show-her-struggling-with-basic-controls",
+      "date": "2026-12-04T08:00:00+00:00",
+      "source": "Google News (streamers EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
       "title": "GTA VI Sparks China Backlash Over Depiction of Taiwanese Flag - Bloomberg.com",
       "link": "https://www.bloomberg.com/news/articles/2026-12-04/gta-vi-sparks-china-backlash-over-depictation-of-taiwanese-flag",
       "date": "2026-12-04T05:34:00+00:00",
@@ -72848,6 +73154,18 @@
       ]
     },
     {
+      "title": "Oh yeah, GTA VI is the good stuff for streamers - IMDb",
+      "link": "https://www.imdb.com/news/ni66123938/",
+      "date": "2026-12-03T09:02:29+00:00",
+      "source": "Google News (streamers EN)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
       "title": "Claiming linked Rockstar Games account benefits in Grand Theft Auto VI - Rockstar Games",
       "link": "https://support.rockstargames.com/articles/2EGwZiqvvS0XkOyCqOg1LZ/claiming-linked-rockstar-games-account-benefits-in-grand-theft-auto-vi",
       "date": "2026-12-03T08:00:00+00:00",
@@ -72864,6 +73182,91 @@
       "link": "https://www.polygon.com/gta-6-third-protagonist-rockstar-clues/",
       "date": "2026-12-03T08:00:00+00:00",
       "source": "Google News (annonces Rockstar)",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
+      "title": "GTA 6, licenciements, syndicalisation : on vous résume le bazar en cours chez Rockstar - Numerama",
+      "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQZ2tRd0N2NUlKTWFaVnFiaEdRLTlkZ001X01EcEhFVFF0OUQyVHFPV0h2NHY0T2hjb3dGdFNneXdaYmVnY3ZRX1RrcjFDYW91bXlveHVJQ3FuR3A2YjBpN1dsYXJpWlQ2U3hlNXd4YUk1WGxMbFdKZ1hPMzUyTlBUOUVJQlZMWnNHSERhZEFpMk5NQTItRFV3OFlmUGJ1dVJrbk1fV0N5N09fUGktTUhjaEpOZEJ0dnAxZ1JtZ21KYWIxX2dUMURqYWZB?oc=5",
+      "source_link": null,
+      "date": "2026-12-03T08:00:00+00:00",
+      "source": "Numerama",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "fr",
+      "image": "https://lh3.googleusercontent.com/J6_coFbogxhRI9iM864NL_liGXvsQp2AupsKei7z0cNNfDvGUmWUy20nuUhkREQyrpY4bEeIBuc=s0-w300-rw",
+      "description": ""
+    },
+    {
+      "title": "GTA 6 a failli piquer une grande idée de GTA 5 - Numerama",
+      "link": "https://www.numerama.com/pop-culture/2390707-gta-6-a-failli-piquer-une-grande-idee-de-gta-5.html",
+      "date": "2026-12-03T08:00:00+00:00",
+      "source": "Numerama",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "fr",
+      "image": null,
+      "description": ""
+    },
+    {
+      "title": "Vous cherchez encore une PS5 Slim depuis la sortie de GTA VI ? La Digital Edition est de retour en stock avec ce pack chez Cdiscount - Frandroid",
+      "link": "https://www.frandroid.com/bons-plans/3352093_vous-cherchez-encore-une-ps5-slim-depuis-la-sortie-de-gta-vi-la-digital-edition-est-de-retour-en-stock-avec-ce-pack-chez-cdiscount",
+      "date": "2026-12-03T08:00:00+00:00",
+      "source": "Frandroid",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "fr",
+      "image": null,
+      "description": ""
+    },
+    {
+      "title": "The fear of losing bonuses and distrust of activists — Schreier found out why Rockstar Games voted against forming a union - Game World Observer",
+      "link": "https://gameworldobserver.com/2026/12/03/the-fear-of-losing-bonuses-and-distrust-of-activists-schreier-found-out-why-rockstar-games-voted-against-forming-a-union",
+      "date": "2026-12-03T08:00:00+00:00",
+      "source": "Jason Schreier",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
+      "title": "GTA 6 Is Expanding – Just How Ambitious Is Rockstar’s Plan? - GamingBolt",
+      "link": "https://gamingbolt.com/gta-6-is-expanding-just-how-ambitious-is-rockstars-plan",
+      "date": "2026-12-03T08:00:00+00:00",
+      "source": "Jason Schreier",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
+      "title": "Will GTA 6 get DLC? 'Sideways expansion' rumours explained - Radio Times",
+      "link": "https://www.radiotimes.com/technology/gaming/gta-6-dlc-explained/",
+      "date": "2026-12-03T08:00:00+00:00",
+      "source": "Jason Schreier",
+      "official": false,
+      "rockstarmag": false,
+      "specialist": false,
+      "lang": "en",
+      "image": null,
+      "description": ""
+    },
+    {
+      "title": "GTA 6 map could see city missing from trailer and leaks return in expansion - Notebookcheck",
+      "link": "https://www.notebookcheck.net/GTA-6-map-could-see-city-missing-from-trailer-and-leaks-return-in-expansion.1465731.0.html",
+      "date": "2026-12-03T08:00:00+00:00",
+      "source": "Jason Schreier",
       "official": false,
       "rockstarmag": false,
       "specialist": false,
