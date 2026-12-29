@@ -8602,6 +8602,69 @@ def test_un_429_est_retente_une_fois_et_le_debit_est_reduit():
         fetch_feeds.reinitialise_echecs_decodage()
 
 
+def test_des_429_en_serie_arretent_le_decodage_du_passage():
+    """Après une série de 429, plus aucune requête de décodage jusqu'au passage suivant (29/12/2026).
+
+    Au passage de 23 h, 74 liens sur 74 en 429, seconde tentative comprise. Sans réseau : un faux décodeur répond selon une liste, on compte les requêtes.
+    """
+    print("\n[décodage] coupe-circuit après des 429 en série")
+    import fetch_feeds
+    seuil = getattr(fetch_feeds, "SEUIL_429_DE_SUITE", None)
+    check(seuil is not None and seuil >= fetch_feeds.DECODAGE_MIN_POUR_JUGER,
+          "le seuil existe et laisse assez de tentatives pour que l'alerte parte (%s)" % seuil)
+    seuil = seuil or 10
+    ECHEC = {"success": False, "message": "Failed to fetch data attributes from Google News."}
+    OK = {"success": True, "decoded_url": "https://exemple.fr/a"}
+    reponses, appels = {}, []
+
+    class FauxClient:
+        def __init__(self): self.event_hooks = {"response": []}
+
+    class FauxDecodeur:
+        def __init__(self, **kw): self.client = FauxClient()
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def decode_google_news_url(self, url, interval=None):
+            appels.append(url)
+            resultat, code = reponses.get(url, (ECHEC, 429))
+            for h in self.client.event_hooks["response"]:
+                h(type("R", (), {"status_code": code})())
+            return resultat
+
+    vrai, dormir = fetch_feeds.GoogleDecoder, fetch_feeds.time.sleep
+    fetch_feeds.GoogleDecoder = FauxDecodeur
+    fetch_feeds.time.sleep = lambda s: None
+    lien = lambda n: "https://news.google.com/rss/articles/%s" % n
+    try:
+        fetch_feeds.reinitialise_echecs_decodage()
+        journal = []
+        fetch_feeds.predecode_links([lien(n) for n in range(74)], {}, journal)
+        # Deux fils : au plus un lien déjà parti quand le seuil est atteint.
+        check(len(appels) <= (seuil + 1) * 2, "74 liens en 429 : %d requêtes au lieu de 148" % len(appels))
+        essayes = len(set(appels))
+        check(fetch_feeds.tentatives_decodage() == essayes and fetch_feeds.echecs_decodage() == essayes,
+              "seuls les liens réellement demandés sont comptés (%d tentatives, %d échecs, %d essayés)"
+              % (fetch_feeds.tentatives_decodage(), fetch_feeds.echecs_decodage(), essayes))
+        check(any("laissé(s) pour le passage suivant" in l for l in journal), "le journal dit combien sont sautés (%s)" % journal)
+
+        fetch_feeds.reinitialise_echecs_decodage()
+        appels.clear()
+        reponses[lien("bon")] = (OK, 200)
+        for n in range(seuil - 1):
+            fetch_feeds.decode_google_news_link(lien(n))
+        fetch_feeds.decode_google_news_link(lien("bon"))
+        for n in range(seuil - 1):
+            fetch_feeds.decode_google_news_link(lien(100 + n))
+        check(len(set(appels)) == 2 * seuil - 1, "un succès remet la série à zéro : tous les liens sont demandés (%d)" % len(set(appels)))
+        appels.clear()
+        fetch_feeds.reinitialise_echecs_decodage()
+        fetch_feeds.decode_google_news_link(lien("apres"))
+        check(len(appels) == 2, "au passage suivant, le circuit est refermé (%d requêtes)" % len(appels))
+    finally:
+        fetch_feeds.GoogleDecoder, fetch_feeds.time.sleep = vrai, dormir
+        fetch_feeds.reinitialise_echecs_decodage()
+
+
 def test_tailles_de_texte_en_rem():
     """Plus aucune taille de texte écrite en px dans la page : des jetons en rem (03/12/2026, audit UI/UX d'Antoni).
 
@@ -12619,6 +12682,7 @@ for fn in (test_parse_date_key, test_sort_and_cap, test_normalize_stored_dates,
            test_le_decodeur_google_news_est_vraiment_la,
            test_les_echecs_de_decodage_disent_pourquoi,
            test_un_429_est_retente_une_fois_et_le_debit_est_reduit,
+           test_des_429_en_serie_arretent_le_decodage_du_passage,
            test_readme_ne_cite_que_des_constantes_reelles,
            test_panne_serveur_nest_pas_une_source_cassee,
            test_les_workflows_epinglent_leurs_dependances,

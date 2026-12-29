@@ -160,6 +160,12 @@ DECODE_WORKERS = 2
 # ce qui est voulu, c'est le but de la pause. Les autres causes ne sont pas retentées : une
 # page sans signature ou un lien invalide ne changeront pas en cinq secondes.
 DECODE_PAUSE_429 = 5.0
+# Coupe-circuit (29/12/2026). Au passage de 23 h, 74 liens sur 74 ont reçu un 429, seconde
+# tentative comprise : 148 requêtes envoyées à un Google qui refusait tout. Après ce nombre de
+# liens D'AFFILÉE en 429, on n'en décode plus aucun jusqu'au passage suivant ; les liens restent
+# tels quels et sont retentés alors. Les 29 passages lus avant avaient 5 échecs au plus. 10 vaut
+# aussi DECODAGE_MIN_POUR_JUGER : assez de tentatives pour que l'alerte « à l'arrêt » parte.
+SEUIL_429_DE_SUITE = 10
 
 # Miniatures récupérées de front (lot 3 : 5 -> 8). Ces requêtes visent
 # chacune un site différent, il n'y a pas de politesse par domaine à tenir.
@@ -193,14 +199,25 @@ _DECODE_ECHECS_LOCK = threading.Lock()
 # que pour une page sans signature : sans la raison, impossible de savoir
 # s'il faut ralentir (429) ou s'il n'y a rien à faire (page sans signature).
 _DECODE_CAUSES = {}
+# Coupe-circuit : 429 consécutifs, et liens laissés de côté une fois ouvert.
+_DECODE_429_DE_SUITE = 0
+_DECODE_SAUTES = set()
 
 
 def reinitialise_echecs_decodage():
-    global _DECODE_ECHECS, _DECODE_TENTATIVES
+    global _DECODE_ECHECS, _DECODE_TENTATIVES, _DECODE_429_DE_SUITE
     with _DECODE_ECHECS_LOCK:
         _DECODE_ECHECS = 0
         _DECODE_TENTATIVES = 0
+        _DECODE_429_DE_SUITE = 0
         _DECODE_CAUSES.clear()
+        _DECODE_SAUTES.clear()
+
+
+def liens_sautes():
+    """Liens que le coupe-circuit a laissés sans les envoyer à Google ce passage."""
+    with _DECODE_ECHECS_LOCK:
+        return set(_DECODE_SAUTES)
 
 
 # Les liens bruts que les flux ont montrés CE passage, décodés ou déjà en cache.
@@ -1033,11 +1050,24 @@ def decode_google_news_link(url):
     # Le plafond est global : plusieurs flux Google News peuvent être
     # traités en parallèle, mais jamais plus de DECODE_WORKERS
     # décodages en vol au même instant.
+    global _DECODE_429_DE_SUITE
     with _DECODE_SEMA:
+        with _DECODE_ECHECS_LOCK:
+            if _DECODE_429_DE_SUITE >= SEUIL_429_DE_SUITE:
+                _DECODE_SAUTES.add(url)
+                return url
         vrai, resultat, statuts = _decode_une_tentative(url)
         if vrai is None and cause_echec_decodage(resultat, statuts) == "429":
             time.sleep(DECODE_PAUSE_429)
             vrai, resultat, statuts = _decode_une_tentative(url)
+        # Compté sous le plafond global : le lien suivant doit voir ce résultat.
+        with _DECODE_ECHECS_LOCK:
+            if vrai is None and cause_echec_decodage(resultat, statuts) == "429":
+                _DECODE_429_DE_SUITE += 1
+            elif _DECODE_429_DE_SUITE < SEUIL_429_DE_SUITE:
+                # Une autre réponse casse la série ; une fois ouvert, le
+                # circuit ne se referme pas (un fil encore en vol ne compte plus).
+                _DECODE_429_DE_SUITE = 0
     if vrai is not None:
         return vrai
     # Échec : on note POURQUOI (celui de la dernière tentative), sans changer
@@ -1820,7 +1850,7 @@ def predecode_links(liens, decoded_cache=None, journal=None):
     with ThreadPoolExecutor(max_workers=min(DECODE_WORKERS, len(a_faire))) as executor:
         for lien, vrai in zip(a_faire, executor.map(decode_google_news_link, a_faire)):
             resolus[lien] = vrai
-            if vrai == lien:
+            if vrai == lien and lien not in liens_sautes():
                 rates += 1
             # On ne met en cache QUE les décodages réussis. En cas d'échec
             # la fonction renvoie le lien d'origine inchangé ; le mettre en
@@ -1830,13 +1860,21 @@ def predecode_links(liens, decoded_cache=None, journal=None):
             # aboutissent au même résultat, l'écriture partagée est sûre.
             if vrai != lien:
                 cache[lien] = vrai
+    # Un lien sauté n'est ni une tentative ni un échec : le bilan et l'alerte
+    # ne comptent que ce qui a réellement été demandé à Google.
+    sautes = len(liens_sautes().intersection(a_faire))
+    if sautes:
+        with _DECODE_ECHECS_LOCK:
+            _DECODE_TENTATIVES -= sautes
     if rates:
         global _DECODE_ECHECS
         with _DECODE_ECHECS_LOCK:
             _DECODE_ECHECS += rates
     if journal is not None:
         detail = f" — {rates} échec(s)" if rates else ""
-        journal.append(f"  {len(a_faire)} lien(s) Google News décodé(s) "
+        if sautes:
+            detail += f" — {sautes} laissé(s) pour le passage suivant (429 en série)"
+        journal.append(f"  {len(a_faire) - sautes} lien(s) Google News décodé(s) "
                        f"({DECODE_WORKERS} à la fois){detail}")
     return resolus
 
@@ -4641,6 +4679,9 @@ def main():
 
     duree = round(time.monotonic() - debut_passage, 1)
     rates_decodage = echecs_decodage()
+    if liens_sautes():
+        print(f"Coupe-circuit : {SEUIL_429_DE_SUITE} réponses 429 de suite, "
+              f"{len(liens_sautes())} lien(s) Google News laissé(s) pour le passage suivant")
 
     historique_entrees = maj_historique_entrees(feed_infos, entrees_precedentes)
     # Une source déjà muette ou cassée est signalée par ailleurs : la

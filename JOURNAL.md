@@ -13687,3 +13687,7 @@ Demande d'Antoni (règle commune : jamais d'ASCII). Les schémas sont en Mermaid
 ### Journal du Geek : les deux flux directs retirés — 29/12/2026
 
 Demande d'Antoni. `jdg-natif` (tag « gta-6 ») et `jdg-site` (flux natif) répondaient HTTP 403 sur les 30 passages du robot lus ce soir-là. La recherche Google News « Journal du Geek » reste. Leurs articles déjà publiés passent sous ce nom (`SOURCES_RENOMMEES`). Les journaux de santé les citent jusqu'au passage suivant du robot : le contrôle des données tolère ces deux identifiants, déclarés dans `SOURCES_RETIREES`, et eux seuls.
+
+### Décodage Google News : un coupe-circuit sur les 429 — 29/12/2026
+
+Au passage de 23 h, 74 liens sur 74 ont reçu un 429, seconde tentative comprise. Après 10 liens d'affilée en 429, le robot ne décode plus jusqu'au passage suivant. Dans le test, 74 liens en 429 donnent 20 requêtes au lieu de 148. Les 29 passages lus avant la panne avaient 5 échecs au plus. Les liens sautés ne comptent ni comme tentatives ni comme échecs, l'alerte Discord part toujours à partir de 10. Rien ne prouve que Google débloque plus vite ; on évite d'insister.
