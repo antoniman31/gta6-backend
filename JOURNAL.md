@@ -13683,3 +13683,7 @@ Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit ee8acc
 ### Plus de dessins en caractères dans les documents — 27/12/2026
 
 Demande d'Antoni (règle commune : jamais d'ASCII). Les schémas sont en Mermaid, que GitHub affiche en image, les arborescences en listes. Les anciennes entrées de ce journal restent telles quelles.
+
+### Journal du Geek : les deux flux directs retirés — 29/12/2026
+
+Demande d'Antoni. `jdg-natif` (tag « gta-6 ») et `jdg-site` (flux natif) répondaient HTTP 403 sur les 30 passages du robot lus ce soir-là. La recherche Google News « Journal du Geek » reste. Leurs articles déjà publiés passent sous ce nom (`SOURCES_RENOMMEES`). Les journaux de santé les citent jusqu'au passage suivant du robot : le contrôle des données tolère ces deux identifiants, déclarés dans `SOURCES_RETIREES`, et eux seuls.
