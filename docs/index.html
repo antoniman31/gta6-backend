@@ -343,7 +343,7 @@
      320px ; l'agrandir en ::after ne déplace rien du tout. Les deux boutons
      qui portent une pastille avaient déjà position:relative en ligne, celui
      du CSS ne les bouge donc pas. */
-  .icon-btn::after{content:""; position:absolute; inset:-7px;}
+  .icon-btn::after{content:""; position:absolute; inset:-8px;}
   .settings-error-badge{
     position:absolute; top:-4px; right:-4px; width:9px; height:9px; border-radius:50%;
     background:var(--warn); border:2px solid var(--bg);
@@ -384,7 +384,7 @@
   /* ---------- En-tête : rangée du haut, tuiles, ligne réduite (07/11/2026) ---------- */
   /* 44 px visibles, 48 px cliquables (règle commune du 16/11/2026) : agrandie, la boîte faisait passer le bouton ↻
      sous le titre à 360 px ; la zone étendue de 2 px autour ne déplace rien. */
-  .icon-btn-grand{width:44px; height:44px; min-height:44px; color:var(--c-texte); flex-shrink:0;}
+  .icon-btn-grand{width:46px; height:46px; min-height:46px; color:var(--c-texte); flex-shrink:0;}
   .icon-btn-grand .ic{width:24px; height:24px;}
   .icon-btn-grand::after{inset:-2px;}
   /* La rangée du haut : tout est CENTRÉ sur la même ligne (la maquette avait posé la
@@ -2618,22 +2618,25 @@
   .sources-btn{
     flex:none; margin-left:auto; position:relative; display:inline-flex; align-items:center; gap:2px;
     background:none; border:0; padding:0; font:inherit; font-size:var(--fs-xs); color:var(--c-texte); cursor:pointer;
-    min-height:0; min-width:0;
+    min-height:0;
   }
-  .sources-btn::after{content:""; position:absolute; inset:-14px -8px;}
+  /* ZONES DE 48 × 48 (30/12/2026). Mesuré : « mode compact » et « par source » n'offraient que 34 × 46. Élargir le ::after aurait fait se
+     chevaucher les deux zones (26 px entre les centres) : ce sont les boîtes qui passent à 48 de large, collées l'une à l'autre. */
+  .sources-btn, .densite-btn{min-width:48px; justify-content:center;}
+  .comptage-ligne .densite-btn + button{margin-left:-8px;}
+  .sources-btn::after{content:""; position:absolute; inset:-15px 0;}
   /* LE MODE COMPACT EN UN TOUCHER (Antoni, 14/11/2026, piste A1 : « A1 »). Avant, il fallait ouvrir Réglages, descendre et toucher
      « Basculer mode compact » : trois gestes. Mesuré à 390 px : cartes de 155 px au lieu de 380 à 399, deux articles visibles au lieu
      d'un, et 30 cartes occupent 5 817 px au lieu de 11 716. Même méthode que le chevron voisin : l'icône fait 18 px, la ZONE DE
      TOUCHER 44 px de haut (::after) sans grossir la ligne. Allumé (accent) quand le mode compact est actif. */
   .densite-btn{
     flex:none; position:relative; display:inline-flex; align-items:center; background:none; border:0; padding:0;
-    color:var(--text-dim); cursor:pointer; min-height:0; min-width:0;
+    color:var(--text-dim); cursor:pointer; min-height:0;
   }
-  .densite-btn::after{content:""; position:absolute; inset:-14px -8px;}
+  .densite-btn::after{content:""; position:absolute; inset:-15px 0;}
   .densite-btn .ic{width:18px; height:18px; fill:currentColor;}
   /* LA BASCULE « CHRONOLOGIE / CARTES » de l'onglet Rockstar (Antoni, 18/11/2026) : même gabarit que le mode compact voisin, mais zone de toucher de 48 px (règle commune),
      pas les 44 px de ses voisins. Caché hors de l'onglet Rockstar : l'attribut hidden doit gagner contre display:inline-flex. */
-  .vue-btn::after{inset:-15px -9px;}
   .vue-btn[hidden]{display:none;}
   .vue-btn[aria-pressed="true"]{color:var(--c-texte);}
   .densite-btn[aria-pressed="true"]{color:var(--c-texte);}
@@ -2743,6 +2746,8 @@
     width:90px; min-height:48px;
   }
   input[type="text"].setting-input.wide{width:100%;}
+  /* Le champ du jeton faisait 34 px de haut (mesuré le 30/12/2026). */
+  input[type="password"].setting-input{min-height:48px;}
 
   /* 40x24 et non 32x19. Mais l'essentiel n'est pas là : c'est la LIGNE
      entière qui bascule désormais (.source-row est un <label>), donc la
@@ -2875,6 +2880,7 @@
      disparaissait sur le fond du panneau, et le seul contrôle qui ouvre les
      soixante-trois interrupteurs ne se lisait pas comme un contrôle. */
   .src-repli > summary{
+    min-height:48px; box-sizing:border-box;
     cursor:pointer; list-style:none; padding:10px 14px; border-radius:var(--r-sm);
     border:1px solid var(--line); background:var(--bg-panel);
     font-family:'JetBrains Mono',monospace; font-size:var(--fs-xs); font-weight:600;

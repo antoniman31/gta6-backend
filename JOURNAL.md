@@ -13711,3 +13711,7 @@ Sans source Reddit depuis le 29/12, la rotation entre les deux flux, le statut �
 ### Tolérance `decode_paused` vidée — 30/12/2026
 
 Le robot publie la clé depuis le passage du 30/12 : la liste « PAS_ENCORE_PUBLIEES » est vide et son absence redevient une erreur. Les renommages « Journal du Geek » restent : les archives portent encore 35 articles sous les anciens noms (mesuré le 30/12).
+
+### Zones tactiles de 48 px : derniers contrôles — 30/12/2026
+
+Mesurés sous 48 px : actualiser (46 × 46), « mode compact » et « par source » (34 × 46), la ligne des sources (38 de haut), le champ du jeton (34). Les deux boutons du comptage passent à 48 de large (les icônes s’écartent), actualiser passe de 44 à 46 px, les autres gagnent en hauteur. Nouveau test : 0/10 sur l'ancien code, 10/10 sur le nouveau. Pas vérifié sur le S26.

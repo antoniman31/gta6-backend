@@ -8021,6 +8021,31 @@ def test_texte_agrandi_sans_perte(nav, url):
         ctx.close()
 
 
+def test_zones_tactiles_de_48_px(nav, url):
+    """Les derniers contrôles sous 48 px (30/12/2026) : actualiser (46 × 46), mode compact et « par source » (34 × 46), la ligne des sources (38 de haut) et le champ du jeton (34).
+
+    On ne lit pas des boîtes : autour du centre de chaque bouton, les quatre coins d'un carré de 48 px doivent retomber sur CE bouton, ce qui attrape aussi une zone recouverte par la voisine.
+    """
+    print("\n[zones tactiles] 48 px sur l'en-tête, le comptage et les sources")
+    COINS = """id => { const e = document.getElementById(id); e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+        return [[-23, -23], [23, -23], [-23, 23], [23, 23]].filter(([dx, dy]) => { const t = document.elementFromPoint(x + dx, y + dy); return !(t && (t === e || e.contains(t))); }).length; }"""
+    for largeur, hauteur in ((390, 844), (320, 640)):
+        ctx = nav.new_context(viewport={"width": largeur, "height": hauteur}, timezone_id="Europe/Paris", reduced_motion="reduce", has_touch=True, is_mobile=True)
+        ctx.add_init_script("try{localStorage.setItem('gta6watch:settings-v1', JSON.stringify({splashActif:false}));}catch(e){}")
+        page = ctx.new_page()
+        page.goto(url, wait_until="load"); page.wait_for_selector("#feed", state="attached"); page.wait_for_timeout(500)
+        for ident in ("refreshBtn", "densiteBtn", "sourcesBtn"):
+            dehors = page.evaluate(COINS, ident)
+            check(dehors == 0, "[%d px] #%s répond sur 48 × 48 (%d coin(s) hors du bouton)" % (largeur, ident, dehors))
+        page.evaluate("() => { openSettings(); ongletParam('src'); }"); page.wait_for_timeout(400)
+        h = page.evaluate("() => document.getElementById('sourcesResume').getBoundingClientRect().height")
+        check(h >= 47.5, "[%d px] la ligne des sources fait au moins 48 px de haut (%.0f)" % (largeur, h))
+        page.evaluate("() => ongletParam('adv')"); page.wait_for_timeout(300)
+        h = page.evaluate("() => document.getElementById('githubTokenInput').getBoundingClientRect().height")
+        check(h >= 47.5, "[%d px] le champ du jeton fait au moins 48 px de haut (%.0f)" % (largeur, h))
+        ctx.close()
+
+
 def test_zones_sures_en_paysage(nav, url):
     """Zones sûres : l'encoche d'un téléphone couché ne recouvre rien (03/12/2026, audit UI/UX d'Antoni, lot C).
 
@@ -11827,6 +11852,7 @@ CONTROLES = [
     test_defilement_survol_et_contrastes_forces,
     test_le_texte_suit_la_taille_de_base,
     test_texte_agrandi_sans_perte,
+    test_zones_tactiles_de_48_px,
     test_zones_sures_en_paysage,
     test_le_nom_contient_le_texte_affiche,
     test_l_heure_de_paris_partout,
