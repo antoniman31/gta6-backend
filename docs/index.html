@@ -410,6 +410,10 @@
     box-shadow:none; /* ni anneau, ni contour : plus de surlignage (07/11/2026) */
   }
   .tuile-compteur .countdown::after{inset:0; border-radius:var(--r-md); z-index:0;}
+  /* GRAND TEXTE (30/12/2026) : à 200 % sur grand écran les chiffres se chevauchaient. Une tuile ne descend jamais sous la largeur de son contenu, et la rangée passe
+     à la ligne quand elles ne tiennent plus. À taille normale, les tuiles gardent des largeurs égales. */
+  .tuile-compteur .countdown{display:flex; flex-wrap:wrap;}
+  .tuile-compteur .countdown .cd-t{flex:1 1 0; min-width:max-content;}
   .cd-t{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--r-sm);
     padding:8px 4px; display:flex; flex-direction:column; align-items:center; min-width:0;
@@ -2151,7 +2155,8 @@
   .frise-jalons .fj-nom{font-weight:400; color:var(--text-dim); white-space:nowrap;}
   .frise-jalons .fj-pt.passe .fj-nom{color:var(--c-texte); font-weight:700;}
   .frise-jalons .fj-pt.prochain .fj-nom{color:var(--text); font-weight:700;}
-  .frise-jalons .fj-texte{display:block; text-align:center; margin-top:6px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .frise-jalons .fj-texte{display:block; text-align:center; margin-top:6px; color:var(--text-dim);}
+  /* GRAND TEXTE (30/12/2026) : quand la frise est trop étroite pour ses cinq étiquettes (mesurée en em, donc selon la taille du texte), elle devient une liste. */
   /* 12 px, pas 11 (21/11/2026) : la règle du dépôt est « aucun texte sous 12 px » ; depuis la sortie, la frise est visible et le contrôle « texte 12 px » l'a relevée (20 éléments à 11 px,
      à 320 comme à 390 px). La ligne des repères passe de 14 à 15 px pour garder la même marge sous le texte plus haut. */
   /* LES BORDURES DES TUILES ET DES CARTES (Antoni, 11/11/2026 : « fais pareil sur la bordure des cartes et des
@@ -3051,13 +3056,16 @@
   .frise-jalons{font-size:min(var(--fs-xs), 3.8vw);}   /* 3,8 vw = 12,2 px à 320 px : jamais sous la taille normale */
   /* Ces trois textes gardent leur comportement d'origine (une ligne, points de suspension : le test « chevron » l'exige pour « 500 affichés · 500 non lus · 142 masqués » de 320 à 430 px) et ne
      passent à la ligne que si le texte est agrandi : la condition est en em DU CONTENEUR, dont la police fait 12 px à la taille normale (la boîte fait 24 à 27 em à 320-390 px) et 24 px à 200 % (12 à 13,7 em) : le seuil de 15 em sépare les deux. */
-  .comptage-ligne, .frise-jalons, .card-src-row{container-type:inline-size;}
+  /* La frise se mesure sur une ENVELOPPE (30/12/2026) : posé sur le bouton lui-même, container-type ne déclenchait jamais la requête, et à 200 % sur PC les étiquettes se chevauchaient. */
+  .comptage-ligne, .frise-cadre, .card-src-row{container-type:inline-size;}
+  .frise-cadre{font-size:min(var(--fs-xs), 3.8vw);}
+  .frise-cadre:has(> [hidden]){display:none;}
   @container (max-width:15em){
     .comptage-ligne #countLine{white-space:normal; overflow:visible; text-overflow:clip;}
     .frise-jalons .fj-texte{white-space:normal; overflow:visible; text-overflow:clip;}
     /* Texte agrandi (la boîte fait moins de 15 em) : cinq étiquettes de 20 % ne tiennent plus côte à côte. Seule celle du PROCHAIN jalon reste, sous sa pastille ; la ligne de texte
        dit déjà tout le reste. */
-    .frise-jalons .fj-pt:not(.prochain) .fj-nom{display:none;}
+    .frise-jalons .fj-pt:not(.prochain) .fj-nom{visibility:hidden;}
     .frise-jalons .fj-pt.prochain .fj-nom{overflow:visible;}
     .card-src{white-space:normal; overflow-wrap:anywhere;}
   }
@@ -3095,8 +3103,8 @@
      à changer, et le contrôle « rien ne déborde » les lit au lieu de recopier des nombres. */
   .panneau-majeurs{display:none;}
   @media (min-width:1100px), (min-width:800px) and (orientation:landscape){
-    :root{ --pc-rail:84px; --pc-fil:640px; --pc-panneau:300px; --pc-gouttiere:24px; }
-    body{padding-left:calc(var(--pc-rail) + 16px + env(safe-area-inset-left, 0px));}
+    :root{ --pc-rail:84px; --pc-rail-texte:5.25rem; --pc-rail-large:max(var(--pc-rail), var(--pc-rail-texte)); --pc-fil:640px; --pc-panneau:300px; --pc-gouttiere:24px; }
+    body{padding-left:calc(var(--pc-rail-large) + 16px + env(safe-area-inset-left, 0px));}
     /* ZONES SÛRES À DROITE (audit UI/UX, lot C, 03/12/2026) : avec viewport-fit=cover, l'encoche d'un téléphone couché a une valeur ; seul le côté gauche était géré (le rail). Le panneau de droite
        (compteur, frise) restait sous l'encoche. Testé avec l'émulation des zones sûres de Chromium ; à vérifier sur le S26 couché des DEUX côtés. */
     body{padding-right:calc(16px + env(safe-area-inset-right, 0px));}   /* 16 px : la marge normale de la page, que la première version remplaçait au lieu de l'augmenter */
@@ -3118,7 +3126,7 @@
        « body > » : SEULE la vraie barre devient un rail. L'aperçu « Couleurs » des réglages en recopie une, qui doit rester la barre du bas du
        téléphone qu'il dessine ; sans ce préfixe elle s'empilait à la verticale dans l'aperçu (vu le 24/11/2026 sur la planche des réglages à 1920 px). */
     body > .barre-bas{
-      top:0; right:auto; width:calc(var(--pc-rail) + env(safe-area-inset-left, 0px)); flex-direction:column; justify-content:flex-start; gap:4px;
+      top:0; right:auto; width:calc(var(--pc-rail-large) + env(safe-area-inset-left, 0px)); flex-direction:column; justify-content:flex-start; gap:4px;
       padding:16px 8px 16px calc(8px + env(safe-area-inset-left, 0px)); border-width:0 1px 0 0; border-radius:0 var(--r-md) var(--r-md) 0; box-shadow:6px 0 24px var(--ombre-flottant);
     }
     body > .barre-bas button{flex:none; min-height:64px;}
@@ -3137,7 +3145,7 @@
     /* Les éléments posés au centre de l'écran se recentrent sur le fil : milieu de la zone à droite du rail, moins la moitié du panneau. */
     .resume-chip{bottom:0;}
     .resume-chip, .toast{
-      left:calc(var(--pc-rail) + env(safe-area-inset-left, 0px) + (100vw - var(--pc-rail) - env(safe-area-inset-left, 0px) - 32px - var(--pc-fil) - var(--pc-gouttiere) - var(--pc-panneau)) / 2 + 16px + var(--pc-fil) / 2);
+      left:calc(var(--pc-rail-large) + env(safe-area-inset-left, 0px) + (100vw - var(--pc-rail-large) - env(safe-area-inset-left, 0px) - 32px - var(--pc-fil) - var(--pc-gouttiere) - var(--pc-panneau)) / 2 + 16px + var(--pc-fil) / 2);
     }
     .toast{bottom:16px;}
     /* Le bloc ajouté dans l'en-tête : les dernières actus majeures. */
@@ -3189,7 +3197,7 @@
      (overflow-y déjà posé plus haut) : le choix d'Antoni est de garder les actus majeures dedans. Une fenêtre de bureau de 800 à 1099 px de large en
      paysage prend la même disposition, ce qui vaut mieux qu'une colonne de 640 px perdue au milieu. En portrait, rien ne change. */
   @media (min-width:800px) and (max-width:1099px) and (orientation:landscape){
-    :root{ --pc-rail:80px; --pc-fil:440px; --pc-panneau:280px; --pc-gouttiere:16px; }
+    :root{ --pc-rail:80px; --pc-rail-texte:5rem; --pc-fil:440px; --pc-panneau:280px; --pc-gouttiere:16px; }
   }
 </style>
 </head>
@@ -3294,7 +3302,7 @@
       <span class="compteur-sous"></span>
     </div>
     <!-- La frise des jalons (chapelet) : seulement après la sortie, remplie par friseJalons() ; un vrai bouton, il ouvre la feuille « Jalons ». -->
-    <button type="button" id="friseJalons" class="frise-jalons" onclick="ouvreJalons()" hidden></button>
+    <div class="frise-cadre"><button type="button" id="friseJalons" class="frise-jalons" onclick="ouvreJalons()" hidden></button></div>
     <!-- Ce que le robot a fait à son dernier passage. Placé SOUS la tuile
          du compteur : au-dessus, il séparait le nombre d'articles des actions
          qui le modifient, alors que ce bloc existe justement pour les tenir

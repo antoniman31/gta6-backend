@@ -159,7 +159,7 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 - **B** accessibilité : fait (nom du champ de recherche, lien « Aller au contenu »). Les titres de cartes étaient déjà corrects (h1, h2 par jour, h3 par article) : ce point de l'audit était faux.
 - **D** manifeste : fait (`id` qui redonne l'identifiant actuel, `lang`, `categories`). Non fait : `screenshots` (à fournir) et `shortcuts`.
 - **F** contrastes forcés, survol, `scroll-padding-top` : fait.
-- **E** texte en rem : fait (conversion + 200 % sans perte à 390 et 320 px). Non testé : 200 % en paysage et sur PC, et à 412 px.
+- **E** texte en rem : fait, paysage et PC compris (30/12). **À voir sur le PC** : texte agrandi au maximum dans le navigateur, puis zoom Ctrl + à 200 % (le zoom n'a pas été essayé).
 - **C** zones sûres : codé, PR EN BROUILLON jusqu'à ton test sur le S26 (couché des deux côtés).
 - **À vérifier sur PC** : Tab depuis le haut de la page : « Aller au contenu » apparaît, Entrée amène sur le fil.
 - **À vérifier sur le S26** : plus de survol « collé » après un appui (une carte ou un bouton ne reste pas en surbrillance). **Sur le PC** : survol à la souris inchangé ; en mode contrastes élevés de Windows, l'onglet ou le réglage choisi est bien en surbrillance.

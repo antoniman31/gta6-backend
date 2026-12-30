@@ -13715,3 +13715,7 @@ Le robot publie la clé depuis le passage du 30/12 : la liste « PAS_ENCORE_PUBL
 ### Zones tactiles de 48 px : derniers contrôles — 30/12/2026
 
 Mesurés sous 48 px : actualiser (46 × 46), « mode compact » et « par source » (34 × 46), la ligne des sources (38 de haut), le champ du jeton (34). Les deux boutons du comptage passent à 48 de large (les icônes s’écartent), actualiser passe de 44 à 46 px, les autres gagnent en hauteur. Nouveau test : 0/10 sur l'ancien code, 10/10 sur le nouveau. Pas vérifié sur le S26.
+
+### Texte à 200 % en paysage et sur PC — 30/12/2026
+
+Mesuré à 915 et 1280 px : chiffres du compteur et étiquettes de la frise superposés, « Prochain jalon » tronqué, libellés du rail coupés. Les tuiles passent à la ligne, le rail suit la taille du texte et la frise ne garde que l'étiquette du prochain jalon. Cette dernière règle existait depuis le 03/12 mais ne se déclenchait jamais : un bouton ne sert pas de conteneur de requête, la mesure se fait maintenant sur une enveloppe. Nouveau test : 0/8 sur l'ancien code. Pas vérifié sur un vrai PC.
