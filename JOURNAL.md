@@ -13699,3 +13699,7 @@ Demande d'Antoni. `gta6times` : adresse introuvable (DNS) depuis le 28/12 à 01 
 ### Coupe-circuit : un message, pas une alerte — 29/12/2026
 
 Demande d'Antoni, choix sur maquette textuelle. Quand le coupe-circuit 429 s'ouvre, l'app affiche « Google News limite le robot : N liens repris au prochain passage » sans couleur d'alerte, au lieu de « N décodages en échec ». `feed.json` porte `decode_paused`. L'alerte Discord « à l'arrêt » n'attend qu'un second passage coupé de suite ; une panne sans coupe-circuit reste signalée tout de suite.
+
+### Test « mur du jour J » : fuseau de Paris imposé — 30/12/2026
+
+Deux contrôles échouaient entre 00 h et 01 h à Paris, aussi sur `main` : les articles fabriqués à « 22 h aujourd'hui » prenaient l'heure du navigateur, en UTC. Horloge figée à 00 h 30, l'ancien test échoue (9/11) et le nouveau passe (11/11).
