@@ -204,6 +204,18 @@ _DECODE_429_DE_SUITE = 0
 _DECODE_SAUTES = set()
 
 
+def liens_mis_en_pause():
+    """Liens refusés puis repoussés quand le coupe-circuit s'est ouvert ; 0 sinon.
+
+    Publié à part des échecs : l'app dit alors « Google limite le robot »
+    au lieu d'une alerte, puisque rien n'est cassé ni perdu.
+    """
+    with _DECODE_ECHECS_LOCK:
+        if _DECODE_429_DE_SUITE < SEUIL_429_DE_SUITE:
+            return 0
+        return _DECODE_CAUSES.get("429", 0) + len(_DECODE_SAUTES)
+
+
 def reinitialise_echecs_decodage():
     global _DECODE_ECHECS, _DECODE_TENTATIVES, _DECODE_429_DE_SUITE
     with _DECODE_ECHECS_LOCK:
@@ -3252,7 +3264,7 @@ def suivre_sources_muettes(health, silence_precedent, maintenant=None):
 DECODAGE_MIN_POUR_JUGER = 10
 
 
-def suit_le_decodage(tentatives, echecs, precedent, absent=None, maintenant=None):
+def suit_le_decodage(tentatives, echecs, precedent, absent=None, maintenant=None, coupe=False):
     """Dit si le décodage Google News est tombé, et n'alerte qu'au basculement.
 
     Même principe que suivre_sources_muettes, et pour la même raison : une
@@ -3271,10 +3283,19 @@ def suit_le_decodage(tentatives, echecs, precedent, absent=None, maintenant=None
 
     Un passage sans tentative (aucun lien Google News neuf) ne juge de rien
     et reconduit l'état précédent tel quel. Rend (etat, alertes).
+
+    `coupe` : le coupe-circuit 429 s'est ouvert. Un seul passage ainsi coupé
+    n'alerte pas (Google limite, l'heure suivante reprend) ; on le note dans
+    l'état, et c'est le second de suite qui vaut une panne (29/12/2026).
     """
     maintenant = maintenant or datetime.now(timezone.utc)
     avant = dict(precedent or {})
     etait_casse = bool(avant.get("casse"))
+
+    if not absent and tentatives > 0:
+        deja_coupe = avant.pop("coupe", False)
+        if coupe and echecs >= tentatives and not etait_casse and not deja_coupe:
+            return {**avant, "coupe": True}, []
 
     if absent:
         casse, raison = True, f"bibliothèque inimportable — {absent}"
@@ -4656,7 +4677,8 @@ def main():
     # tout seul, et c'est arrivé sans qu'un seul message le dise.
     etat_decodage, alertes_decodage = suit_le_decodage(
         tentatives_decodage(), echecs_decodage(),
-        stored.get("decodage_etat"), DECODEUR_ABSENT)
+        stored.get("decodage_etat"), DECODEUR_ABSENT,
+        coupe=liens_mis_en_pause() > 0)
     incidents_neufs += incident_de_decodage(stored.get("decodage_etat"),
                                             etat_decodage)
     journal_incidents = feed_store.ajoute_incidents(
@@ -4769,6 +4791,8 @@ def main():
         # Pourquoi ils ont échoué, par catégorie (429, sans_signature, reseau…) :
         # {} quand tout a passé. Ne sert qu'à choisir le remède.
         "decode_causes": causes_decodage(),
+        # Liens laissés de côté par le coupe-circuit 429 ; 0 en temps normal.
+        "decode_paused": liens_mis_en_pause(),
         "total_articles": len(all_items),
         "new_this_run": len(newly_added),
         # Nombre d'actualités couvertes par au moins HOT_SOURCE_THRESHOLD
