@@ -11108,6 +11108,22 @@ def test_compact_en_un_toucher_entete_replie_photo_basse(nav, url):
         page.click(".bascule-soucis")
         page.evaluate("d => majLigneRun(d)", donnees(2))
         check(not etat()["visible"], "[ui %d px] repliée à la main, elle le reste au passage suivant" % largeur)
+        # ---- Coupe-circuit 429 (29/12/2026) : un message neutre, pas une alerte.
+        pause = page.evaluate("""() => {
+            const lis = d => { majLigneRun(d); const l = document.getElementById('runSoucis');
+                const r = document.getElementById('runLine');
+                return {texte: l.textContent, alertes: l.querySelectorAll('.alerte').length,
+                        bouton: !!r.querySelector('.bascule-soucis.alerte'), deborde: r.scrollWidth > r.clientWidth + 1 || l.scrollWidth > l.clientWidth + 1}; };
+            const base = {generated_at: new Date().toISOString(), sources_health: [{id: 'a', name: 'A', status: 'ok'}], decode_failures: 10};
+            return {coupe: lis({...base, decode_paused: 74}), un: lis({...base, decode_paused: 1}), panne: lis({...base, decode_paused: 0})}; }""")
+        check("Google News limite le robot : 74 liens repris au prochain passage" in pause["coupe"]["texte"]
+              and "en échec" not in pause["coupe"]["texte"],
+              "[ui %d px] coupe-circuit ouvert : « Google News limite le robot », plus « en échec » (%s)" % (largeur, pause["coupe"]["texte"]))
+        check(pause["coupe"]["alertes"] == 0 and not pause["coupe"]["bouton"] and not pause["coupe"]["deborde"],
+              "[ui %d px] ni la ligne ni le compteur ne prennent la couleur d'alerte, et rien ne déborde (%s)" % (largeur, pause["coupe"]))
+        check("1 lien repris" in pause["un"]["texte"], "[ui %d px] singulier à un lien" % largeur)
+        check("10 décodages Google News en échec" in pause["panne"]["texte"] and pause["panne"]["bouton"],
+              "[ui %d px] sans coupe-circuit, l'échec reste une alerte (%s)" % (largeur, pause["panne"]["texte"]))
         page.evaluate("d => majLigneRun(d)", donnees(3))
         e = etat()
         check(e["visible"] and "3 sources muettes" in e["texte"],

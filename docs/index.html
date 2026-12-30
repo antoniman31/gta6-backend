@@ -11512,7 +11512,12 @@ function majLigneRun(data){
 
   // Zéro en régime normal : on ne l'affiche que si c'est arrivé, sinon la
   // ligne se remplirait d'une bonne nouvelle sans intérêt.
-  if(data.decode_failures){
+  // Coupe-circuit ouvert : Google limite, les liens reviennent au passage
+  // suivant. Ce n'est pas une panne, donc ni couleur d'alerte ni « échec ».
+  if(data.decode_paused > 0){
+    soucis.push("<span>Google News limite le robot : " + Number(data.decode_paused) +
+      (data.decode_paused > 1 ? " liens repris" : " lien repris") + " au prochain passage</span>");
+  } else if(data.decode_failures){
     soucis.push('<span class="alerte">' + data.decode_failures + " décodage" +
       (data.decode_failures > 1 ? "s" : "") + " Google News en échec</span>");
   }
@@ -11553,7 +11558,9 @@ function majLigneRun(data){
     const signature = signatureSoucis(cassees, muettes, baisse, data);
     const ouvert = soucisOuverts(signature);
     etat.push(soucis.length
-      ? '<button type="button" class="bascule-soucis alerte"'
+      // Sans autre souci qu'une limite de Google, le compteur reste neutre.
+      ? '<button type="button" class="bascule-soucis'
+        + (soucis.some(s => s.includes('class="alerte"')) ? " alerte" : "") + '"'
         + ' aria-controls="runSoucis" aria-expanded="' + ouvert + '"'
         + ' data-signature="' + escapeHtml(signature) + '"'
         + ' title="Afficher ou masquer le détail" onclick="basculeSoucis()">'
@@ -11591,7 +11598,7 @@ const SOUCIS_ACQUITTES = "soucis-acquittes-v1";
 
 function signatureSoucis(cassees, muettes, baisse, data){
   return [cassees.map(s => s.id).sort().join("+"), muettes, baisse,
-          data.decode_failures ? 1 : 0].join("|");
+          data.decode_paused > 0 ? 2 : data.decode_failures ? 1 : 0].join("|");
 }
 
 function soucisOuverts(signature){

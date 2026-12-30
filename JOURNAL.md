@@ -13695,3 +13695,7 @@ Au passage de 23 h, 74 liens sur 74 ont reçu un 429, seconde tentative comprise
 ### GTA6 Times et les deux flux Reddit retirés — 29/12/2026
 
 Demande d'Antoni. `gta6times` : adresse introuvable (DNS) depuis le 28/12 à 01 h 02. `reddit-leaks` et `reddit-gta6-suivi` : muettes depuis le 21/11, aucun passage réussi sur les 190 des 7 derniers jours. Il ne reste aucune source Reddit. Les articles de GTA6 Times déjà publiés restent sous leur nom (`NOMS_CONSERVES`), sans doute avec des liens morts. Le code de rotation Reddit reste en place, inactif.
+
+### Coupe-circuit : un message, pas une alerte — 29/12/2026
+
+Demande d'Antoni, choix sur maquette textuelle. Quand le coupe-circuit 429 s'ouvre, l'app affiche « Google News limite le robot : N liens repris au prochain passage » sans couleur d'alerte, au lieu de « N décodages en échec ». `feed.json` porte `decode_paused`. L'alerte Discord « à l'arrêt » n'attend qu'un second passage coupé de suite ; une panne sans coupe-circuit reste signalée tout de suite.
