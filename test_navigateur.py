@@ -6004,7 +6004,10 @@ def test_mur_du_jour_j(nav, url):
     laissent encore 177 articles dans un palier le jour de la sortie. Seul
     un découpage adaptatif tient — il se resserre là où ça déborde.
     """
-    ctx = nav.new_context(viewport={"width": 390, "height": 850})
+    # Fuseau de Paris imposé : les articles fabriqués à « 22 h aujourd'hui » prennent l'heure
+    # du navigateur. En UTC (CI), entre 00 h et 01 h à Paris, ce 22 h tombait la veille pour
+    # l'app, et deux contrôles échouaient (vu le 29/12/2026, aussi sur main).
+    ctx = nav.new_context(viewport={"width": 390, "height": 850}, timezone_id="Europe/Paris")
     page = ctx.new_page()
     erreurs = []
     page.on("pageerror", lambda e: erreurs.append(str(e)))
