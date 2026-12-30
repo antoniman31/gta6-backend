@@ -12325,7 +12325,7 @@ def test_les_cles_publiees_ont_le_bon_type():
         inconnues = sorted(k for k in d if k not in attendu)
         # Clés neuves que le robot n'a pas encore écrites au moment de la PR qui les ajoute
         # (les fichiers publiés ne s'éditent pas à la main). À vider dès qu'il a tourné.
-        PAS_ENCORE_PUBLIEES = {"decode_paused"}
+        PAS_ENCORE_PUBLIEES = set()
         manquantes = sorted(k for k in attendu if k not in d and k not in PAS_ENCORE_PUBLIEES)
         check(not mauvais, "%s : chaque clé a le bon type%s" % (nom, "" if not mauvais else " — faux : %s" % mauvais))
         check(not inconnues and not manquantes,
