@@ -8046,6 +8046,32 @@ def test_zones_tactiles_de_48_px(nav, url):
         ctx.close()
 
 
+def test_grand_texte_sur_grand_ecran(nav, url):
+    """Texte à 200 % en paysage et sur PC (30/12/2026) : chiffres du compteur, étiquettes de la frise, « Prochain jalon » et libellés du rail se chevauchaient ou étaient coupés."""
+    print("\n[grand texte] 200 % en paysage et sur PC")
+    MESURE = """() => { const croise = l => { const r = l.map(e => e.getBoundingClientRect()); let n = 0;
+            for(let i = 0; i < r.length; i++) for(let j = i + 1; j < r.length; j++) if(Math.min(r[i].right, r[j].right) - Math.max(r[i].left, r[j].left) > 1 && Math.min(r[i].bottom, r[j].bottom) - Math.max(r[i].top, r[j].top) > 1) n++;
+            return n; };
+        const t = document.querySelector('.frise-jalons .fj-texte');
+        return {chiffres: croise([...document.querySelectorAll('.tuile-compteur .cd-t b, .tuile-compteur .cd-t i')]), tuiles: [...document.querySelectorAll('.tuile-compteur .cd-t')].filter(e => e.scrollWidth > e.clientWidth + 1).length,
+            jalons: croise([...document.querySelectorAll('.frise-jalons .fj-nom')].filter(e => e.checkVisibility({checkVisibilityCSS: true}))), coupe: t.scrollWidth > t.clientWidth + 1,
+            rail: [...document.querySelectorAll('body > .barre-bas button')].filter(b => [...b.querySelectorAll('span')].some(s => { const r = s.getBoundingClientRect(); return r.width && (r.left < -0.5 || s.scrollWidth > b.clientWidth + 1); })).length}; }"""
+    for largeur, hauteur in ((915, 412), (1280, 800)):
+        ctx = nav.new_context(viewport={"width": largeur, "height": hauteur}, timezone_id="Europe/Paris", reduced_motion="reduce")
+        ctx.add_init_script("try{localStorage.setItem('gta6watch:settings-v1', JSON.stringify({splashActif:false}));}catch(e){}")
+        page = ctx.new_page()
+        page.clock.install(time="2027-01-10T12:00:00Z")
+        page.goto(url, wait_until="load"); page.wait_for_selector(".frise-jalons .fj-nom", state="visible")
+        page.add_style_tag(content="html{font-size:200% !important}"); page.clock.run_for(1500)
+        m = page.evaluate(MESURE)
+        etiq = "[200 %% %d × %d]" % (largeur, hauteur)
+        check(m["chiffres"] == 0 and m["tuiles"] == 0, "%s les chiffres du compteur ne se chevauchent ni ne débordent (%d, %d)" % (etiq, m["chiffres"], m["tuiles"]))
+        check(m["jalons"] == 0, "%s les étiquettes de la frise ne se chevauchent pas (%d)" % (etiq, m["jalons"]))
+        check(not m["coupe"], "%s « Prochain jalon » est lisible en entier" % etiq)
+        check(m["rail"] == 0, "%s les libellés du rail tiennent dans leur bouton (%d coupé(s))" % (etiq, m["rail"]))
+        ctx.close()
+
+
 def test_zones_sures_en_paysage(nav, url):
     """Zones sûres : l'encoche d'un téléphone couché ne recouvre rien (03/12/2026, audit UI/UX d'Antoni, lot C).
 
@@ -11853,6 +11879,7 @@ CONTROLES = [
     test_le_texte_suit_la_taille_de_base,
     test_texte_agrandi_sans_perte,
     test_zones_tactiles_de_48_px,
+    test_grand_texte_sur_grand_ecran,
     test_zones_sures_en_paysage,
     test_le_nom_contient_le_texte_affiche,
     test_l_heure_de_paris_partout,
