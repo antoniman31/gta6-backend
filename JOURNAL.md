@@ -13707,3 +13707,7 @@ Deux contrôles échouaient entre 00 h et 01 h à Paris, aussi sur `main` : les 
 ### Retrait du code Reddit — 30/12/2026
 
 Sans source Reddit depuis le 29/12, la rotation entre les deux flux, le statut « en attente » et l'agent réservé à reddit.com ne servaient plus. Retirés du robot, avec `test_rotation_reddit`, un contrôle « au repos n'est pas un rétablissement » et la dérogation de recherche de `reddit-gta6-suivi` : la suite passe de 2525 à 2443 vérifications (les contrôles rejoués en boucle comptent pour beaucoup). La page garde son libellé « au repos », que le robot ne produit plus. Si une source Reddit revient, l'agent honnête et la rotation sont dans l'historique Git.
+
+### Tolérance `decode_paused` vidée — 30/12/2026
+
+Le robot publie la clé depuis le passage du 30/12 : la liste « PAS_ENCORE_PUBLIEES » est vide et son absence redevient une erreur. Les renommages « Journal du Geek » restent : les archives portent encore 35 articles sous les anciens noms (mesuré le 30/12).
