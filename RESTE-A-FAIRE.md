@@ -201,5 +201,5 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 
 - **Après le passage du robot qui suit le retrait des flux « Journal du Geek »** (29/12) : vider `SOURCES_RETIREES` et les deux lignes de `SOURCES_RENOMMEES` devenues inutiles une fois `feed.json` et les archives rebranchés.
 - **Coupe-circuit 429** (29/12) : chercher la ligne « Coupe-circuit » dans le journal du robot après la prochaine panne Google, et voir si le passage d'après décode normalement.
-- **Plus de source Reddit** (29/12) : le code de rotation et d'agent Reddit est inactif ; à retirer dans un lot à part si aucune source Reddit ne revient.
+- **Code Reddit retiré** (30/12) : la page garde le libellé « au repos (tour de rôle) », que le robot ne produit plus. Un commentaire de `docs/index.html` cite encore la rotation : à corriger au prochain lot qui touche la page.
 - **Après un passage du robot** (29/12) : vider `PAS_ENCORE_PUBLIEES` dans `test_pipeline.py` (`decode_paused` sera publiée). **À voir sur le S26** : le message du coupe-circuit à la prochaine limite de Google.

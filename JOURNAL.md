@@ -13703,3 +13703,7 @@ Demande d'Antoni, choix sur maquette textuelle. Quand le coupe-circuit 429 s'ouv
 ### Test « mur du jour J » : fuseau de Paris imposé — 30/12/2026
 
 Deux contrôles échouaient entre 00 h et 01 h à Paris, aussi sur `main` : les articles fabriqués à « 22 h aujourd'hui » prenaient l'heure du navigateur, en UTC. Horloge figée à 00 h 30, l'ancien test échoue (9/11) et le nouveau passe (11/11).
+
+### Retrait du code Reddit — 30/12/2026
+
+Sans source Reddit depuis le 29/12, la rotation entre les deux flux, le statut « en attente » et l'agent réservé à reddit.com ne servaient plus. Retirés du robot, avec `test_rotation_reddit`, un contrôle « au repos n'est pas un rétablissement » et la dérogation de recherche de `reddit-gta6-suivi` : la suite passe de 2525 à 2443 vérifications (les contrôles rejoués en boucle comptent pour beaucoup). La page garde son libellé « au repos », que le robot ne produit plus. Si une source Reddit revient, l'agent honnête et la rotation sont dans l'historique Git.

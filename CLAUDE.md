@@ -80,7 +80,7 @@ Un contrôle que tu ajoutes doit être **prouvé capable d'échouer** : rejoue-l
 - **Secrets** : `DISCORD_WEBHOOK_URL`, `HEALTHCHECK_URL` (et les anciens secrets VAPID,
   gardés par Antoni mais inutilisés depuis le retrait du push, le 03/11/2026) vivent dans les secrets GitHub, jamais dans le dépôt ni dans la
   page. Aucun jeton dans l'export de sauvegarde.
-- **Rien de payant** (pas de résumé par IA). Le User-Agent Reddit ne porte aucun pseudo.
+- **Rien de payant** (pas de résumé par IA).
 - **Jamais faire passer un contrôle en baissant un seuil** sans dire pourquoi.
 - **Aucun chiffre écrit sans l'avoir mesuré**, et aucun nombre recopié dans un test
   (« 63 sources » a fait tomber deux contrôles quand la liste a changé) : le test lit
