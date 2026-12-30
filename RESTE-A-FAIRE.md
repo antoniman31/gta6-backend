@@ -155,7 +155,7 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 
 ## 5 nonies. Audit UI/UX (03/12/2026) : lots acceptés par Antoni
 
-- **A** zones tactiles : cases à cocher et « ? » faits. Reste : `.sources-btn`/`.densite-btn` (34 × 46, côte à côte) et `.icon-btn` (46 × 46) ; écarter les deux boutons du compteur ou accepter l'écart.
+- **A** zones tactiles : fait (30/12). **À voir sur le S26** : les deux icônes à droite du comptage, un peu plus écartées, et un appui sur chacune.
 - **B** accessibilité : fait (nom du champ de recherche, lien « Aller au contenu »). Les titres de cartes étaient déjà corrects (h1, h2 par jour, h3 par article) : ce point de l'audit était faux.
 - **D** manifeste : fait (`id` qui redonne l'identifiant actuel, `lang`, `categories`). Non fait : `screenshots` (à fournir) et `shortcuts`.
 - **F** contrastes forcés, survol, `scroll-padding-top` : fait.
