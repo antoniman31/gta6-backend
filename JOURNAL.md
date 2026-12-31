@@ -13719,3 +13719,7 @@ Mesurés sous 48 px : actualiser (46 × 46), « mode compact » et « par source
 ### Texte à 200 % en paysage et sur PC — 30/12/2026
 
 Mesuré à 915 et 1280 px : chiffres du compteur et étiquettes de la frise superposés, « Prochain jalon » tronqué, libellés du rail coupés. Les tuiles passent à la ligne, le rail suit la taille du texte et la frise ne garde que l'étiquette du prochain jalon. Cette dernière règle existait depuis le 03/12 mais ne se déclenchait jamais : un bouton ne sert pas de conteneur de requête, la mesure se fait maintenant sur une enveloppe. Nouveau test : 0/8 sur l'ancien code. Pas vérifié sur un vrai PC.
+
+### Règles communes mises à jour — 31/12/2026
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 8e29dc6), par la propagation automatique.
