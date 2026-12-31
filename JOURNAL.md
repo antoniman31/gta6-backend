@@ -13723,3 +13723,7 @@ Mesuré à 915 et 1280 px : chiffres du compteur et étiquettes de la frise supe
 ### Règles communes mises à jour — 31/12/2026
 
 Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 8e29dc6), par la propagation automatique.
+
+### Règles communes mises à jour — 31/12/2026
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 6b69281), par la propagation automatique.
