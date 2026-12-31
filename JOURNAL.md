@@ -13743,3 +13743,7 @@ Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit a8da7c
 ### Règles communes mises à jour — 31/12/2026
 
 Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit aa58eae), par la propagation automatique.
+
+### Règles communes mises à jour — 31/12/2026
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 53cb549), par la propagation automatique.
