@@ -5,14 +5,8 @@ sous « Ancien RESTE-A-FAIRE.md ». GTA VI sort le **19/11/2026 à 00:00, heure 
 
 ## À faire par Antoni (liste du 21/12/2026)
 
-L'essentiel d'abord ; le détail et les points plus anciens restent dans les sections suivantes. Dis à Claude ce qui est vu : la ligne part.
+Les essais sur tes appareils sont en cases à cocher dans les tâches « À tester » de la fiche Notion « GTA6 Watch » (31/12/2026). Les sections suivantes gardent le reste.
 
-- [ ] **S26, icônes** arrondies : barre du bas et Réglages (#380).
-- [ ] **S26, statistiques** : le bouton « Voir les chiffres ».
-- [ ] **S26, Réglages › Données** : la version affiche un commit et une date, pas « inconnue » (#379).
-- [ ] **S26, frise des jalons** : cinq pastilles sans chevauchement ; la feuille « Jalons » s'ouvre et se ferme.
-- [ ] **S26 couché**, des deux côtés : rien sous l'encoche (section 5 nonies).
-- [ ] **PC** : Tab depuis le haut de la page fait apparaître « Aller au contenu ».
 
 ## 1. Le calendrier jusqu'au 24/11
 
@@ -155,16 +149,15 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 
 ## 5 nonies. Audit UI/UX (03/12/2026) : lots acceptés par Antoni
 
-- **A** zones tactiles : fait (30/12). **À voir sur le S26** : les deux icônes à droite du comptage, un peu plus écartées, et un appui sur chacune.
+- **A** zones tactiles : fait (30/12).
 - **B** accessibilité : fait (nom du champ de recherche, lien « Aller au contenu »). Les titres de cartes étaient déjà corrects (h1, h2 par jour, h3 par article) : ce point de l'audit était faux.
 - **D** manifeste : fait (`id` qui redonne l'identifiant actuel, `lang`, `categories`). Non fait : `screenshots` (à fournir) et `shortcuts`.
 - **F** contrastes forcés, survol, `scroll-padding-top` : fait.
-- **E** texte en rem : fait, paysage et PC compris (30/12). **À voir sur le PC** : texte agrandi au maximum dans le navigateur, puis zoom Ctrl + à 200 % (le zoom n'a pas été essayé).
-- **C** zones sûres : codé, PR EN BROUILLON jusqu'à ton test sur le S26 (couché des deux côtés).
-- **À vérifier sur PC** : Tab depuis le haut de la page : « Aller au contenu » apparaît, Entrée amène sur le fil.
+- **E** texte en rem : fait, paysage et PC compris (30/12). Le zoom Ctrl + à 200 % n'a jamais été essayé.
+- **C** zones sûres : fait ([#364](https://github.com/antoniman31/gta6-backend/pull/364), fusionnée le 03/12/2026).
 - **À vérifier sur le S26** : plus de survol « collé » après un appui (une carte ou un bouton ne reste pas en surbrillance). **Sur le PC** : survol à la souris inchangé ; en mode contrastes élevés de Windows, l'onglet ou le réglage choisi est bien en surbrillance.
 - **À vérifier sur le S26** : taille de police du téléphone au maximum : plus de texte coupé ni de chevauchement (onglets en deux rangées, compteur lisible, « Sombre » entier) ;   (Réglages Android › Affichage › Taille de la police) : le texte de l'app grossit-il ? Rien n'est cassé à la taille normale (rendu identique mesuré).
-- **À vérifier sur le S26 (PR de brouillon, lot C)** : téléphone couché, encoche à gauche PUIS à droite : le compteur et le panneau de droite ne passent pas sous l'encoche, la marge à droite est la même qu'avant, la barre d'état et le rail ne bougent pas. Si l'app ne change pas du tout, c'est que le S26 ne donne pas d'inset à une appli installée : on laisse tel quel.
+- **Lot C** : si l'app couchée ne change pas du tout, c'est que le S26 ne donne pas d'inset à une appli installée : on laisse tel quel.
 - **À vérifier sur le S26** : l'app installée n'est pas réinstallée ni dédoublée après la mise à jour du manifeste (même identifiant).
 - **À vérifier sur le S26** : Réglages › Apparence et Filtres : un appui sur toute la ligne d'une case (pas seulement la case) la bascule ; les lignes de cases font 48 px de haut.
 
@@ -190,10 +183,8 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 
 ## Frise des jalons en chapelet (19/12/2026)
 
-- **À regarder sur le S26 (recentrage, 19/12/2026)** : la ligne « Prochain jalon… » est centrée sous les pastilles, et le trait passe par le milieu des pastilles.
-
-- **À regarder sur le S26** : la frise sous le compteur (cinq pastilles, trait qui avance, étiquettes qui ne se touchent pas à 320 et 390 px), l'appui qui ouvre la feuille « Jalons » (jour en cours, compte à rebours, dates), sa fermeture (bouton, fond, geste retour), le texte agrandi au maximum (seule l'étiquette du prochain jalon reste).
-- **Un message Discord à J+100 et à un an (19/12/2026, codé)** : le robot les annonce à 9 h heure de Paris (27/02/2027 et 19/11/2027), une seule fois chacun. **À regarder le 27/02/2027 à 9 h** : le message « J+100 » arrive dans le salon, une fois, avec le bilan depuis la sortie ; le journal du robot dit « jalon a100 ». J+1, J+7 et J+30 n'ont pas de message : ils étaient déjà passés.
+- **Frise sur le S26, hors cases Notion** : fermeture de la feuille « Jalons » par le fond et par le geste retour ; au texte agrandi au maximum, seule l'étiquette du prochain jalon reste.
+- **Un message Discord à J+100 et à un an (19/12/2026, codé)** : le robot les annonce à 9 h heure de Paris (27/02/2027 et 19/11/2027), une seule fois chacun. J+1, J+7 et J+30 n'ont pas de message : ils étaient déjà passés. Le journal du robot dit « jalon a100 ».
 
 ## Journal des flux malformés (19/12/2026)
 
@@ -202,4 +193,3 @@ ligne, ou si GitHub limite (60 demandes par heure sans jeton) : « version incon
 - **Après le passage du robot qui suit le retrait des flux « Journal du Geek »** (29/12) : vider `SOURCES_RETIREES` et les deux lignes de `SOURCES_RENOMMEES` devenues inutiles une fois `feed.json` et les archives rebranchés.
 - **Coupe-circuit 429** (29/12) : chercher la ligne « Coupe-circuit » dans le journal du robot après la prochaine panne Google, et voir si le passage d'après décode normalement.
 - **Code Reddit retiré** (30/12) : la page garde le libellé « au repos (tour de rôle) », que le robot ne produit plus. Un commentaire de `docs/index.html` cite encore la rotation : à corriger au prochain lot qui touche la page.
-- **À voir sur le S26** (29/12) : le message du coupe-circuit à la prochaine limite de Google.
