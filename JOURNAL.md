@@ -13755,3 +13755,7 @@ tâches « À tester » de la fiche Notion « GTA6 Watch » quittent `RESTE-A-FA
 lignes sur les zones tactiles, le zoom, l'encoche, Tab sur PC, la frise, le message J+100 et le coupe-circuit. La ligne du lot C, qui
 annonçait encore une PR en brouillon, est corrigée (#364, fusionnée le 03/12/2026). Les anciens essais de novembre restent dans le
 fichier. Aucun code touché.
+
+### Règles communes mises à jour — 01/01/2027
+
+Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 34a7f45), par la propagation automatique.
